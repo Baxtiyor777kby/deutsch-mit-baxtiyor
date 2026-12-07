@@ -721,7 +721,7 @@
           <button class="seg-tab" id="tr-dir-uz-de" onclick="setTransDir('uz-de')">🇺🇿 → 🇩🇪</button>
         </div>
 
-        <textarea id="trInput" class="tr-textarea" placeholder="Istalgan nemischa yoki o‘zbekcha so‘z yoki gapni yozing...&#10;Masalan: der Tisch, sich entscheiden, yoki 'Ertaga kutubxonada uchrashamiz'"></textarea>
+        <textarea id="trInput" class="tr-textarea" placeholder="Istalgan nemischa yoki o‘zbekcha so‘z yoki gapni yozing...&#10;Masalan: der Tisch, lernen, yoki 'Ertaga kutubxonada uchrashamiz'"></textarea>
 
         <div class="umlaut-row">
           <button type="button" class="umlaut-key" onclick="insertTrChar('ä')">ä</button>
@@ -840,7 +840,7 @@
       tg.expand();
     }
 
-    // Unlock mobile WebView audio on first user tap
+    // Unlock WebView audio on first user tap
     let audioUnlocked = false;
     function unlockWebViewAudio() {
       if (audioUnlocked) return;
@@ -856,33 +856,48 @@
     document.addEventListener("touchstart", unlockWebViewAudio, { passive: true });
     document.addEventListener("click", unlockWebViewAudio, { passive: true });
 
-    // Telegram WebView compatible German TTS player
+    // Telegram WebView & Desktop compatible German TTS player
     function speakWord(text) {
       if (!text) return;
       unlockWebViewAudio();
-      const clean = text.replace(/—/g, ",").trim();
+      const clean = text.replace(/—/g, ",").replace(/\s+/g, " ").trim().slice(0, 180);
       const player = document.getElementById("ttsPlayer");
-      const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=de&q=${encodeURIComponent(clean.slice(0, 180))}`;
 
-      try {
-        player.pause();
-        player.src = ttsUrl;
-        const playPromise = player.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => fallbackSpeak(clean));
+      const sources = [
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=de&q=${encodeURIComponent(clean)}`,
+        `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&le=de`
+      ];
+
+      let idx = 0;
+      function tryNextSource() {
+        if (idx >= sources.length) {
+          fallbackSpeak(clean);
+          return;
         }
-      } catch (e) {
-        fallbackSpeak(clean);
+        player.pause();
+        player.src = sources[idx++];
+        player.onerror = tryNextSource;
+        const p = player.play();
+        if (p !== undefined) {
+          p.catch(() => tryNextSource());
+        }
       }
+
+      tryNextSource();
     }
 
     function fallbackSpeak(text) {
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "de-DE";
-      u.rate = 0.92;
-      window.speechSynthesis.speak(u);
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "de-DE";
+        u.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+        if (deVoice) u.voice = deVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
 
     // Real Date Streak & Daily Reset Logic
@@ -1438,6 +1453,7 @@
     // ==================== AI TRANSLATOR LOGIC ====================
     let transDir = "auto";
     let lastTransData = null;
+    const rewardedTranslations = new Set();
 
     function setTransDir(dir) {
       transDir = dir;
@@ -1484,24 +1500,26 @@
         });
 
         const data = await response.json();
-        if (!response.ok || data.error) {
-          throw new Error(data.error || "Tarjima xizmatida xatolik yuz berdi.");
+        if (!response.ok || data.error || !data.translation) {
+          throw new Error(data.error || "Tarjima javobi bo‘sh qaytdi. Qayta urinib ko‘ring.");
         }
 
         lastTransData = { ...data, sourceText: text };
 
         const badge = document.getElementById("trArtBadge");
         const art = (data.article || "").toLowerCase().trim();
+        const isDeInput = transDir === "de-uz" || (transDir === "auto" && data.detected_lang === "de");
+
         if (art === "der" || art === "die" || art === "das") {
           badge.className = `art-pill ${art}`;
           badge.textContent = art;
         } else {
           badge.className = "art-pill other";
-          badge.textContent = data.detected_lang === "de" ? "DE → UZ" : "UZ → DE";
+          badge.textContent = isDeInput ? "DE → UZ" : "UZ → DE";
         }
 
         document.getElementById("trPosLabel").textContent = data.part_of_speech || "";
-        document.getElementById("trMainOutput").textContent = data.translation || "";
+        document.getElementById("trMainOutput").textContent = data.translation;
         document.getElementById("trGrammarNote").textContent = data.grammar_note || "";
 
         const exBox = document.getElementById("trExampleBox");
@@ -1514,8 +1532,14 @@
         }
 
         resBox.style.display = "block";
-        addXP(3);
+
+        const rewardKey = `${transDir}:${text.toLowerCase()}`;
+        if (!rewardedTranslations.has(rewardKey)) {
+          rewardedTranslations.add(rewardKey);
+          addXP(2);
+        }
       } catch (err) {
+        resBox.style.display = "none";
         errBox.textContent = "❌ " + err.message;
         errBox.style.display = "block";
       } finally {
@@ -1526,7 +1550,8 @@
 
     function speakTrMain() {
       if (!lastTransData) return;
-      const toSpeak = lastTransData.german_text || (lastTransData.detected_lang === "de" ? lastTransData.sourceText : lastTransData.translation);
+      const isDeInput = transDir === "de-uz" || (transDir === "auto" && lastTransData.detected_lang === "de");
+      const toSpeak = lastTransData.german_text || (isDeInput ? lastTransData.sourceText : lastTransData.translation);
       speakWord(toSpeak);
     }
 
@@ -1538,8 +1563,9 @@
 
     function saveTrToStar() {
       if (!lastTransData) return;
-      const deSide = lastTransData.german_text || (lastTransData.detected_lang === "de" ? lastTransData.sourceText : lastTransData.translation);
-      const uzSide = lastTransData.detected_lang === "de" ? lastTransData.translation : lastTransData.sourceText;
+      const isDeInput = transDir === "de-uz" || (transDir === "auto" && lastTransData.detected_lang === "de");
+      const deSide = lastTransData.german_text || (isDeInput ? lastTransData.sourceText : lastTransData.translation);
+      const uzSide = isDeInput ? lastTransData.translation : lastTransData.sourceText;
       addSavedWord(deSide, uzSide);
     }
 
