@@ -6,120 +6,102 @@ exports.handler = async function (event) {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
   };
 
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 200, headers, body: "" };
-  }
-
+  if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers, body: "" };
   if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({ error: "Method Not Allowed" }),
-    };
+    return { statusCode: 405, headers, body: JSON.stringify({ error: "Method Not Allowed" }) };
   }
 
   try {
     const { text, direction } = JSON.parse(event.body || "{}");
     const cleanText = (text || "").trim();
     if (!cleanText) {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({ error: "Matn kiritilmadi." }),
-      };
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "Matn kiritilmadi." }) };
     }
 
     const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-    if (!apiKey) {
-      return {
-        statusCode: 500,
-        headers,
-        body: JSON.stringify({ error: "Serverda GEMINI_API_KEY sozlanmagan." }),
-      };
-    }
-
-    const dirInstruction =
+    const dirRule =
       direction === "de-uz"
-        ? "Yo'nalish: Nemis tilidan O'zbek tiliga tarjima qil (detected_lang = 'de')."
+        ? "Nemischadan O'zbekchaga tarjima qil (detected_lang='de')."
         : direction === "uz-de"
-        ? "Yo'nalish: O'zbek tilidan Nemis tiliga tarjima qil (detected_lang = 'uz')."
-        : "Yo'nalish: Kiruvchi matn tilini avtomatik aniqla. Agar nemischa bo'lsa o'zbekchaga (detected_lang = 'de'), agar o'zbekcha bo'lsa nemischaga (detected_lang = 'uz') tarjima qil.";
+        ? "O'zbekchadan Nemischaga tarjima qil (detected_lang='uz')."
+        : "Tilni aniqla: nemischa bo'lsa o'zbekchaga (detected_lang='de'), o'zbekcha bo'lsa nemischaga (detected_lang='uz').";
 
-    const prompt = `Sen "Deutsch mit Baxtiyor" platformasining nemis-o'zbek tarjimoni va grammatika ustozisan.
-${dirInstruction}
+    const prompt = `Nemis-o'zbek tarjimon. ${dirRule}
 Faqat valid JSON qaytar:
-- "translation" bo'sh bo'lmasin.
-- Nemischa ot (Substantiv) bo'lsa artiklini ("der", "die" yoki "das") va "Plural: ..." shaklini yoz, bosh harf bilan yoz.
-- Fe'l bo'lsa "grammar_note" ga Perfekt shaklini yoz (masalan: Perfekt: hat gelernt).
-- "german_text" ga nemischa so'z (artikli bilan) yoki gapni yoz.
-
-Format:
-{"detected_lang":"de","translation":"...","german_text":"...","article":"","part_of_speech":"...","grammar_note":"...","example_de":"...","example_uz":"..."}
-
+{"detected_lang":"de","translation":"...","german_text":"nemischa so'z/gap","article":"der/die/das yoki bo'sh","part_of_speech":"Ot/Fe'l/Sifat/Gap","grammar_note":"Plural yoki Perfekt","example_de":"1 misol gap","example_uz":"tarjimasi"}
 Matn: "${cleanText}"`;
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7500);
+    if (apiKey) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: "application/json",
-          },
-        }),
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.1,
+                maxOutputTokens: 300,
+                responseMimeType: "application/json",
+                thinkingConfig: { thinkingBudget: 0 },
+              },
+            }),
+          }
+        );
+        clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
+          if (parsed && parsed.translation) {
+            return { statusCode: 200, headers, body: JSON.stringify(parsed) };
+          }
+        }
+      } catch (_) {
+        clearTimeout(timer);
       }
-    );
-
-    clearTimeout(timer);
-    const data = await response.json();
-
-    if (!response.ok) {
-      return {
-        statusCode: response.status,
-        headers,
-        body: JSON.stringify({
-          error: data?.error?.message || `Gemini API xatosi (${response.status})`,
-        }),
-      };
     }
 
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const cleanedJson = rawText
-      .replace(/^```json\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .trim();
+    // Zaxira tezkor tarjima (hech qachon qotmaydi)
+    const isDe = direction === "de-uz" || (direction === "auto" && /[äöüß]|^(der|die|das|ein|eine|ich|du|er|sie|wir)\b/i.test(cleanText));
+    const sl = isDe ? "de" : "uz";
+    const tl = isDe ? "uz" : "de";
 
-    const parsed = JSON.parse(cleanedJson);
-    if (!parsed || !parsed.translation) {
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({ error: "AI bo'sh javob qaytardi, qayta bosing." }),
-      };
+    const gRes = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(cleanText)}`
+    );
+    const gData = await gRes.json();
+    const translated = (gData?.[0] || []).map((x) => x[0]).join("").trim();
+
+    if (!translated) {
+      return { statusCode: 502, headers, body: JSON.stringify({ error: "Tarjima olinmadi, qayta urining." }) };
     }
 
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(parsed),
+      body: JSON.stringify({
+        detected_lang: sl,
+        translation: translated,
+        german_text: sl === "de" ? cleanText : translated,
+        article: "",
+        part_of_speech: sl === "de" ? "DE → UZ" : "UZ → DE",
+        grammar_note: "",
+        example_de: "",
+        example_uz: "",
+      }),
     };
   } catch (err) {
-    const isTimeout = err && err.name === "AbortError";
     return {
-      statusCode: isTimeout ? 504 : 500,
+      statusCode: 500,
       headers,
-      body: JSON.stringify({
-        error: isTimeout
-          ? "Server javobi kechikdi (7.5s). Qayta urinib ko'ring."
-          : "Xatolik: " + (err.message || "Noma'lum xato"),
-      }),
+      body: JSON.stringify({ error: "Xatolik: " + (err.message || "Noma'lum") }),
     };
   }
 };
