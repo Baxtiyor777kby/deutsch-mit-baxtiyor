@@ -308,7 +308,7 @@
       padding: 8px 6px;
       border: none;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       background: transparent;
       color: var(--text-muted);
@@ -379,7 +379,7 @@
     .option-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--success); color: var(--success); }
     .option-btn.wrong { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: var(--danger); }
 
-    /* AI Translator Styles */
+    /* AI Translator & Schreiben Styles */
     .tr-textarea {
       width: 100%;
       min-height: 105px;
@@ -435,6 +435,63 @@
     .art-pill.die { background: var(--die); }
     .art-pill.das { background: var(--das); }
     .art-pill.other { background: #6366f1; }
+
+    .sch-task-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .sch-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .sch-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .sch-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .sch-uz-hint {
+      color: var(--text-muted);
+      font-size: 12.2px;
+    }
+    .sch-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 10px;
+    }
+    .sch-section-head {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .mistake-card {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .mistake-card:last-child { margin-bottom: 0; }
 
     /* Bottom Nav safely above any badge */
     .bottom-nav {
@@ -510,7 +567,7 @@
     <div id="page-home" class="page active">
       <div class="card hero-card">
         <div class="hero-greeting" id="greetingText">Hallo! 👋</div>
-        <div class="hero-desc">Darajani tanlang — barcha trenajyor va mashqlar moslashadi:</div>
+        <div class="hero-desc">Darajani tanlang — barcha trenajyor va Schreiben mavzulari moslashadi:</div>
 
         <div class="level-chips" id="levelChips">
           <button class="chip active" data-lvl="A1">A1 Boshlang‘ich</button>
@@ -538,6 +595,11 @@
       <!-- Quick Features -->
       <div class="section-title"><span>⚡ Tezkor mashg‘ulotlar</span></div>
       <div class="grid-2" style="margin-bottom: 14px;">
+        <div class="feature-box" onclick="openPracticeTab('schreiben')">
+          <div class="feature-icon">✍️</div>
+          <div class="feature-title">Schreiben AI (<span class="dyn-lvl">A1</span>)</div>
+          <div class="feature-sub">Xat va komment yozing — AI ustoz tahlil qiladi</div>
+        </div>
         <div class="feature-box" onclick="switchPage('translator')">
           <div class="feature-icon">🌐</div>
           <div class="feature-title">AI Tarjimon</div>
@@ -547,11 +609,6 @@
           <div class="feature-icon">🎯</div>
           <div class="feature-title">Artikl Snayperi</div>
           <div class="feature-sub"><span class="dyn-lvl">A1</span> darajadagi der / die / das o‘yini</div>
-        </div>
-        <div class="feature-box" onclick="openTrainer('satzbau')">
-          <div class="feature-icon">🧩</div>
-          <div class="feature-title">Gap quruvchi</div>
-          <div class="feature-sub"><span class="dyn-lvl">A1</span> gap tuzish trenajyori</div>
         </div>
         <div class="feature-box" onclick="openPracticeTab('test')">
           <div class="feature-icon">🎓</div>
@@ -675,14 +732,102 @@
       </div>
     </div>
 
-    <!-- PAGE 3: DIALOGS & 30-QUESTION LEVEL TEST -->
+    <!-- PAGE 3: SCHREIBEN AI, DIALOGS & 30-QUESTION LEVEL TEST -->
     <div id="page-practice" class="page">
       <div class="seg-tabs">
-        <button class="seg-tab active" id="ptab-dialog" onclick="openPracticeTab('dialog')">🗣️ Hayotiy vaziyatlar</button>
-        <button class="seg-tab" id="ptab-test" onclick="openPracticeTab('test')">🎓 Daraja testi (30)</button>
+        <button class="seg-tab active" id="ptab-schreiben" onclick="openPracticeTab('schreiben')">✍️ Schreiben AI</button>
+        <button class="seg-tab" id="ptab-dialog" onclick="openPracticeTab('dialog')">🗣️ Dialoglar</button>
+        <button class="seg-tab" id="ptab-test" onclick="openPracticeTab('test')">🎓 Test (30)</button>
       </div>
 
-      <div id="practice-dialog" class="card">
+      <!-- SCHREIBEN AI TAB -->
+      <div id="practice-schreiben" class="card">
+        <div class="section-title">
+          <span>✍️ Schreiben AI Ustoz (<span class="dyn-lvl">A1</span>)</span>
+          <button class="btn btn-outline btn-sm" onclick="nextSchreibenTask()">Keyingi mavzu →</button>
+        </div>
+
+        <div class="seg-tabs" style="margin-bottom:10px;">
+          <button class="seg-tab active" id="sch-mode-guided" onclick="setSchreibenMode('guided')">📋 Imtihon mavzulari (<span class="dyn-lvl">A1</span>)</button>
+          <button class="seg-tab" id="sch-mode-free" onclick="setSchreibenMode('free')">📝 O‘z matnimni tekshirish</button>
+        </div>
+
+        <!-- Guided Exam Task Card -->
+        <div id="schGuidedBox" class="sch-task-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span id="schTaskBadge" class="sch-tag">telc / Goethe</span>
+            <span id="schWordTarget" style="font-size:11px; font-weight:700; color:var(--text-muted);">Tavsiya: ~80 so‘z</span>
+          </div>
+          <div id="schTaskTitle" class="sch-title"></div>
+          <div id="schTaskBody" class="sch-body"></div>
+        </div>
+
+        <!-- Free Mode Hint -->
+        <div id="schFreeHint" class="sch-task-box" style="display:none;">
+          <div class="sch-tag">Erkin rejim (E-Mail / Xat / Forum kommenti)</div>
+          <div class="sch-body">
+            Darslikdagi yoki o‘zingiz yozgan istalgan nemischa xat yoki fikr-mulohazani quyida yozing — AI ustoz xatolarni, bog‘lovchilarni va darajangizni tahlil qilib beradi.
+          </div>
+        </div>
+
+        <textarea id="schInput" class="tr-textarea" style="min-height:145px;" oninput="updateSchWordCount()" placeholder="Nemis tilida xat yoki kommentingizni shu yerga yozing..."></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:11.5px; color:var(--text-muted);">
+          <span id="schLiveWords">So‘zlar soni: 0 ta</span>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:11px;" onclick="clearSchreiben()">Tozalash</button>
+        </div>
+
+        <div class="umlaut-row">
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ä')">ä</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ö')">ö</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ü')">ü</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ß')">ß</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('Ä')">Ä</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('Ö')">Ö</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('Ü')">Ü</button>
+        </div>
+
+        <button id="schSubmitBtn" class="btn" onclick="runSchreibenCheck()">✨ AI Ustozga tekshirtirish</button>
+
+        <div id="schErrorMsg" class="feedback-msg" style="color:var(--danger); display:none;"></div>
+
+        <!-- AI Evaluation Output -->
+        <div id="schResultBox" class="tr-result-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <div>
+              <span id="schResLevel" class="art-pill der">B1</span>
+              <span id="schResScore" style="font-size:13px; font-weight:800; color:var(--success);"></span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="speakSchImproved()">🔊 Namuna matnni eshitish</button>
+          </div>
+
+          <div id="schOverallText" style="font-size:13px; line-height:1.45; margin-bottom:8px;"></div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">📋 Topshiriq va murojaat uslubi (du / Sie)</div>
+            <div id="schTaskEval" style="font-size:12.5px; line-height:1.45; margin-bottom:5px;"></div>
+            <div id="schRegisterEval" style="font-size:12.5px; line-height:1.45; color:var(--text-muted);"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">🔍 Xatolar va tuzatishlar</div>
+            <div id="schMistakesList"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">🔗 Tavsiya etiladigan bog‘lovchilar (Konnektoren)</div>
+            <div id="schConnectorsList"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">✅ Mukammallashtirilgan tabiiy variant</div>
+            <div id="schImprovedText" style="font-size:13px; line-height:1.55; white-space:pre-line;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIALOGS TAB -->
+      <div id="practice-dialog" class="card" style="display:none;">
         <div class="section-title">
           <span id="dialogSceneTitle"></span>
           <button class="btn btn-outline btn-sm" onclick="speakDialogPrompt()">🔊 Savolni eshitish</button>
@@ -693,6 +838,7 @@
         <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="nextDialog()">Keyingi vaziyat →</button>
       </div>
 
+      <!-- 30-QUESTION LEVEL TEST TAB -->
       <div id="practice-test" class="card" style="display:none;">
         <div class="section-title">
           <span>🎓 Rasmiy Daraja Testi (A1–B2)</span>
@@ -810,7 +956,7 @@
       <span class="ico">🌐</span><span>Tarjimon</span>
     </button>
     <button class="nav-item" id="nav-practice" onclick="switchPage('practice')">
-      <span class="ico">🗣️</span><span>Amaliyot</span>
+      <span class="ico">✍️</span><span>Amaliyot</span>
     </button>
     <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
       <span class="ico">⭐</span><span>Lug‘atim</span>
@@ -952,6 +1098,98 @@
       B2: "B2 Yuqori"
     };
 
+    // ==================== SCHREIBEN TASKS BY LEVEL (A1 - B2) ====================
+    const schreibenTasksByLevel = {
+      A1: [
+        {
+          exam: "telc / Goethe A1 • E-Mail (Taklifga javob)",
+          words: "~30–40 so‘z",
+          title: "Einladung zum Geburtstag (Tug‘ilgan kunga taklif)",
+          plainPrompt: "Ihr Freund Paul lädt Sie am Samstag um 18 Uhr zu seiner Geburtstagsparty ein. Schreiben Sie eine E-Mail: 1. Danken Sie für die Einladung. 2. Sagen Sie, dass Sie kommen. 3. Fragen Sie: Was soll ich mitbringen?",
+          htmlPrompt: `Ihr Freund Paul lädt Sie am Samstag um 18 Uhr zu seiner Geburtstagsparty ein. <span class="sch-uz-hint">(Do‘stingiz Paul sizni shanba kuni soat 18:00 da tug‘ilgan kun bazmiga taklif qildi.)</span><br><br>
+          Schreiben Sie eine E-Mail an Paul <span class="sch-uz-hint">(Paulga xat yozing)</span>:<br>
+          • 1. Danken Sie für die Einladung. <span class="sch-uz-hint">(Taklif uchun rahmat ayting.)</span><br>
+          • 2. Sagen Sie, dass Sie kommen. <span class="sch-uz-hint">(Borishingizni ayting.)</span><br>
+          • 3. Fragen Sie: Was soll ich mitbringen? <span class="sch-uz-hint">(Nima olib borishim kerak, deb so‘rang.)</span>`
+        },
+        {
+          exam: "Goethe A1 • Teil 2 (Ma’lumot so‘rash)",
+          words: "~30–40 so‘z",
+          title: "Urlaub in Berlin (Berlinda ta’til)",
+          plainPrompt: "Sie möchten im August nach Berlin fahren. Schreiben Sie eine E-Mail an die Touristeninformation: 1. Wann kommen Sie? 2. Bitten Sie um Informationen über Hotels. 3. Fragen Sie nach dem Wetter im August.",
+          htmlPrompt: `Sie möchten im August nach Berlin fahren. <span class="sch-uz-hint">(Siz avgust oyida Berlinga bormoqchisiz.)</span><br><br>
+          Schreiben Sie an die Touristeninformation <span class="sch-uz-hint">(Sayyohlik ma’lumot markaziga yozing)</span>:<br>
+          • 1. Wann kommen Sie? <span class="sch-uz-hint">(Qachon kelishingizni ayting.)</span><br>
+          • 2. Bitten Sie um Informationen über Hotels. <span class="sch-uz-hint">(Mehmonxonalar haqida ma’lumot so‘rang.)</span><br>
+          • 3. Fragen Sie nach dem Wetter im August. <span class="sch-uz-hint">(Avgustdagi ob-havo qanday bo‘lishini so‘rang.)</span>`
+        }
+      ],
+      A2: [
+        {
+          exam: "telc / Goethe A2 • SMS / E-Mail",
+          words: "~45–60 so‘z",
+          title: "Termin verschieben (Uchrashuvni ko‘chirish)",
+          plainPrompt: "Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten. Schreiben Sie eine Nachricht: 1. Entschuldigen Sie sich. 2. Erklären Sie den Grund. 3. Machen Sie einen neuen Vorschlag für morgen.",
+          htmlPrompt: `Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten. <span class="sch-uz-hint">(Bugun tushdan keyin dugonangiz Anna bilan kinoga bormoqchi edingiz, lekin ko‘proq ishlashingizga to‘g‘ri kelyapti.)</span><br><br>
+          Schreiben Sie eine Nachricht an Anna <span class="sch-uz-hint">(Annaga xabar yozing)</span>:<br>
+          • 1. Entschuldigen Sie sich. <span class="sch-uz-hint">(Uzr so‘rang.)</span><br>
+          • 2. Erklären Sie den Grund. <span class="sch-uz-hint">(Sababini tushuntiring.)</span><br>
+          • 3. Machen Sie einen neuen Vorschlag für morgen. <span class="sch-uz-hint">(Ertaga uchun yangi taklif bering.)</span>`
+        },
+        {
+          exam: "Goethe A2 • Teil 2 (Tabrik va savol)",
+          words: "~45–60 so‘z",
+          title: "Neue Wohnung (Yangi kvartira)",
+          plainPrompt: "Ihr Freund Lukas hat eine neue Wohnung gefunden und macht am Sonntag eine Party. Schreiben Sie ihm: 1. Gratulieren Sie zur neuen Wohnung. 2. Sagen Sie, wann Sie am Sonntag kommen. 3. Fragen Sie nach der neuen Adresse.",
+          htmlPrompt: `Ihr Freund Lukas hat eine neue Wohnung gefunden und macht am Sonntag eine Party. <span class="sch-uz-hint">(Do‘stingiz Lukas yangi kvartira topdi va yakshanba kuni bazm uyushtiryapti.)</span><br><br>
+          Schreiben Sie ihm eine E-Mail <span class="sch-uz-hint">(Unga e-mail yozing)</span>:<br>
+          • 1. Gratulieren Sie zur neuen Wohnung. <span class="sch-uz-hint">(Yangi uy bilan tabriklang.)</span><br>
+          • 2. Sagen Sie, wann Sie am Sonntag kommen. <span class="sch-uz-hint">(Yakshanba kuni soat nechada kelishingizni ayting.)</span><br>
+          • 3. Fragen Sie nach der neuen Adresse. <span class="sch-uz-hint">(Yangi manzilini so‘rang.)</span>`
+        }
+      ],
+      B1: [
+        {
+          exam: "telc B1 • Aufgabe (Do‘stga xat)",
+          words: "~80–100 so‘z",
+          title: "Geburtstagsparty von Paul (Paulning tug‘ilgan kuni)",
+          plainPrompt: "Ihr Freund Paul hat Sie zu seiner Geburtstagsparty am kommenden Samstag eingeladen, aber Sie können leider nicht kommen, weil Sie Ihre Großeltern besuchen müssen. Schreiben Sie eine E-Mail an Paul: 1. Bedanken Sie sich für die Einladung und sagen Sie ab. 2. Erklären Sie den Grund genauer. 3. Schlagen Sie ein Treffen nächste Woche vor. 4. Fragen Sie, was Sie ihm schenken können.",
+          htmlPrompt: `Ihr Freund Paul hat Sie zu seiner Geburtstagsparty am kommenden Samstag eingeladen, aber Sie können leider nicht kommen, weil Sie Ihre Großeltern besuchen müssen. <span class="sch-uz-hint">(Do‘stingiz Paul sizni kelasi shanba kungi tug‘ilgan kuniga taklif qildi, lekin buvingiz va bobongizni ko‘rishga borishingiz kerakligi sababli bora olmaysiz.)</span><br><br>
+          Schreiben Sie eine E-Mail an Paul <span class="sch-uz-hint">(Paulga xat yozing)</span>:<br>
+          • 1. Bedanken Sie sich für die Einladung und sagen Sie ab. <span class="sch-uz-hint">(Taklif uchun rahmat ayting va bora olmasligingizni bildiring.)</span><br>
+          • 2. Erklären Sie den Grund genauer. <span class="sch-uz-hint">(Sababini batafsilroq tushuntiring.)</span><br>
+          • 3. Schlagen Sie ein Treffen nächste Woche vor. <span class="sch-uz-hint">(Kelasi hafta uchrashishni taklif qiling.)</span><br>
+          • 4. Fragen Sie, was Sie ihm schenken können. <span class="sch-uz-hint">(Unga nima sovg‘a qilishingiz mumkinligini so‘rang.)</span>`
+        },
+        {
+          exam: "Goethe B1 • Teil 2 (Diskussionsbeitrag — punktsiz erkin mavzu)",
+          words: "~80–100 so‘z",
+          title: "Forum: Brauchen Kinder ein eigenes Smartphone? (Bolalarga shaxsiy smartfon kerakmi?)",
+          plainPrompt: "Im Internetforum diskutieren viele Eltern über das Thema: Ab welchem Alter sollten Kinder ein eigenes Smartphone haben? Schreiben Sie Ihre Meinung im Forum (ohne feste Punkte: äußern Sie Ihre Meinung, nennen Sie Vor- und Nachteile und berichten Sie von eigenen Erfahrungen).",
+          htmlPrompt: `Im Internetforum diskutieren viele Eltern über das Thema: <b>„Ab welchem Alter sollten Kinder ein eigenes Smartphone haben?“</b> <span class="sch-uz-hint">(Internet forumida ko‘plab ota-onalar: «Bolalarda necha yoshdan shaxsiy smartfon bo‘lishi kerak?» mavzusida bahslashmoqda.)</span><br><br>
+          Schreiben Sie Ihren Kommentar im Forum <span class="sch-uz-hint">(Goethe formati — qat’iy punktlar yo‘q: o‘z fikringizni bildiring, foyda va zararlarini ayting hamda hayotiy tajribangiz bilan bo‘lishing).</span>`
+        }
+      ],
+      B2: [
+        {
+          exam: "Goethe / telc B2 • Forumbeitrag (Erkin argumentatsiya)",
+          words: "~120–150 so‘z",
+          title: "Homeoffice: Zukunft der Arbeitswelt oder soziale Isolation? (Masofaviy ish)",
+          plainPrompt: "In einem Online-Magazin lesen Sie einen Artikel über das Arbeiten im Homeoffice. Schreiben Sie einen Forumsbeitrag: Äußern Sie Ihre Meinung zum Thema Homeoffice, begründen Sie diese mit konkreten Argumenten, nennen Sie mögliche Nachteile für Teams und schlagen Sie Lösungen vor.",
+          htmlPrompt: `In einem Online-Magazin lesen Sie einen Artikel über das Arbeiten im Homeoffice. <span class="sch-uz-hint">(Onlayn jurnalda uydan turib ishlash — Homeoffice haqida maqola o‘qidingiz.)</span><br><br>
+          Schreiben Sie einen Forumsbeitrag <span class="sch-uz-hint">(B2 formati — punktsiz erkin matn: Homeoffice haqida fikringizni bildiring, aniq dalillar keltiring, jamoa uchun salbiy tomonlarini ayting va yechimlar taklif qiling).</span>`
+        },
+        {
+          exam: "telc B2 • Beschwerde (Rasmiy shikoyat xati)",
+          words: "~120–150 so‘z",
+          title: "Beschwerde über einen Sprachkurs (Til kursi ustidan shikoyat)",
+          plainPrompt: "Sie haben einen Intensiv-Deutschkurs gebucht, aber der Kurs entsprach nicht der Anzeige (zu große Gruppe, oft Unterrichtsausfall, keine modernen Materialien). Schreiben Sie eine formelle Beschwerde an die Sprachschule und fordern Sie eine teilweise Rückerstattung der Kursgebühr.",
+          htmlPrompt: `Sie haben einen Intensiv-Deutschkurs gebucht, aber der Kurs entsprach nicht der Anzeige: zu große Gruppe, häufiger Unterrichtsausfall und veraltete Materialien. <span class="sch-uz-hint">(Siz intensiv nemis tili kursiga yozildingiz, lekin kurs e’londagi shartlarga mos kelmadi: guruh juda katta, darslar ko‘p qoldirildi va materiallar eskirgan.)</span><br><br>
+          Schreiben Sie eine formelle Beschwerde an die Sprachschule <span class="sch-uz-hint">(Til maktabiga rasmiy shikoyat xati yozing va kurs to‘lovining bir qismini qaytarishni talab qiling).</span>`
+        }
+      ]
+    };
+
     const wotdByLevel = {
       A1: [
         { de: "Wie geht es Ihnen?", uz: "Ishlaringiz / ahvolingiz qalay? (rasmiy)", ex: "Guten Tag, Herr Müller! Wie geht es Ihnen?" },
@@ -1056,11 +1294,11 @@
       ]
     };
 
-    let idxMap = { wotd: 0, noun: 0, satz: 0, verb: 0 };
+    let idxMap = { wotd: 0, noun: 0, satz: 0, verb: 0, sch: 0 };
 
     function setActiveLevel(lvl) {
       state.level = lvl;
-      idxMap = { wotd: 0, noun: 0, satz: 0, verb: 0 };
+      idxMap = { wotd: 0, noun: 0, satz: 0, verb: 0, sch: 0 };
 
       document.querySelectorAll("#levelChips .chip").forEach(c => {
         c.classList.toggle("active", c.dataset.lvl === lvl);
@@ -1074,6 +1312,7 @@
       renderNoun();
       renderSatzbau();
       renderVerb();
+      renderSchreibenTask();
     }
 
     document.querySelectorAll("#levelChips .chip").forEach(btn => {
@@ -1255,10 +1494,162 @@
 
     function openPracticeTab(tab) {
       switchPage("practice");
-      document.getElementById("practice-dialog").style.display = tab === "dialog" ? "block" : "none";
-      document.getElementById("practice-test").style.display = tab === "test" ? "block" : "none";
-      document.getElementById("ptab-dialog").classList.toggle("active", tab === "dialog");
-      document.getElementById("ptab-test").classList.toggle("active", tab === "test");
+      ["schreiben", "dialog", "test"].forEach(t => {
+        document.getElementById(`practice-${t}`).style.display = t === tab ? "block" : "none";
+        document.getElementById(`ptab-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    // ==================== SCHREIBEN AI LOGIC ====================
+    let schMode = "guided";
+    let lastSchImproved = "";
+    const rewardedSchreiben = new Set();
+
+    function setSchreibenMode(mode) {
+      schMode = mode;
+      document.getElementById("sch-mode-guided").classList.toggle("active", mode === "guided");
+      document.getElementById("sch-mode-free").classList.toggle("active", mode === "free");
+      document.getElementById("schGuidedBox").style.display = mode === "guided" ? "block" : "none";
+      document.getElementById("schFreeHint").style.display = mode === "free" ? "block" : "none";
+      document.getElementById("schResultBox").style.display = "none";
+      document.getElementById("schErrorMsg").style.display = "none";
+    }
+
+    function renderSchreibenTask() {
+      const list = schreibenTasksByLevel[state.level];
+      const task = list[idxMap.sch % list.length];
+      document.getElementById("schTaskBadge").textContent = task.exam;
+      document.getElementById("schWordTarget").textContent = `Tavsiya: ${task.words}`;
+      document.getElementById("schTaskTitle").textContent = task.title;
+      document.getElementById("schTaskBody").innerHTML = task.htmlPrompt;
+      document.getElementById("schResultBox").style.display = "none";
+      document.getElementById("schErrorMsg").style.display = "none";
+    }
+
+    function nextSchreibenTask() {
+      if (schMode !== "guided") setSchreibenMode("guided");
+      idxMap.sch++;
+      renderSchreibenTask();
+    }
+
+    function insertSchChar(ch) {
+      const inp = document.getElementById("schInput");
+      inp.value += ch;
+      updateSchWordCount();
+      inp.focus();
+    }
+
+    function updateSchWordCount() {
+      const txt = document.getElementById("schInput").value.trim();
+      const count = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById("schLiveWords").textContent = `So‘zlar soni: ${count} ta`;
+    }
+
+    function clearSchreiben() {
+      document.getElementById("schInput").value = "";
+      updateSchWordCount();
+      document.getElementById("schResultBox").style.display = "none";
+      document.getElementById("schErrorMsg").style.display = "none";
+      lastSchImproved = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function runSchreibenCheck() {
+      const text = document.getElementById("schInput").value.trim();
+      const errBox = document.getElementById("schErrorMsg");
+      const resBox = document.getElementById("schResultBox");
+      const btn = document.getElementById("schSubmitBtn");
+
+      if (!text || text.length < 10) {
+        errBox.textContent = "Iltimos, tekshirish uchun kamida 2–3 ta gapdan iborat nemischa matn yozing.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "⏳ AI ustoz tekshirmoqda...";
+
+      const list = schreibenTasksByLevel[state.level];
+      const currentTask = list[idxMap.sch % list.length];
+
+      try {
+        const response = await fetch("/.netlify/functions/schreiben", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            level: state.level,
+            examType: schMode === "free" ? "free" : currentTask.exam,
+            taskTitle: schMode === "free" ? "" : currentTask.title,
+            taskPrompt: schMode === "free" ? "" : currentTask.plainPrompt
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok || data.error || !data.improved_text) {
+          throw new Error(data.error || "Tahlil olinmadi. Qayta urinib ko‘ring.");
+        }
+
+        document.getElementById("schResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
+        document.getElementById("schResScore").textContent = data.score || "";
+        document.getElementById("schOverallText").textContent = data.overall_feedback || "";
+        document.getElementById("schTaskEval").textContent = data.task_fulfillment || "";
+        document.getElementById("schRegisterEval").textContent = data.register_check || "";
+
+        const mBox = document.getElementById("schMistakesList");
+        if (Array.isArray(data.mistakes) && data.mistakes.length > 0) {
+          mBox.innerHTML = data.mistakes.map(m => `
+            <div class="mistake-card">
+              <div style="color:var(--danger);">❌ <s>${escapeHtml(m.wrong)}</s></div>
+              <div style="color:var(--success); font-weight:700;">✅ ${escapeHtml(m.correct)}</div>
+              <div style="color:var(--text-muted); margin-top:2px;">${escapeHtml(m.explanation)}</div>
+            </div>
+          `).join("");
+        } else {
+          mBox.innerHTML = `<div style="font-size:12.5px; color:var(--success); font-weight:700;">🎉 Jiddiy grammatik xatolar topilmadi!</div>`;
+        }
+
+        const cBox = document.getElementById("schConnectorsList");
+        if (Array.isArray(data.connectors) && data.connectors.length > 0) {
+          cBox.innerHTML = data.connectors.map(c => `
+            <div class="mistake-card">
+              <div style="font-weight:800; color:var(--primary);">🔗 ${escapeHtml(c.word)}</div>
+              <div style="margin-top:2px;">${escapeHtml(c.tip)}</div>
+            </div>
+          `).join("");
+        } else {
+          cBox.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">Bog‘lovchilar darajaga mos ishlatilgan.</div>`;
+        }
+
+        lastSchImproved = data.improved_text;
+        document.getElementById("schImprovedText").textContent = data.improved_text;
+
+        resBox.style.display = "block";
+
+        const rKey = `${state.level}:${text.slice(0, 60).toLowerCase()}`;
+        if (!rewardedSchreiben.has(rKey)) {
+          rewardedSchreiben.add(rKey);
+          addXP(15);
+        }
+      } catch (err) {
+        resBox.style.display = "none";
+        errBox.textContent = "❌ " + err.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ AI Ustozga tekshirtirish";
+      }
+    }
+
+    function speakSchImproved() {
+      if (lastSchImproved) speakWord(lastSchImproved);
     }
 
     const dialogs = [
