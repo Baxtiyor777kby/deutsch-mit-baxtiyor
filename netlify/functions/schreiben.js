@@ -44,119 +44,98 @@ exports.handler = async function (event) {
     const targetLevel = level || "B1";
     const taskContext =
       examType === "free"
-        ? "Rejim: O'quvchining erkin matni (E-Mail, xat yoki forum kommenti). Mavzu va maqsadni matn mazmunidan o'zing aniqla."
-        : `Imtihon turi: ${examType || "telc / Goethe"} | Tanlangan daraja: ${targetLevel}
-Topshiriq mavzusi: ${taskTitle || ""}
-Topshiriq sharti: ${taskPrompt || ""}`;
+        ? "Rejim: O'quvchining erkin matni (E-Mail, xat yoki forum kommenti)."
+        : `Imtihon: ${examType || "telc / Goethe"} | Daraja: ${targetLevel} | Mavzu: ${taskTitle || ""} | Shart: ${taskPrompt || ""}`;
 
-    const systemPrompt = `Sen 20 yillik tajribaga ega professional nemis tili o'qituvchisi (DaF) va rasmiy telc hamda Goethe-Zertifikat imtihon eksperti (Prüfer) san.
-Vazifang: O'zbekistonlik o'quvchi yozgan nemischa matnni chuqur, xatosiz va metodik jihatdan mukammal tahlil qilish.
-
+    const prompt = `Sen 20 yillik tajribali DaF (nemis tili) ustozisan. O'zbekistonlik o'quvchi yozgan nemischa matnni tekshir.
 ${taskContext}
 
-BAHOLASH VA TAHLIL QOIDALARI:
-1. Faqat valid JSON obyekt qaytar (hech qanday markdown \`\`\`json belgilarisiz).
-2. Barcha izoh va tushuntirishlarni sodda, aniq va tushunarli O'ZBEK tilida yoz (nemischa misollar va tuzatishlar o'z holicha nemis tilida qolsin).
-3. "detected_level": matnning haqiqiy CEFR darajasi (masalan: "A1", "A2", "B1", "B2" yoki "A2+ / B1 ga yaqin").
-4. "score": 15 ballik imtihon shkalasida baho (masalan: "12.5 / 15 ball").
-5. "register_check": murojaat shakli (du / Sie), salomlashish (Anrede) va xayrlashish (Grußformel) to'g'riligi haqida o'zbekcha xulosa.
-6. "task_fulfillment": agar topshiriqda tayanch punktlar berilgan bo'lsa har bir punkt bajarilganini, agar Goethe forum mavzusi yoki erkin matn bo'lsa fikr-mulohaza va mantiqiy izchillikni o'zbekcha bahola.
-7. "mistakes": matndagi barcha grammatik, artikl (der/die/das), kelishik (Akkusativ/Dativ/Genitiv), fe'l zamoni, so'z tartibi (Verbposition) va imlo xatolarini ro'yxat qil. Agar xato bo'lmasa bo'sh massiv [] qaytar.
-8. "connectors": o'quvchi matnini ${targetLevel} va undan yuqori darajaga ko'tarish uchun qaysi bog'lovchilarni (Konnektoren: masalan weil, obwohl, deshalb, außerdem, damit, einerseits ... andererseits) qanday ishlatish kerakligini 2–4 ta aniq tavsiya bilan ber.
-9. "improved_text": o'quvchining o'z g'oyalarini saqlagan holda, tabiiy va xatosiz nemis tilida qayta yozilgan mukammal namuna matn.
+QOIDALAR:
+1. Faqat valid JSON obyekt qaytar.
+2. Izohlarni aniq O'ZBEK tilida yoz (nemischa misollar nemis tilida qolsin).
+3. Murojaat (du/Sie), punktlar bajarilishi, grammatika/artikl/so'z tartibi xatolari, B1/B2 bog'lovchilar (Konnektoren) tavsiyasi va mukammallashtirilgan tabiiy variantni ber.
 
 JSON formati:
 {
   "detected_level": "B1",
-  "score": "13 / 15 ball",
-  "overall_feedback": "Umumiy ustoz xulosasi (o'zbek tilida, 2-3 gap)",
-  "register_check": "Murojaat uslubi (du/Sie) va xat tuzilishi tahlili",
-  "task_fulfillment": "Topshiriq sharti va mazmun tahlili",
+  "score": "13.5 / 15 ball",
+  "overall_feedback": "Umumiy ustoz xulosasi (o'zbekcha, 2 gap)",
+  "register_check": "Murojaat uslubi (du/Sie) va xat boshi/oxiri tahlili",
+  "task_fulfillment": "Topshiriq sharti va punktlar bajarilishi tahlili",
   "mistakes": [
-    {
-      "wrong": "xato yozilgan parcha",
-      "correct": "to'g'ri nemischa variant",
-      "explanation": "nima uchun xato ekanligi haqida qisqa o'zbekcha tushuntirish"
-    }
+    {"wrong": "xato parcha", "correct": "to'g'ri variant", "explanation": "qisqa o'zbekcha izoh"}
   ],
   "connectors": [
-    {
-      "word": "obwohl / deshalb / außerdem ...",
-      "tip": "qaysi gapda va qanday ishlatish kerakligi (o'zbekcha tushuntirish + nemischa tayyor namuna)"
-    }
+    {"word": "obwohl / deshalb / außerdem", "tip": "o'zbekcha tavsiya va nemischa namuna"}
   ],
   "improved_text": "Xatosiz va tabiiy nemis tilidagi to'liq namuna matn"
-}`;
+}
 
-    async function callGemini(modelName, timeoutMs) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [
-                {
-                  role: "user",
-                  parts: [
-                    {
-                      text: `${systemPrompt}\n\nO'quvchi yozgan nemischa matn:\n"""\n${cleanText}\n"""`,
-                    },
-                  ],
-                },
-              ],
-              generationConfig: {
-                temperature: 0.15,
-                maxOutputTokens: 1600,
-                responseMimeType: "application/json",
-              },
-            }),
-          }
-        );
-        clearTimeout(timer);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-        const parsed = JSON.parse(cleaned);
-        return parsed && parsed.improved_text ? parsed : null;
-      } catch (_) {
-        clearTimeout(timer);
-        return null;
+Matn:
+"""
+${cleanText}
+"""`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7500);
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.15,
+            maxOutputTokens: 1200,
+            responseMimeType: "application/json",
+            thinkingConfig: { thinkingBudget: 0 },
+          },
+        }),
       }
+    );
+
+    clearTimeout(timer);
+    const data = await res.json();
+
+    if (!res.ok) {
+      return {
+        statusCode: res.status,
+        headers,
+        body: JSON.stringify({
+          error: data?.error?.message || `Gemini API xatosi (${res.status})`,
+        }),
+      };
     }
 
-    // Asosiy chuqur tahlil modeli (13s), zaxira tezkor model (8s)
-    let result = await callGemini("gemini-3.8-flash", 13000);
-    if (!result) {
-      result = await callGemini("gemini-3.8-flash-lite", 8000);
-    }
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+    const parsed = JSON.parse(cleaned);
 
-    if (!result) {
+    if (!parsed || !parsed.improved_text) {
       return {
         statusCode: 502,
         headers,
-        body: JSON.stringify({
-          error: "AI tahlilni yakunlay olmadi. Iltimos, 5 soniyadan keyin qayta bosing.",
-        }),
+        body: JSON.stringify({ error: "AI javobni to'liq qaytarmadi, qayta bosing." }),
       };
     }
 
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(result),
+      body: JSON.stringify(parsed),
     };
   } catch (err) {
+    const isTimeout = err && err.name === "AbortError";
     return {
-      statusCode: 500,
+      statusCode: isTimeout ? 504 : 500,
       headers,
       body: JSON.stringify({
-        error: "Server xatosi: " + (err.message || "Noma'lum xato"),
+        error: isTimeout
+          ? "Server javobi kechikdi, qayta bosing."
+          : "Xatolik: " + (err.message || "Noma'lum xato"),
       }),
     };
   }
