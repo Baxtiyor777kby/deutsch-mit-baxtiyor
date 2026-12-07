@@ -79,14 +79,14 @@ ${cleanText}
     const models = [
       "gemini-3.8-flash",
       "gemini-3.5-flash",
-      "gemini-2.5-flash"
+      "gemini-3.5-flash-lite"
     ];
 
     let lastError = "Model band";
 
     for (const model of models) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3200);
+      const timer = setTimeout(() => controller.abort(), 4500);
 
       try {
         const res = await fetch(
