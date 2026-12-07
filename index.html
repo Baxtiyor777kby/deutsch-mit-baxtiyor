@@ -80,40 +80,61 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
 
+    .back-pill-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .back-pill-btn:active { transform: scale(0.95); }
+
     .brand-logo {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
       background: linear-gradient(135deg, #111827 0%, #dc2626 52%, #f59e0b 100%);
       color: #fff;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: var(--shadow);
       flex-shrink: 0;
+      cursor: pointer;
     }
 
-    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; }
-    .brand-sub { font-size: 11.5px; color: var(--text-muted); }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .pill-stat {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -121,13 +142,13 @@
     }
 
     .theme-btn {
-      width: 35px;
-      height: 35px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -547,18 +568,19 @@
 </head>
 <body>
   <div class="container">
-    <!-- TOP BAR -->
+    <!-- TOP BAR WITH BACK BUTTON -->
     <div class="topbar">
       <div class="brand">
-        <div class="brand-logo">DE</div>
-        <div>
+        <button id="globalBackBtn" class="back-pill-btn" onclick="goBack()">← Orqaga</button>
+        <div id="brandLogoBox" class="brand-logo" onclick="switchPage('home')">DE</div>
+        <div id="brandTextBox">
           <div class="brand-title">Deutsch mit Baxtiyor</div>
-          <div class="brand-sub">Universal nemis tili platformasi</div>
+          <div class="brand-sub" id="topSubTitle">Universal nemis tili platformasi</div>
         </div>
       </div>
       <div class="top-actions">
         <div class="pill-stat" title="Kunlik seriya">🔥 <span id="streakCount">1</span></div>
-        <div class="pill-stat">⚡ <span id="xpCount">0</span> XP</div>
+        <div class="pill-stat">⚡ <span id="xpCount">0</span></div>
         <button class="theme-btn" id="themeToggle" title="Rejimni almashtirish">🌙</button>
       </div>
     </div>
@@ -984,6 +1006,65 @@
     if (tg) {
       tg.ready();
       tg.expand();
+      if (tg.BackButton) {
+        tg.BackButton.onClick(() => goBack());
+      }
+    }
+
+    // Navigation history stack + Global Back Button
+    let pageHistory = ["home"];
+    let currentPage = "home";
+
+    const pageSubtitles = {
+      home: "Universal nemis tili platformasi",
+      trainers: "Trenajyorlar (Artikl, Gap, Fe’llar)",
+      translator: "AI Tarjimon (DE ↔ UZ)",
+      practice: "Amaliyot (Schreiben AI, Dialog, Test)",
+      profile: "Profil va shaxsiy lug‘at"
+    };
+
+    function updateBackUI() {
+      const backBtn = document.getElementById("globalBackBtn");
+      const logoBox = document.getElementById("brandLogoBox");
+      const subTitle = document.getElementById("topSubTitle");
+      const isHome = currentPage === "home";
+
+      backBtn.style.display = isHome ? "none" : "inline-flex";
+      logoBox.style.display = isHome ? "flex" : "none";
+      subTitle.textContent = pageSubtitles[currentPage] || "Universal nemis tili platformasi";
+
+      if (tg && tg.BackButton) {
+        if (isHome) tg.BackButton.hide();
+        else tg.BackButton.show();
+      }
+    }
+
+    function goBack() {
+      if (pageHistory.length > 1) {
+        pageHistory.pop();
+        const prev = pageHistory[pageHistory.length - 1];
+        switchPage(prev, true);
+      } else {
+        switchPage("home", true);
+      }
+    }
+
+    function switchPage(pageId, isBack = false) {
+      if (!isBack && pageId !== currentPage) {
+        if (pageId === "home") {
+          pageHistory = ["home"];
+        } else {
+          pageHistory.push(pageId);
+        }
+      }
+      currentPage = pageId;
+
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`page-${pageId}`).classList.add("active");
+      document.getElementById(`nav-${pageId}`).classList.add("active");
+      updateBackUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // Unlock WebView audio on first user tap
@@ -1335,13 +1416,6 @@
       document.getElementById("dailyGoalText").textContent = `${state.dailyXp} / 50 XP`;
       document.getElementById("dailyGoalBar").style.width = `${pct}%`;
       renderSavedWords();
-    }
-
-    function switchPage(pageId) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      document.getElementById(`page-${pageId}`).classList.add("active");
-      document.getElementById(`nav-${pageId}`).classList.add("active");
     }
 
     function renderWotd() {
@@ -1992,6 +2066,7 @@
     renderStats();
     renderDialog();
     renderTest();
+    updateBackUI();
   </script>
 </body>
 </html>
