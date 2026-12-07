@@ -76,66 +76,75 @@ Matn:
 ${cleanText}
 """`;
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8500);
+    const models = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash",
+      "gemini-2.5-flash"
+    ];
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.15,
-            maxOutputTokens: 1200,
-            responseMimeType: "application/json",
-            thinkingConfig: { thinkingBudget: 0 },
-          },
-        }),
+    let lastError = "Model band";
+
+    for (const model of models) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3200);
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.15,
+                maxOutputTokens: 1100,
+                responseMimeType: "application/json",
+                thinkingConfig: { thinkingBudget: 0 },
+              },
+            }),
+          }
+        );
+
+        clearTimeout(timer);
+        const data = await res.json();
+
+        if (!res.ok) {
+          lastError = data?.error?.message || `API xatosi (${res.status})`;
+          continue;
+        }
+
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+        const parsed = JSON.parse(cleaned);
+
+        if (parsed && parsed.improved_text) {
+          return {
+            statusCode: 200,
+            headers,
+            body: JSON.stringify(parsed),
+          };
+        }
+      } catch (e) {
+        clearTimeout(timer);
+        lastError = e && e.name === "AbortError" ? "Vaqt tugadi" : e.message;
       }
-    );
-
-    clearTimeout(timer);
-    const data = await res.json();
-
-    if (!res.ok) {
-      return {
-        statusCode: res.status,
-        headers,
-        body: JSON.stringify({
-          error: data?.error?.message || `Gemini API xatosi (${res.status})`,
-        }),
-      };
-    }
-
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-    const parsed = JSON.parse(cleaned);
-
-    if (!parsed || !parsed.improved_text) {
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({ error: "AI javobni to'liq qaytarmadi, qayta bosing." }),
-      };
     }
 
     return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify(parsed),
-    };
-  } catch (err) {
-    const isTimeout = err && err.name === "AbortError";
-    return {
-      statusCode: isTimeout ? 504 : 500,
+      statusCode: 503,
       headers,
       body: JSON.stringify({
-        error: isTimeout
-          ? "Server javobi kechikdi, qayta bosing."
-          : "Xatolik: " + (err.message || "Noma'lum xato"),
+        error: "Serverda yuklama yuqori (" + lastError + "). 3 soniyadan keyin qayta bosing.",
+      }),
+    };
+  } catch (err) {
+    return {
+      statusCode: 500,
+      headers,
+      body: JSON.stringify({
+        error: "Xatolik: " + (err.message || "Noma'lum xato"),
       }),
     };
   }
