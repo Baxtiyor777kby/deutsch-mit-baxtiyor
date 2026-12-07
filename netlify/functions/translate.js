@@ -45,109 +45,80 @@ exports.handler = async function (event) {
         ? "Yo'nalish: O'zbek tilidan Nemis tiliga tarjima qil (detected_lang = 'uz')."
         : "Yo'nalish: Kiruvchi matn tilini avtomatik aniqla. Agar nemischa bo'lsa o'zbekchaga (detected_lang = 'de'), agar o'zbekcha bo'lsa nemischaga (detected_lang = 'uz') tarjima qil.";
 
-    const systemPrompt = `Sen "Deutsch mit Baxtiyor" o'quv platformasining professional nemis-o'zbek tili tarjimoni va grammatika ustozisan.
+    const prompt = `Sen "Deutsch mit Baxtiyor" platformasining nemis-o'zbek tarjimoni va grammatika ustozisan.
 ${dirInstruction}
+Faqat valid JSON qaytar:
+- "translation" bo'sh bo'lmasin.
+- Nemischa ot (Substantiv) bo'lsa artiklini ("der", "die" yoki "das") va "Plural: ..." shaklini yoz, bosh harf bilan yoz.
+- Fe'l bo'lsa "grammar_note" ga Perfekt shaklini yoz (masalan: Perfekt: hat gelernt).
+- "german_text" ga nemischa so'z (artikli bilan) yoki gapni yoz.
 
-QAT'IY QOIDALAR:
-1. Faqat valid JSON obyekt qaytar (hech qanday markdown \`\`\`json belgilarisiz).
-2. "translation" maydoni HECH QACHON bo'sh bo'lmasin — aniq va tabiiy tarjimani yoz.
-3. Agar nemischa so'z OT (Substantiv) bo'lsa, artiklini ("der", "die" yoki "das") va ko'plik shaklini ("Plural: ...") aniq ko'rsat. Nemischa otlar bosh harf bilan yozilsin.
-4. Agar FE'L (Verb) bo'lsa, Infinitiv va Perfekt shaklini (masalan: lernen — hat gelernt, gehen — ist gegangen) "grammar_note" maydonida yoz.
-5. "german_text" maydoniga har doim nemischa so'z (artikli bilan) yoki nemischa gapni yoz.
+Format:
+{"detected_lang":"de","translation":"...","german_text":"...","article":"","part_of_speech":"...","grammar_note":"...","example_de":"...","example_uz":"..."}
 
-JSON formati:
-{
-  "detected_lang": "uz",
-  "translation": "das Buch",
-  "german_text": "das Buch",
-  "article": "das",
-  "part_of_speech": "Ot (Substantiv)",
-  "grammar_note": "Plural: die Bücher",
-  "example_de": "Ich lese ein interessantes Buch.",
-  "example_uz": "Men qiziqarli kitob o'qiyapman."
-}`;
+Matn: "${cleanText}"`;
 
-    const models = [
-      "gemini-3.8-flash",
-      "gemini-3.5-flash",
-      "gemini-3-flash",
-      "gemini-2.5-flash"
-    ];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7500);
 
-    let parsedResult = null;
-    let lastApiError = "";
-
-    for (const model of models) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: "user",
-                parts: [
-                  {
-                    text: `${systemPrompt}\n\nTarjima qilinadigan matn:\n"${cleanText}"`,
-                  },
-                ],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: "application/json",
-            },
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        lastApiError = data?.error?.message || `API xatosi (${response.status})`;
-        continue;
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+          },
+        }),
       }
+    );
 
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!rawText) {
-        lastApiError = "AI javob qaytarmadi.";
-        continue;
-      }
+    clearTimeout(timer);
+    const data = await response.json();
 
-      const cleanedJson = rawText
-        .replace(/^```json\s*/i, "")
-        .replace(/```\s*$/i, "")
-        .trim();
-
-      const candidateObj = JSON.parse(cleanedJson);
-      if (candidateObj && candidateObj.translation) {
-        parsedResult = candidateObj;
-        break;
-      }
+    if (!response.ok) {
+      return {
+        statusCode: response.status,
+        headers,
+        body: JSON.stringify({
+          error: data?.error?.message || `Gemini API xatosi (${response.status})`,
+        }),
+      };
     }
 
-    if (!parsedResult) {
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const cleanedJson = rawText
+      .replace(/^```json\s*/i, "")
+      .replace(/```\s*$/i, "")
+      .trim();
+
+    const parsed = JSON.parse(cleanedJson);
+    if (!parsed || !parsed.translation) {
       return {
         statusCode: 502,
         headers,
-        body: JSON.stringify({
-          error: `Tarjima olinmadi: ${lastApiError || "Noma'lum xatolik"}`,
-        }),
+        body: JSON.stringify({ error: "AI bo'sh javob qaytardi, qayta bosing." }),
       };
     }
 
     return {
       statusCode: 200,
       headers,
-      body: JSON.stringify(parsedResult),
+      body: JSON.stringify(parsed),
     };
   } catch (err) {
+    const isTimeout = err && err.name === "AbortError";
     return {
-      statusCode: 500,
+      statusCode: isTimeout ? 504 : 500,
       headers,
       body: JSON.stringify({
-        error: "Server xatosi: " + (err.message || "Noma'lum xato"),
+        error: isTimeout
+          ? "Server javobi kechikdi (7.5s). Qayta urinib ko'ring."
+          : "Xatolik: " + (err.message || "Noma'lum xato"),
       }),
     };
   }
