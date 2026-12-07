@@ -57,17 +57,23 @@ QAT'IY QOIDALAR:
 
 JSON formati:
 {
-  "detected_lang": "de",
-  "translation": "o'rganmoq",
-  "german_text": "lernen",
-  "article": "",
-  "part_of_speech": "Fe'l (Verb)",
-  "grammar_note": "Perfekt: hat gelernt",
-  "example_de": "Ich lerne jeden Tag Deutsch.",
-  "example_uz": "Men har kuni nemis tilini o'rganaman."
+  "detected_lang": "uz",
+  "translation": "das Buch",
+  "german_text": "das Buch",
+  "article": "das",
+  "part_of_speech": "Ot (Substantiv)",
+  "grammar_note": "Plural: die Bücher",
+  "example_de": "Ich lese ein interessantes Buch.",
+  "example_uz": "Men qiziqarli kitob o'qiyapman."
 }`;
 
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const models = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash",
+      "gemini-3-flash",
+      "gemini-2.5-flash"
+    ];
+
     let parsedResult = null;
     let lastApiError = "";
 
