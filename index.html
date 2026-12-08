@@ -80,13 +80,13 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
-      gap: 8px;
+      gap: 6px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
     }
 
@@ -94,12 +94,12 @@
       display: none;
       align-items: center;
       gap: 4px;
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: var(--shadow);
@@ -109,13 +109,13 @@
     .back-pill-btn:active { transform: scale(0.95); }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: linear-gradient(135deg, #111827 0%, #dc2626 52%, #f59e0b 100%);
       color: #fff;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14.5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -124,35 +124,42 @@
       cursor: pointer;
     }
 
-    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
     .pill-stat {
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 6px 8px;
+      padding: 5px 7px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
     }
 
     .theme-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .close-btn {
+      color: var(--danger);
+      font-weight: 800;
+      border-color: rgba(239, 68, 68, 0.35);
     }
 
     .card {
@@ -568,12 +575,12 @@
 </head>
 <body>
   <div class="container">
-    <!-- TOP BAR WITH BACK BUTTON -->
+    <!-- TOP BAR WITH BACK & EXIT BUTTONS -->
     <div class="topbar">
       <div class="brand">
         <button id="globalBackBtn" class="back-pill-btn" onclick="goBack()">← Orqaga</button>
         <div id="brandLogoBox" class="brand-logo" onclick="switchPage('home')">DE</div>
-        <div id="brandTextBox">
+        <div id="brandTextBox" style="min-width:0;">
           <div class="brand-title">Deutsch mit Baxtiyor</div>
           <div class="brand-sub" id="topSubTitle">Universal nemis tili platformasi</div>
         </div>
@@ -582,6 +589,7 @@
         <div class="pill-stat" title="Kunlik seriya">🔥 <span id="streakCount">1</span></div>
         <div class="pill-stat">⚡ <span id="xpCount">0</span></div>
         <button class="theme-btn" id="themeToggle" title="Rejimni almashtirish">🌙</button>
+        <button class="theme-btn close-btn" onclick="closeWebApp()" title="Ilovadan chiqish">✕</button>
       </div>
     </div>
 
@@ -1011,7 +1019,7 @@
       }
     }
 
-    // Navigation history stack + Global Back Button
+    // Navigation history stack + Global Back & Exit Buttons
     let pageHistory = ["home"];
     let currentPage = "home";
 
@@ -1046,6 +1054,16 @@
         switchPage(prev, true);
       } else {
         switchPage("home", true);
+      }
+    }
+
+    function closeWebApp() {
+      if (tg && tg.close) {
+        tg.close();
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.close();
       }
     }
 
