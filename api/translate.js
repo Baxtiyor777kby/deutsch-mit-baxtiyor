@@ -16,27 +16,51 @@ export default async function handler(req, res) {
 
     if (!text) return res.status(400).json({ error: "Tarjima uchun matn kiritilmadi" });
 
-    const dirInstruction =
-      direction === "de-uz"
-        ? "Matnni nemis tilidan o'zbek tiliga tarjima qiling."
-        : direction === "uz-de"
-        ? "Matnni o'zbek tilidan tabiiy va grammatik to'g'ri nemis tiliga tarjima qiling."
-        : "Kiruvchi tilni (nemischa yoki o'zbekcha) avtomatik aniqlang va ikkinchi tilga tarjima qiling.";
+    // Matn o'zbekcha yoki nemischa ekanini oldindan aniqlash
+    const uzMarkers = /\b(va|uchun|bilan|lekin|chunki|qanchalik|bo'lmasin|mumkin|kerak|qilish|borishi|o'rniga|har|qanday|inson|men|sen|biz|siz|ular|bu|shu|o'sha|emas|edi|ekan)\b|[oOgG][‘'ʻ`]|sh|ch|ng/i;
+    const deMarkers = /\b(der|die|das|und|ich|nicht|ist|sind|haben|werden|für|mit|auf|ein|eine|einen|dem|den|des|zu|von|aus|auch|sich|wenn|weil|obwohl|dass|anstatt)\b|[äöüßÄÖÜ]/i;
 
-    const prompt = `Siz professional nemis-o'zbek va o'zbek-nemis tarjimon va grammatika mutaxassisisiz.
+    let resolvedDir = direction;
+    if (direction === "auto") {
+      if (uzMarkers.test(text) && !deMarkers.test(text)) {
+        resolvedDir = "uz-de";
+      } else if (deMarkers.test(text) && !uzMarkers.test(text)) {
+        resolvedDir = "de-uz";
+      }
+    }
+
+    const dirInstruction =
+      resolvedDir === "de-uz"
+        ? `YO'NALISH: NEMIS TILIDAN → O'ZBEK TILIGA (DE -> UZ).
+- Kiruvchi matn nemis tilida.
+- "detected_lang" = "de" bo'lsin.
+- "translation" maydoniga FAQAT O'ZBEK TILIDAGI aniq tarjimani yozing.
+- "german_text" maydoniga kiruvchi nemischa matnning o'zini (agar ot bo'lsa artikli bilan, masalan: "der Tisch") yozing.`
+        : resolvedDir === "uz-de"
+        ? `YO'NALISH: O'ZBEK TILIDAN → NEMIS TILIGA (UZ -> DE).
+- Kiruvchi matn o'zbek tilida!
+- "detected_lang" = "uz" bo'lsin.
+- "translation" maydoniga FAQAT VA FAQAT NEMIS TILIDAGI tabiiy, grammatik mukammal tarjimani yozing! ASLO o'zbekcha matnni takrorlamang!
+- "german_text" maydoniga ham aynan shu NEMISCHA tarjimani yozing.`
+        : `Kiruvchi matn tilini aniqlang:
+- Agar matn o'zbek tilida bo'lsa: "detected_lang" = "uz", "translation" va "german_text" maydonlariga FAQAT NEMISCHA tarjimani yozing (aslo o'zbekcha yozmang!).
+- Agar matn nemis tilida bo'lsa: "detected_lang" = "de", "translation" maydoniga O'ZBEKCHA tarjimani, "german_text" maydoniga nemischa matnni yozing.`;
+
+    const prompt = `Siz professional nemis-o'zbek va o'zbek-nemis tarjimon hamda grammatika mutaxassisisiz.
 ${dirInstruction}
 
-Kiruvchi matn: """${text}"""
+Kiruvchi matn:
+"""${text}"""
 
-Quyidagi aniq JSON formatida javob qaytaring (boshqa matn qo'shmang):
+Quyidagi aniq JSON formatida javob qaytaring (boshqa hech qanday matn qo'shmang):
 {
-  "detected_lang": "de yoki uz (kiruvchi matn tili)",
-  "translation": "Asosiy aniq tarjima",
-  "german_text": "Matnning nemischa shakli (agar kiruvchi matn nemischa bo'lsa o'sha, o'zbekcha bo'lsa nemischa tarjimasi)",
-  "article": "Agar nemischa ot bo'lsa: der, die yoki das (aks holda bo'sh satr '')",
-  "part_of_speech": "So'z turkumi yoki ibora turi (masalan: Ot (Nomen), Fe'l (Verb), Gap)",
-  "grammar_note": "O'zbek tilida qisqa grammatik izoh (masalan: ko'plik shakli, fe'l boshqaruvi yoki zamoni)",
-  "example_de": "Shu so'z yoki ibora ishtirok etgan tabiiy nemischa misol gap",
+  "detected_lang": "uz yoki de",
+  "translation": "Tarjima qilingan tayyor matn (UZ->DE bo'lsa NEMISCHA, DE->UZ bo'lsa O'ZBEKCHA)",
+  "german_text": "Matnning nemischa shakli (har doim nemis tilida)",
+  "article": "Agar nemischa bitta ot bo'lsa: der, die yoki das (gap bo'lsa bo'sh satr '')",
+  "part_of_speech": "So'z turkumi yoki turi (masalan: Gap (Satz), Ot (Nomen), Fe'l (Verb))",
+  "grammar_note": "O'zbek tilida nemischa tarjimaning grammatik tahlili (qanday zamon, bog'lovchi yoki konstruksiya ishlatilgani)",
+  "example_de": "Shu mavzu yoki so'z ishtirok etgan tabiiy nemischa misol gap",
   "example_uz": "Misol gapning o'zbekcha tarjimasi"
 }`;
 
@@ -80,8 +104,21 @@ Quyidagi aniq JSON formatida javob qaytaring (boshqa matn qo'shmang):
 
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-        resultJson = JSON.parse(cleaned);
-        if (resultJson && resultJson.translation) break;
+        const parsed = JSON.parse(cleaned);
+
+        if (parsed && parsed.translation) {
+          // Himoya: agar UZ->DE da translation kiruvchi matn bilan bir xil chiqib qolsa, german_text ni qo'yish
+          if (
+            (resolvedDir === "uz-de" || parsed.detected_lang === "uz") &&
+            parsed.translation.trim().toLowerCase() === text.toLowerCase() &&
+            parsed.german_text &&
+            parsed.german_text.trim().toLowerCase() !== text.toLowerCase()
+          ) {
+            parsed.translation = parsed.german_text.trim();
+          }
+          resultJson = parsed;
+          break;
+        }
       } catch (e) {
         lastError = e.message;
       }
