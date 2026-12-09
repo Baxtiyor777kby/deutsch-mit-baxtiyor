@@ -17,64 +17,91 @@ export default async function handler(req, res) {
     const cleanId = videoId.trim();
     let rawLines = [];
 
-    // 1. YouTube IP blokini chetlab o'tuvchi subtitr shlyuzi orqali nemischa CC olish
-    try {
-      const tRes = await fetch("https://tactiq-apps-prod.tactiq.io/transcript", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          videoUrl: `https://www.youtube.com/watch?v=${cleanId}`,
-          langCode: "de"
-        })
-      });
+    // 1-MANBA: Tactiq API (de -> asl til)
+    for (const lang of ["de", ""]) {
+      if (rawLines.length > 0) break;
+      try {
+        const bodyObj = { videoUrl: `https://www.youtube.com/watch?v=${cleanId}` };
+        if (lang) bodyObj.langCode = lang;
 
-      if (tRes.ok) {
-        const tData = await tRes.json();
-        const captions = Array.isArray(tData?.captions) ? tData.captions : [];
-        rawLines = captions
-          .map((c) => {
-            const start = Number(Number(c.start || 0).toFixed(2));
-            const dur = Number(Number(c.dur || 3).toFixed(2));
-            const de = String(c.text || "")
-              .replace(/[\r\n]+/g, " ")
-              .replace(/\s+/g, " ")
-              .trim();
-            return {
-              start,
-              end: Number((start + Math.max(dur, 1.2)).toFixed(2)),
-              de
-            };
-          })
-          .filter((item) => item.de && !/^\[.*\]$/.test(item.de) && !/^\(.*\)$/.test(item.de));
+        const tRes = await fetch("https://tactiq-apps-prod.tactiq.io/transcript", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyObj)
+        });
+
+        if (tRes.ok) {
+          const tData = await tRes.json();
+          const captions = Array.isArray(tData?.captions) ? tData.captions : [];
+          rawLines = captions
+            .map((c) => {
+              const start = Number(Number(c.start || 0).toFixed(2));
+              const dur = Number(Number(c.dur || 3).toFixed(2));
+              const de = String(c.text || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+              return { start, end: Number((start + Math.max(dur, 1.2)).toFixed(2)), de };
+            })
+            .filter((item) => item.de && !/^\[.*\]$/.test(item.de) && !/^\(.*\)$/.test(item.de));
+        }
+      } catch (e) {}
+    }
+
+    // 2-MANBA (Zaxira): YouTube TimedText XML API (to'g'ridan-to'g'ri XML oqim)
+    if (rawLines.length === 0) {
+      const xmlUrls = [
+        `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(cleanId)}&lang=de`,
+        `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(cleanId)}&lang=de&kind=asr`
+      ];
+
+      for (const xUrl of xmlUrls) {
+        if (rawLines.length > 0) break;
+        try {
+          const xRes = await fetch(xUrl, {
+            headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" }
+          });
+          const xml = await xRes.text();
+          if (xml && xml.includes("<text")) {
+            const regex = /<text start="([\d.]+)"(?: dur="([\d.]+)")?[^>]*>([\s\S]*?)<\/text>/g;
+            let m;
+            while ((m = regex.exec(xml)) !== null) {
+              const start = Number(Number(m[1]).toFixed(2));
+              const dur = Number(Number(m[2] || 3).toFixed(2));
+              const de = m[3]
+                .replace(/&amp;/g, "&")
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/&lt;/g, "<")
+                .replace(/&gt;/g, ">")
+                .replace(/<[^>]+>/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+              if (de && !/^\[.*\]$/.test(de)) {
+                rawLines.push({ start, end: Number((start + Math.max(dur, 1.2)).toFixed(2)), de });
+              }
+            }
+          }
+        } catch (e) {}
       }
-    } catch (e) {
-      rawLines = [];
     }
 
     if (rawLines.length === 0) {
       return res.status(404).json({
-        error: "Ushbu videoda nemischa subtitr (CC) topilmadi. Nemischa CC bor videoni tanlang."
+        error: "Ushbu videoda nemischa subtitr (CC) ochiq emas. Boshqa videoni tanlang."
       });
     }
 
-    // 2. Gaplar orasidagi qisqa pauzalarni ulash (qora DE-UZ quti bo'shab qolmasligi uchun)
+    // Gaplar orasidagi bo'shliqni ulash (qora oyna uzilib qolmasligi uchun)
     for (let i = 0; i < rawLines.length - 1; i++) {
       const nextStart = rawLines[i + 1].start;
-      if (rawLines[i].end > nextStart) {
-        rawLines[i].end = nextStart;
-      } else if (nextStart - rawLines[i].end < 2.5) {
+      if (rawLines[i].end > nextStart || nextStart - rawLines[i].end < 2.5) {
         rawLines[i].end = nextStart;
       }
     }
 
-    // 3. Gemini API orqali barcha gaplarni o'zbek tiliga tarjima qilish
+    // 3. Gemini API orqali o'zbek tiliga parallel tarjima qilish
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(200).json({
-        subtitles: rawLines.map((r) => ({
-          ...r,
-          uz: "Tarjima uchun GEMINI_API_KEY sozlanmagan"
-        }))
+        subtitles: rawLines.map((r) => ({ ...r, uz: "GEMINI_API_KEY sozlanmagan" }))
       });
     }
 
@@ -87,8 +114,8 @@ export default async function handler(req, res) {
     const translatedChunks = await Promise.all(
       chunks.map(async (chunk) => {
         const numbered = chunk.map((item, idx) => `${idx}: ${item.de}`).join("\n");
-        const prompt = `Sen professional nemis-o'zbek kino tarjimonisan. Quyidagi raqamlangan nemischa gaplarni kontekstga mos, tabiiy va tushunarli o'zbek tiliga tarjima qil.
-Faqat JSON massiv qaytar: [{"i": 0, "uz": "..."}, ...]. Hech qanday qo'shimcha matn yoki markdown yozma.
+        const prompt = `Sen nemis-o'zbek kino tarjimonisan. Quyidagi raqamlangan nemischa gaplarni tabiiy o'zbek tiliga tarjima qil.
+Faqat JSON massiv qaytar: [{"i": 0, "uz": "..."}, ...].
 
 ${numbered}`;
 
@@ -100,22 +127,14 @@ ${numbered}`;
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                  responseMimeType: "application/json",
-                  temperature: 0.2
-                }
+                generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
               })
             }
           );
-
           const gData = await gRes.json();
           const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-          const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-          const parsed = JSON.parse(cleaned);
-          const uzMap = new Map(
-            Array.isArray(parsed) ? parsed.map((p) => [Number(p.i), String(p.uz || "")]) : []
-          );
-
+          const parsed = JSON.parse(rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
+          const uzMap = new Map(Array.isArray(parsed) ? parsed.map((p) => [Number(p.i), String(p.uz || "")]) : []);
           return chunk.map((line, idx) => ({
             start: line.start,
             end: line.end,
@@ -123,24 +142,14 @@ ${numbered}`;
             uz: uzMap.get(idx) || line.de
           }));
         } catch (err) {
-          return chunk.map((line) => ({
-            start: line.start,
-            end: line.end,
-            de: line.de,
-            uz: line.de
-          }));
+          return chunk.map((line) => ({ start: line.start, end: line.end, de: line.de, uz: line.de }));
         }
       })
     );
 
     const fullSubtitles = translatedChunks.flat();
-    return res.status(200).json({
-      count: fullSubtitles.length,
-      subtitles: fullSubtitles
-    });
+    return res.status(200).json({ count: fullSubtitles.length, subtitles: fullSubtitles });
   } catch (err) {
-    return res.status(500).json({
-      error: err.message || "Subtitrlarni qayta ishlashda server xatosi"
-    });
+    return res.status(500).json({ error: err.message || "Server xatosi" });
   }
 }
