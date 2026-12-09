@@ -279,6 +279,144 @@
       margin-bottom: 9px;
     }
 
+    /* ==================== KINO & MULTFILM (DE-UZ SUBTITR) ==================== */
+    .vid-filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .vid-filter-row::-webkit-scrollbar { display: none; }
+    .vid-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .vid-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .vid-card-item {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .vid-card-item:last-child { margin-bottom: 0; }
+    .vid-card-item:active { transform: scale(0.98); }
+    .vid-thumb-wrap {
+      position: relative;
+      width: 112px;
+      height: 66px;
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #111827;
+    }
+    .vid-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vid-play-badge {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
+    .vid-lvl-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: #2563eb;
+    }
+    .vid-player-frame {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 10px;
+    }
+    .vid-player-frame iframe,
+    .vid-player-frame > div {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: 0;
+    }
+    .dual-sub-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      text-align: center;
+    }
+    .dual-sub-de {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #60a5fa;
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .dual-sub-uz {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+    .sub-transcript-list {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      padding: 6px;
+      margin-top: 8px;
+    }
+    .sub-line-row {
+      padding: 8px 10px;
+      border-radius: 9px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+    .sub-line-row:last-child { margin-bottom: 0; }
+    .sub-line-row.active-line {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+    }
+
     .btn {
       background: var(--primary);
       color: #fff;
@@ -718,6 +856,46 @@
         <div style="display:flex; gap:8px;">
           <button class="btn btn-outline btn-sm" onclick="speakCurrentWotdEx()">🔊 Misol gapni eshitish</button>
           <button class="btn btn-outline btn-sm" onclick="nextWotd()">Keyingi ibora →</button>
+        </div>
+      </div>
+
+      <!-- KINO & MULTFILM (DE-UZ SINXRON SUBTITR) -->
+      <div class="card" id="kinoCardSection">
+        <div class="section-title">
+          <span>🎬 Kino & Multfilm (DE–UZ Sub)</span>
+          <button id="vidBackListBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="closeVideoPlayer()">← Ro‘yxat</button>
+        </div>
+
+        <div id="vidCatalogView">
+          <div class="vid-filter-row" id="vidFilterRow">
+            <button class="vid-chip active" data-vlvl="ALL" onclick="filterVideos('ALL')">Hammasi</button>
+            <button class="vid-chip" data-vlvl="A1" onclick="filterVideos('A1')">A1</button>
+            <button class="vid-chip" data-vlvl="A2" onclick="filterVideos('A2')">A2</button>
+            <button class="vid-chip" data-vlvl="B1" onclick="filterVideos('B1')">B1</button>
+            <button class="vid-chip" data-vlvl="B2" onclick="filterVideos('B2')">B2</button>
+          </div>
+          <div id="vidCatalogList"></div>
+        </div>
+
+        <div id="vidPlayerView" style="display:none;">
+          <div style="font-size:14px; font-weight:800; margin-bottom:7px;" id="activeVidTitle"></div>
+          <div class="vid-player-frame">
+            <div id="ytPlayerMount"></div>
+          </div>
+
+          <div class="dual-sub-box">
+            <div class="dual-sub-de" id="liveSubDe">▶ Videoni bosing — sinxron DE–UZ subtitr chiqadi</div>
+            <div class="dual-sub-uz" id="liveSubUz">Har bir jumla xatosiz o‘zbekcha tarjimasi bilan ko‘rinadi</div>
+          </div>
+
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="speakActiveSub()">🔊 Jumlani eshitish</button>
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="saveActiveSub()">⭐ Lug‘atimga saqlash</button>
+            <a id="vidExtLink" href="#" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">↗️ YT</a>
+          </div>
+
+          <div style="font-size:11px; font-weight:800; color:var(--text-muted);">INTERAKTIV DIALOG (gapni bosing — o‘sha joyga o‘tadi):</div>
+          <div class="sub-transcript-list" id="subTranscriptList"></div>
         </div>
       </div>
 
@@ -1298,6 +1476,250 @@
         if (deVoice) u.voice = deVoice;
         window.speechSynthesis.speak(u);
       } catch (e) {}
+    }
+
+    // ==================== KINO & MULTFILM (DE-UZ SINXRON SUBTITR) ====================
+    const kinoCatalog = [
+      {
+        id: "nicos_a1_1",
+        level: "A1",
+        ytId: "4-eDoThe6qo",
+        title: "Nicos Weg (A1) — 1-qism: Hallo!",
+        desc: "Germaniyaga endi kelgan Nikonning ilk nemischa suhbatlari va tanishuv.",
+        subs: [
+          { start: 0, end: 18, de: "Hallo! Ich heiße Nico und komme aus Spanien.", uz: "Salom! Mening ismim Niko va men Ispaniyadan kelganman." },
+          { start: 18, end: 36, de: "Entschuldigung, wie komme ich zum Bahnhof?", uz: "Kechirasiz, vokzalga qanday borsam bo‘ladi?" },
+          { start: 36, end: 56, de: "Ich bin Student und lerne jetzt Deutsch.", uz: "Men talabaman va hozir nemis tilini o‘rganyapman." },
+          { start: 56, end: 78, de: "Wo ist meine Tasche? Ich habe ein Problem!", uz: "Mening sumkam qayerda? Menda muammo bor!" },
+          { start: 78, end: 105, de: "Kein Problem, ich helfe dir gerne!", uz: "Muammo yo‘q, senga bajonidil yordam beraman!" },
+          { start: 105, end: 140, de: "Vielen Dank! Das ist sehr nett von Ihnen.", uz: "Katta rahmat! Bu siz tomondan juda katta iltifot." }
+        ]
+      },
+      {
+        id: "peppa_a1",
+        level: "A1",
+        ytId: "1qO18061W8Y",
+        title: "Peppa Wutz (Deutsch) — Kundalik hayot",
+        desc: "Eng sodda va tushunarli so‘zlar bilan nemischa multfilm.",
+        subs: [
+          { start: 0, end: 25, de: "Hallo, ich bin Peppa Wutz! Das ist mein kleiner Bruder Schorsch.", uz: "Salom, men Peppa cho‘chqachaman! Bu esa mening ukam Shorsh." },
+          { start: 25, end: 55, de: "Heute regnet es, aber wir spielen trotzdem draußen.", uz: "Bugun yomg‘ir yog‘yapti, lekin shunga qaramay tashqarida o‘ynaymiz." },
+          { start: 55, end: 90, de: "Papa Wutz, wo ist meine Brille?", uz: "Dada cho‘chqa, mening ko‘zoynagim qayerda?" },
+          { start: 90, end: 130, de: "Wir fahren heute alle zusammen mit dem Auto.", uz: "Bugun hammamiz birga mashinada sayrga boramiz." }
+        ]
+      },
+      {
+        id: "extra_a2_1",
+        level: "A2",
+        ytId: "iGovVgsFX2g",
+        title: "Extra auf Deutsch — 1-qism: Sams Ankunft",
+        desc: "Mashhur nemischa komedik serial — do‘stlik, kulgili xatolar va jonli nutq.",
+        subs: [
+          { start: 0, end: 30, de: "Sascha und Anna wohnen zusammen in einer Wohnung in Berlin.", uz: "Sasha va Anna Berlindagi bitta kvartirada birga yashashadi." },
+          { start: 30, end: 65, de: "Heute kommt Sam aus Amerika zu Besuch.", uz: "Bugun Amerikadan Sem mehmonga keladi." },
+          { start: 65, end: 105, de: "Ich habe sieben Jahre Deutsch in der Schule gelernt!", uz: "Men maktabda yetti yil nemis tilini o‘rganganman!" },
+          { start: 105, end: 150, de: "Entschuldigung, ich habe das nicht ganz verstanden.", uz: "Kechirasiz, men buni unchalik yaxshi tushunmadim." },
+          { start: 150, end: 200, de: "Wir gehen heute Abend zusammen ins Café.", uz: "Biz bugun kechqurun birga kafega boramiz." }
+        ]
+      },
+      {
+        id: "nicos_b1_1",
+        level: "B1",
+        ytId: "nJ6W_4X4b-g",
+        title: "Nicos Weg (B1) — Arbeit und Beruf",
+        desc: "Ish suhbati, kasb tanlash va B1 darajasidagi murakkab gaplar.",
+        subs: [
+          { start: 0, end: 35, de: "Ich möchte in Deutschland eine Ausbildung machen, weil ich hier bleiben will.", uz: "Men Germaniyada kasb-hunar o‘rganmoqchiman, chunki shu yerda qolishni xohlayman." },
+          { start: 35, end: 75, de: "Welche Erfahrungen haben Sie bereits in diesem Bereich gesammelt?", uz: "Ushbu sohada allaqachon qanday tajribalar orttirgansiz?" },
+          { start: 75, end: 120, de: "Obwohl die Arbeit manchmal anstrengend ist, macht sie mir großen Spaß.", uz: "Ish ba’zan mashaqqatli bo‘lishiga qaramay, menga katta zavq bag‘ishlaydi." },
+          { start: 120, end: 170, de: "Ich bin davon überzeugt, dass ich gut in Ihr Team passe.", uz: "Men jamoangizga yaxshi mos tushishimga ishonchim komil." }
+        ]
+      },
+      {
+        id: "dw_b2_1",
+        level: "B2",
+        ytId: "V7f35Q8-F_Q",
+        title: "DW Deutsch lernen (B2) — Gesellschaft & Zukunft",
+        desc: "B2 darajasidagi ijtimoiy mavzular, fikr bildirish va muhokama.",
+        subs: [
+          { start: 0, end: 40, de: "Die Digitalisierung verändert unsere Arbeitswelt schneller als je zuvor.", uz: "Raqamlashtirish mehnat dunyomizni har qachongidan ham tezroq o‘zgartirmoqda." },
+          { start: 40, end: 85, de: "Einerseits bietet das Homeoffice mehr Flexibilität im Alltag.", uz: "Bir tomondan, masofaviy ish kundalik hayotda ko‘proq moslashuvchanlik beradi." },
+          { start: 85, end: 135, de: "Andererseits fehlt vielen Menschen der persönliche Austausch mit Kollegen.", uz: "Boshqa tomondan, ko‘pchilikka hamkasblar bilan jonli muloqot yetishmaydi." }
+        ]
+      }
+    ];
+
+    let currentVidFilter = "ALL";
+    let activeVideoObj = null;
+    let activeSubObj = null;
+    let ytPlayerInstance = null;
+    let ytSyncTimer = null;
+    let ytApiReady = false;
+
+    function loadYouTubeIframeAPI() {
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        return;
+      }
+      if (document.getElementById("yt-iframe-api-script")) return;
+      const tag = document.createElement("script");
+      tag.id = "yt-iframe-api-script";
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+    };
+
+    function filterVideos(lvl) {
+      currentVidFilter = lvl;
+      document.querySelectorAll("#vidFilterRow .vid-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.vlvl === lvl);
+      });
+      renderVideoCatalog();
+    }
+
+    function renderVideoCatalog() {
+      const box = document.getElementById("vidCatalogList");
+      if (!box) return;
+      const list = currentVidFilter === "ALL"
+        ? kinoCatalog
+        : kinoCatalog.filter(v => v.level === currentVidFilter);
+
+      const badgeColors = { A1: "#2563eb", A2: "#059669", B1: "#d97706", B2: "#7c3aed" };
+      box.innerHTML = list.map(v => `
+        <div class="vid-card-item" onclick="openVideoLesson('${v.id}')">
+          <div class="vid-thumb-wrap">
+            <img src="https://img.youtube.com/vi/${v.ytId}/mqdefault.jpg" alt="${escapeHtml(v.title)}" loading="lazy" />
+            <span class="vid-lvl-tag" style="background:${badgeColors[v.level] || "#2563eb"};">${v.level}</span>
+            <div class="vid-play-badge">▶</div>
+          </div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13px; font-weight:800; line-height:1.3; margin-bottom:3px;">${escapeHtml(v.title)}</div>
+            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.35;">${escapeHtml(v.desc)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openVideoLesson(vidId) {
+      const vid = kinoCatalog.find(v => v.id === vidId);
+      if (!vid) return;
+      activeVideoObj = vid;
+      activeSubObj = vid.subs[0] || null;
+
+      document.getElementById("vidCatalogView").style.display = "none";
+      document.getElementById("vidPlayerView").style.display = "block";
+      document.getElementById("vidBackListBtn").style.display = "inline-flex";
+      document.getElementById("activeVidTitle").textContent = vid.title;
+      document.getElementById("vidExtLink").href = `https://www.youtube.com/watch?v=${vid.ytId}`;
+
+      if (activeSubObj) {
+        document.getElementById("liveSubDe").textContent = `🇩🇪 ${activeSubObj.de}`;
+        document.getElementById("liveSubUz").textContent = `🇺🇿 ${activeSubObj.uz}`;
+      }
+
+      const tList = document.getElementById("subTranscriptList");
+      tList.innerHTML = vid.subs.map((s, idx) => `
+        <div class="sub-line-row ${idx === 0 ? "active-line" : ""}" id="sub-row-${idx}" onclick="seekToSub(${idx})">
+          <div style="font-size:12.5px; font-weight:800; color:var(--primary);">🇩🇪 ${escapeHtml(s.de)}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">🇺🇿 ${escapeHtml(s.uz)}</div>
+        </div>
+      `).join("");
+
+      const mount = document.getElementById("ytPlayerMount");
+      mount.innerHTML = `<div id="ytPlayerInner"></div>`;
+
+      if (ytSyncTimer) clearInterval(ytSyncTimer);
+
+      loadYouTubeIframeAPI();
+      const initPlayer = () => {
+        if (window.YT && window.YT.Player) {
+          ytPlayerInstance = new window.YT.Player("ytPlayerInner", {
+            videoId: vid.ytId,
+            playerVars: {
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1,
+              cc_load_policy: 1,
+              cc_lang_pref: "de"
+            },
+            events: {
+              onReady: () => startSubSyncLoop()
+            }
+          });
+        } else {
+          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid.ytId}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=de" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        }
+      };
+
+      if (window.YT && window.YT.Player) {
+        initPlayer();
+      } else {
+        setTimeout(initPlayer, 650);
+      }
+    }
+
+    function startSubSyncLoop() {
+      if (ytSyncTimer) clearInterval(ytSyncTimer);
+      ytSyncTimer = setInterval(() => {
+        if (!activeVideoObj || !ytPlayerInstance || typeof ytPlayerInstance.getCurrentTime !== "function") return;
+        const sec = ytPlayerInstance.getCurrentTime();
+        const foundIdx = activeVideoObj.subs.findIndex(s => sec >= s.start && sec < s.end);
+        if (foundIdx !== -1) {
+          highlightSubLine(foundIdx, false);
+        }
+      }, 450);
+    }
+
+    function highlightSubLine(idx, shouldScroll = true) {
+      if (!activeVideoObj || !activeVideoObj.subs[idx]) return;
+      const sub = activeVideoObj.subs[idx];
+      if (activeSubObj === sub && !shouldScroll) return;
+      activeSubObj = sub;
+
+      document.getElementById("liveSubDe").textContent = `🇩🇪 ${sub.de}`;
+      document.getElementById("liveSubUz").textContent = `🇺🇿 ${sub.uz}`;
+
+      document.querySelectorAll("#subTranscriptList .sub-line-row").forEach((el, i) => {
+        el.classList.toggle("active-line", i === idx);
+      });
+
+      if (shouldScroll) {
+        const row = document.getElementById(`sub-row-${idx}`);
+        if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    }
+
+    function seekToSub(idx) {
+      if (!activeVideoObj || !activeVideoObj.subs[idx]) return;
+      const sub = activeVideoObj.subs[idx];
+      highlightSubLine(idx, true);
+      if (ytPlayerInstance && typeof ytPlayerInstance.seekTo === "function") {
+        ytPlayerInstance.seekTo(sub.start, true);
+        if (typeof ytPlayerInstance.playVideo === "function") ytPlayerInstance.playVideo();
+      } else {
+        speakWord(sub.de);
+      }
+    }
+
+    function closeVideoPlayer() {
+      if (ytSyncTimer) clearInterval(ytSyncTimer);
+      ytPlayerInstance = null;
+      document.getElementById("ytPlayerMount").innerHTML = "";
+      document.getElementById("vidPlayerView").style.display = "none";
+      document.getElementById("vidBackListBtn").style.display = "none";
+      document.getElementById("vidCatalogView").style.display = "block";
+    }
+
+    function speakActiveSub() {
+      if (activeSubObj && activeSubObj.de) speakWord(activeSubObj.de);
+    }
+
+    function saveActiveSub() {
+      if (activeSubObj && activeSubObj.de) {
+        addSavedWord(activeSubObj.de, activeSubObj.uz);
+      }
     }
 
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -2501,6 +2923,8 @@
     setActiveLevel(state.level);
     renderStats();
     renderTest();
+    renderVideoCatalog();
+    loadYouTubeIframeAPI();
     updateBackUI();
   </script>
 </body>
