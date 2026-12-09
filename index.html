@@ -3,434 +3,728 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Deutsch mit Baxtiyor — A1–B2 Platforma</title>
+  <title>Deutsch mit Baxtiyor — Nemis tili platformasi</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f3f6fb;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
+      --surface-2: #eef2f9;
+      --text: #111827;
+      --text-muted: #6b7280;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --accent: #059669;
-      --accent-soft: #ecfdf5;
-      --warn: #d97706;
-      --warn-soft: #fffbeb;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --der-color: #2563eb;
+      --die-color: #dc2626;
+      --das-color: #059669;
+      --border: #e5e7eb;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
       --radius: 16px;
     }
 
-    body.dark {
+    [data-theme="dark"] {
       --bg: #0b1120;
-      --surface: #1e293b;
-      --surface-soft: #0f172a;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --surface: #131c31;
+      --surface-2: #1c2742;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
       --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.16);
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.16);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.16);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.16);
-      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --primary-dark: #2563eb;
+      --border: #26334d;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
       padding-bottom: 84px;
-      transition: background 0.2s, color 0.2s;
+      transition: background 0.25s, color 0.25s;
+      overflow-x: hidden;
     }
 
-    .app-wrap {
-      max-width: 560px;
+    body > *:not(.container):not(.bottom-nav):not(script):not(#ttsPlayer) {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .container {
+      max-width: 540px;
       margin: 0 auto;
-      padding: 12px 14px 20px;
+      padding: 14px 16px;
     }
 
-    /* TOP BAR */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 14px;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 8px;
-      z-index: 40;
     }
-
     .brand {
       display: flex;
       align-items: center;
       gap: 9px;
       min-width: 0;
     }
-
-    .brand-flag {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #111827 0% 33%, #dc2626 33% 66%, #facc15 66% 100%);
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
-
-    .brand-title {
-      font-size: 15px;
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #111827 0%, #dc2626 52%, #f59e0b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
       font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .back-pill-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+    .back-pill-btn:active { transform: scale(0.95); }
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .brand-sub {
       font-size: 11px;
       color: var(--text-muted);
-      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
     .top-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
-
-    .icon-btn {
+    .pill-stat {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
       font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+      box-shadow: var(--shadow);
+    }
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-btn {
+      color: var(--danger);
+      font-weight: 800;
     }
 
-    /* CARDS & BUTTONS */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 15px;
       box-shadow: var(--shadow);
+      margin-bottom: 14px;
     }
 
-    .card-header {
+    .hero-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+      color: #ffffff;
+      border: none;
+    }
+    .hero-greeting { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+    .hero-desc { font-size: 12.5px; opacity: 0.92; margin-bottom: 12px; }
+
+    .level-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chip.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      border-color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .active-mode-banner {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-wrap {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .progress-bar {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #fbbf24;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
     }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s, opacity 0.15s;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
-    .btn-block { width: 100%; }
-
-    /* LEVEL BAR */
-    .level-bar {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-
-    .lvl-btn {
-      border: 1.5px solid var(--border);
+    .feature-box {
       background: var(--surface);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 9px 4px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
       cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+      box-shadow: var(--shadow);
+    }
+    .feature-box:active { transform: scale(0.97); }
+    .feature-icon { font-size: 22px; margin-bottom: 6px; }
+    .feature-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+    .feature-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; }
+
+    .wotd-word { font-size: 18px; font-weight: 800; color: var(--primary); margin-bottom: 3px; }
+    .wotd-trans { font-size: 13.5px; font-weight: 600; margin-bottom: 7px; }
+    .wotd-ex {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 9px 11px;
+      border-radius: 10px;
+      margin-bottom: 9px;
     }
 
-    .lvl-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
-    }
-
-    /* KINO & SUBTITLES */
+    /* ==================== KINO & MULTFILM (DE-UZ SUBTITR) ==================== */
     .vid-filter-row {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
     }
-
+    .vid-filter-row::-webkit-scrollbar { display: none; }
     .vid-chip {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
+      padding: 5px 11px;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-
     .vid-chip.active {
       background: var(--primary);
-      border-color: var(--primary);
       color: #fff;
+      border-color: var(--primary);
     }
-
     .vid-card-item {
       display: flex;
+      gap: 11px;
       align-items: center;
-      gap: 10px;
-      padding: 9px;
-      border: 1px solid var(--border);
+      padding: 10px;
       border-radius: 13px;
-      background: var(--surface-soft);
-      margin-bottom: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
       cursor: pointer;
-      transition: border-color 0.15s;
+      transition: transform 0.15s;
     }
-
-    .vid-card-item:hover { border-color: var(--primary); }
-
+    .vid-card-item:last-child { margin-bottom: 0; }
+    .vid-card-item:active { transform: scale(0.98); }
     .vid-thumb-wrap {
       position: relative;
-      width: 104px;
-      height: 62px;
+      width: 112px;
+      height: 66px;
       border-radius: 9px;
       overflow: hidden;
-      background: #0f172a;
       flex-shrink: 0;
+      background: #111827;
     }
-
     .vid-thumb-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-
+    .vid-play-badge {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
     .vid-lvl-tag {
       position: absolute;
       top: 4px;
       left: 4px;
-      color: #fff;
+      padding: 2px 6px;
+      border-radius: 5px;
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .vid-play-badge {
-      position: absolute;
-      right: 5px;
-      bottom: 5px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.82);
       color: #fff;
-      font-size: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #2563eb;
     }
-
-    .yt-frame-box {
+    .vid-player-frame {
       position: relative;
       width: 100%;
       padding-top: 56.25%;
-      background: #000;
-      border-radius: 13px;
+      border-radius: 12px;
       overflow: hidden;
+      background: #000;
       margin-bottom: 10px;
     }
-
-    .yt-frame-box iframe,
-    .yt-frame-box #ytPlayerInner {
+    .vid-player-frame iframe,
+    .vid-player-frame > div {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
       border: 0;
     }
-
-    .live-sub-box {
-      background: #0f172a;
-      color: #f8fafc;
+    .dual-sub-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
       border-radius: 13px;
       padding: 13px 14px;
       margin-bottom: 10px;
-      border: 1px solid #1e293b;
-      min-height: 82px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 7px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      text-align: center;
     }
-
-    .live-sub-de {
-      font-size: 14.5px;
+    .dual-sub-de {
+      font-size: 15.5px;
       font-weight: 800;
       color: #60a5fa;
       line-height: 1.4;
+      margin-bottom: 5px;
     }
-
-    .live-sub-uz {
+    .dual-sub-uz {
       font-size: 13.5px;
       font-weight: 600;
-      color: #f1f5f9;
+      color: #f8fafc;
       line-height: 1.4;
     }
-
-    .lang-pill {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 5px;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-
-    .lang-pill.de { background: #1d4ed8; color: #fff; }
-    .lang-pill.uz { background: #059669; color: #fff; }
-
-    .sub-transcript-scroll {
-      max-height: 230px;
+    .sub-transcript-list {
+      max-height: 220px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--surface-soft);
+      background: var(--surface-2);
       padding: 6px;
+      margin-top: 8px;
     }
-
     .sub-line-row {
       padding: 8px 10px;
       border-radius: 9px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       cursor: pointer;
       border: 1px solid transparent;
+      transition: 0.15s;
     }
-
+    .sub-line-row:last-child { margin-bottom: 0; }
     .sub-line-row.active-line {
-      background: var(--primary-soft);
+      background: var(--surface);
       border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
     }
 
-    /* INPUTS & TEXTAREAS */
-    input[type="text"], textarea, select {
-      width: 100%;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
-    }
-
-    input[type="text"]:focus, textarea:focus, select:focus {
-      border-color: var(--primary);
-    }
-
-    /* TOPIC & EXERCISE GRIDS */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .topic-pill {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      border-radius: 12px;
-      padding: 10px;
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; width: auto; }
+
+    .mic-btn {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #fff;
+      font-size: 13.5px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .mic-btn.recording {
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      animation: pulseRec 1.2s infinite;
+    }
+    @keyframes pulseRec {
+      0% { opacity: 1; }
+      50% { opacity: 0.72; }
+      100% { opacity: 1; }
     }
 
-    .topic-pill.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
+    .redemittel-pill {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 3px 4px 0 0;
+      cursor: pointer;
     }
+    .redemittel-pill:active { transform: scale(0.96); }
 
-    .word-row {
+    .book-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+    }
+    .book-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .book-left { display: flex; align-items: center; gap: 10px; }
+    .badge-lvl {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
     }
 
-    .word-row:last-child { border-bottom: none; }
+    .page { display: none; }
+    .page.active { display: block; }
 
-    .art-der { color: #2563eb; font-weight: 800; }
-    .art-die { color: #dc2626; font-weight: 800; }
-    .art-das { color: #059669; font-weight: 800; }
+    .seg-tabs {
+      display: flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    .seg-tab {
+      flex: 1;
+      padding: 8px 4px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
 
-    /* BOTTOM NAV */
+    .sniper-card { text-align: center; padding: 18px 14px; }
+    .sniper-noun { font-size: 27px; font-weight: 800; margin: 12px 0 5px; }
+    .sniper-meaning { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+    .art-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .art-btn {
+      padding: 13px 0;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+    }
+    .art-btn.der { background: var(--der-color); }
+    .art-btn.die { background: var(--die-color); }
+    .art-btn.das { background: var(--das-color); }
+    .feedback-msg {
+      margin-top: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .built-area {
+      min-height: 50px;
+      background: var(--surface-2);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .word-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .word-token {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .word-token.selected { opacity: 0.35; pointer-events: none; }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .option-btn.correct { background: #10b981; color: #fff; border-color: #10b981; }
+    .option-btn.wrong { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+    .tr-textarea {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 11px 13px;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.45;
+    }
+    .tr-textarea:focus { border-color: var(--primary); }
+    .umlaut-row {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 11px;
+      flex-wrap: wrap;
+    }
+    .umlaut-key {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .umlaut-key:active { transform: scale(0.94); }
+
+    .tr-result-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 13px;
+      display: none;
+    }
+    .art-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff;
+      text-transform: lowercase;
+    }
+    .art-pill.der { background: var(--der-color); }
+    .art-pill.die { background: var(--die-color); }
+    .art-pill.das { background: var(--das-color); }
+    .art-pill.other { background: #6b7280; }
+
+    .sch-task-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 11px;
+    }
+    .sch-tag {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    .sch-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .sch-body {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .sch-uz-hint {
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+    .sch-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-top: 9px;
+    }
+    .sch-section-head {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .mistake-card {
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .mistake-card:last-child { margin-bottom: 0; }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .profile-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .profile-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .profile-meta-row:last-child { border-bottom: none; }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -438,456 +732,821 @@
       right: 0;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px 10px;
-      z-index: 50;
+      display: flex;
+      justify-content: space-around;
+      padding: 7px 6px 11px;
+      z-index: 100;
     }
-
     .nav-item {
       border: none;
-      background: transparent;
+      background: none;
       color: var(--text-muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      padding: 4px;
+      flex: 1;
     }
-
+    .nav-item .ico { font-size: 19px; }
     .nav-item.active { color: var(--primary); }
-    .nav-icon { font-size: 19px; line-height: 1.1; }
 
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: var(--primary-soft);
-      color: var(--primary);
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
+    .saved-item:last-child { border-bottom: none; }
 
-    .result-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 13.5px;
-      white-space: pre-wrap;
+    .review-row {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      font-size: 12.5px;
     }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <!-- TOP HEADER -->
+  <div class="container">
     <div class="topbar">
       <div class="brand">
-        <div class="brand-flag"></div>
-        <div>
+        <button id="globalBackBtn" class="back-pill-btn" onclick="goBack()">← Orqaga</button>
+        <div id="brandLogoBox" class="brand-logo" onclick="switchPage('home')">DE</div>
+        <div style="min-width:0;">
           <div class="brand-title">Deutsch mit Baxtiyor</div>
-          <div class="brand-sub" id="topUserSub">A1–B2 Interaktiv Platforma</div>
+          <div class="brand-sub" id="topSubTitle">Universal nemis tili platformasi</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Mavzuni almashtirish">🌙</button>
+        <div class="pill-stat" title="Kunlik seriya">🔥 <span id="streakCount">1</span></div>
+        <div class="pill-stat">⚡ <span id="xpCount">0</span></div>
+        <button class="theme-btn" id="themeToggle" title="Rejimni almashtirish">🌙</button>
+        <button class="theme-btn close-btn" onclick="closeWebApp()" title="Ilovadan chiqish">✕</button>
       </div>
     </div>
 
-    <!-- ==================== 1. ASOSIY TAB ==================== -->
-    <div id="tab-home" class="tab-pane active">
-      <!-- DARAJA TANLASH -->
-      <div class="level-bar">
-        <button class="lvl-btn active" data-lvl="A1" onclick="selectLevel('A1')">A1</button>
-        <button class="lvl-btn" data-lvl="A2" onclick="selectLevel('A2')">A2</button>
-        <button class="lvl-btn" data-lvl="B1" onclick="selectLevel('B1')">B1</button>
-        <button class="lvl-btn" data-lvl="B2" onclick="selectLevel('B2')">B2</button>
-      </div>
+    <div id="page-home" class="page active">
+      <div class="card hero-card">
+        <div class="hero-greeting" id="greetingText">Hallo! 👋</div>
+        <div class="hero-desc">Darajani tanlang — Sprechen, Schreiben va barcha mashqlar moslashadi:</div>
 
-      <!-- KINO & MULTFILM (40 TA VIDEO + TO'LIQ AVTO DE-UZ SUBTITR) -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🎬 Kino & Multfilm (DE–UZ Sub)</div>
-          <button class="btn btn-soft btn-sm" id="vidBackListBtn" style="display:none;" onclick="closeVideoPlayer()">← Ro‘yxat</button>
+        <div class="level-chips" id="levelChips">
+          <button class="chip active" data-lvl="A1">A1 Boshlang‘ich</button>
+          <button class="chip" data-lvl="A2">A2 Asosiy</button>
+          <button class="chip" data-lvl="B1">B1 Mustaqil</button>
+          <button class="chip" data-lvl="B2">B2 Yuqori</button>
         </div>
 
-        <!-- KATALOG KO'RINISHI -->
+        <div class="active-mode-banner">
+          <span>Faol rejim: <b id="activeLvlBadge">A1 Boshlang‘ich</b></span>
+          <span id="lvlStatsInfo">A1 mashqlari faol</span>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Bugungi maqsad</span>
+            <span id="dailyGoalText">0 / 50 XP</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="dailyGoalBar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><span>⚡ Tezkor mashg‘ulotlar</span></div>
+      <div class="grid-2" style="margin-bottom: 14px;">
+        <div class="feature-box" onclick="openPracticeTab('sprechen')">
+          <div class="feature-icon">🗣️</div>
+          <div class="feature-title">Sprechen AI (<span class="dyn-lvl">A1</span>)</div>
+          <div class="feature-sub">Og‘zaki nutq, talaffuz va imtihon savollari</div>
+        </div>
+        <div class="feature-box" onclick="openPracticeTab('schreiben')">
+          <div class="feature-icon">✍️</div>
+          <div class="feature-title">Schreiben AI (<span class="dyn-lvl">A1</span>)</div>
+          <div class="feature-sub">Xat va komment yozing — AI ustoz tekshiradi</div>
+        </div>
+        <div class="feature-box" onclick="openPracticeTab('trainer')">
+          <div class="feature-icon">🎯</div>
+          <div class="feature-title">Trenajyor (<span class="dyn-lvl">A1</span>)</div>
+          <div class="feature-sub">Artikl (der/die/das), gap tuzish va fe’llar</div>
+        </div>
+        <div class="feature-box" onclick="openPracticeTab('test')">
+          <div class="feature-icon">🎓</div>
+          <div class="feature-title">Daraja testi (30)</div>
+          <div class="feature-sub">A1–B2 aniq darajangizni aniqlang</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>💡 Kun iborasi (<span class="dyn-lvl">A1</span>)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="speakCurrentWotd()">🔊 Ibora</button>
+            <button class="btn btn-outline btn-sm" onclick="saveCurrentWotd()">⭐</button>
+          </div>
+        </div>
+        <div class="wotd-word" id="wotdGerman"></div>
+        <div class="wotd-trans" id="wotdUzbek"></div>
+        <div class="wotd-ex" id="wotdExample"></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="speakCurrentWotdEx()">🔊 Misol gapni eshitish</button>
+          <button class="btn btn-outline btn-sm" onclick="nextWotd()">Keyingi ibora →</button>
+        </div>
+      </div>
+
+      <!-- KINO & MULTFILM (DE-UZ SINXRON SUBTITR) -->
+      <div class="card" id="kinoCardSection">
+        <div class="section-title">
+          <span>🎬 Kino & Multfilm (DE–UZ Sub)</span>
+          <button id="vidBackListBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="closeVideoPlayer()">← Ro‘yxat</button>
+        </div>
+
         <div id="vidCatalogView">
           <div class="vid-filter-row" id="vidFilterRow">
-            <button class="vid-chip active" data-vlvl="ALL" onclick="filterVideos('ALL')">Barchasi (40)</button>
-            <button class="vid-chip" data-vlvl="A1" onclick="filterVideos('A1')">A1 (10)</button>
-            <button class="vid-chip" data-vlvl="A2" onclick="filterVideos('A2')">A2 (10)</button>
-            <button class="vid-chip" data-vlvl="B1" onclick="filterVideos('B1')">B1 (10)</button>
-            <button class="vid-chip" data-vlvl="B2" onclick="filterVideos('B2')">B2 (10)</button>
+            <button class="vid-chip active" data-vlvl="ALL" onclick="filterVideos('ALL')">Hammasi</button>
+            <button class="vid-chip" data-vlvl="A1" onclick="filterVideos('A1')">A1</button>
+            <button class="vid-chip" data-vlvl="A2" onclick="filterVideos('A2')">A2</button>
+            <button class="vid-chip" data-vlvl="B1" onclick="filterVideos('B1')">B1</button>
+            <button class="vid-chip" data-vlvl="B2" onclick="filterVideos('B2')">B2</button>
           </div>
-
-          <!-- ISTALGAN YOUTUBE HAVOLA ORQALI HAM OCHISH -->
-          <div style="display:flex; gap:6px; margin-bottom:10px;">
-            <input type="text" id="customYtInput" placeholder="Istalgan YouTube havola yoki ID joylang..." style="font-size:12.5px; padding:8px 10px;" />
-            <button class="btn btn-primary btn-sm" onclick="openCustomYoutubeUrl()" style="white-space:nowrap;">▶ Ochish</button>
-          </div>
-
           <div id="vidCatalogList"></div>
         </div>
 
-        <!-- VIDEO PLEYER VA TO'XTOVSIZ SINXRON DE-UZ SUBTITR OYNASI -->
         <div id="vidPlayerView" style="display:none;">
-          <div id="activeVidTitle" style="font-size:13.5px; font-weight:800; margin-bottom:8px;"></div>
-
-          <div class="yt-frame-box">
+          <div style="font-size:14px; font-weight:800; margin-bottom:7px;" id="activeVidTitle"></div>
+          <div class="vid-player-frame">
             <div id="ytPlayerMount"></div>
           </div>
 
-          <!-- JONLI DE-UZ QORA OYNA -->
-          <div class="live-sub-box">
-            <div class="live-sub-de" id="liveSubDe"><span class="lang-pill de">DE</span>Yuklanmoqda...</div>
-            <div class="live-sub-uz" id="liveSubUz"><span class="lang-pill uz">UZ</span>Video gaplari tayyorlanmoqda...</div>
+          <div class="dual-sub-box">
+            <div class="dual-sub-de" id="liveSubDe">▶ Videoni bosing — sinxron DE–UZ subtitr chiqadi</div>
+            <div class="dual-sub-uz" id="liveSubUz">Har bir jumla xatosiz o‘zbekcha tarjimasi bilan ko‘rinadi</div>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:6px; margin-bottom:10px;">
-            <button class="btn btn-soft btn-sm" onclick="speakActiveSub()">🔊 Jumlani eshitish</button>
-            <button class="btn btn-soft btn-sm" id="btnSaveActiveSub" onclick="saveActiveSub()">⭐ Lug‘atimga saqlash</button>
-            <a id="vidExtLink" href="#" target="_blank" class="btn btn-soft btn-sm" style="text-decoration:none;">↗ YT</a>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="speakActiveSub()">🔊 Jumlani eshitish</button>
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="saveActiveSub()">⭐ Lug‘atimga saqlash</button>
+            <a id="vidExtLink" href="#" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">↗️ YT</a>
           </div>
 
-          <div style="font-size:11.5px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between;">
-            <span>INTERAKTIV DIALOG (gapni bosing — o‘sha joyga o‘tadi):</span>
-            <span id="subCountBadge"></span>
-          </div>
-          <div class="sub-transcript-scroll" id="subTranscriptList"></div>
+          <div style="font-size:11px; font-weight:800; color:var(--text-muted);">INTERAKTIV DIALOG (gapni bosing — o‘sha joyga o‘tadi):</div>
+          <div class="sub-transcript-list" id="subTranscriptList"></div>
         </div>
       </div>
 
-      <!-- MOMENTE MAVZULAR VA LUG'AT -->
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">📚 Mavzular & Lug‘at (<span id="curLevelLabel">A1</span>)</div>
-          <span class="badge" id="topicCountBadge">0 ta mavzu</span>
-        </div>
-        <div class="grid-2" id="topicGrid" style="margin-bottom:10px;"></div>
-        <div id="topicWordsBox" style="background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; padding:4px 10px;"></div>
+        <div class="section-title"><span>📚 Momente Darsliklar Bazasi</span></div>
+        <a class="book-row" href="https://telc-imtihon-a1.netlify.app">
+          <div class="book-left">
+            <span class="badge-lvl" style="background:#2563eb;">A1</span>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">Momente A1 (Lektion 1–24)</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">1089 ta so‘z, kartochkalar va testlar</div>
+            </div>
+          </div>
+          <span>▶</span>
+        </a>
+        <a class="book-row" href="https://telc-mit-baxtiyor-a2.netlify.app">
+          <div class="book-left">
+            <span class="badge-lvl" style="background:#059669;">A2</span>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">Momente A2 To‘liq kurs</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">Lug‘at, grammatika va mashqlar</div>
+            </div>
+          </div>
+          <span>▶</span>
+        </a>
+        <a class="book-row" href="https://telc-mit-baxtiyor.netlify.app">
+          <div class="book-left">
+            <span class="badge-lvl" style="background:#d97706;">B1</span>
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">Momente B1.1 & telc B1</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">Grammatika, Lesen, Schreiben, Sprachbausteine</div>
+            </div>
+          </div>
+          <span>▶</span>
+        </a>
       </div>
     </div>
 
-    <!-- ==================== 2. MASHQLAR TAB ==================== -->
-    <div id="tab-practice" class="tab-pane">
-      <!-- ARTIKL SNAYPERI -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🎯 Artikl Snayperi (der / die / das)</div>
-          <span class="badge" id="artScoreBadge">Ball: 0</span>
-        </div>
-        <div id="artWordDisplay" style="font-size:20px; font-weight:900; text-align:center; padding:14px 8px; background:var(--surface-soft); border-radius:12px; margin-bottom:10px;">
-          Tisch
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
-          <button class="btn btn-soft" style="color:#2563eb; font-weight:900;" onclick="checkArticle('der')">der</button>
-          <button class="btn btn-soft" style="color:#dc2626; font-weight:900;" onclick="checkArticle('die')">die</button>
-          <button class="btn btn-soft" style="color:#059669; font-weight:900;" onclick="checkArticle('das')">das</button>
-        </div>
-        <div id="artFeedback" style="font-size:12.5px; font-weight:700; text-align:center; margin-top:8px;"></div>
+    <div id="page-practice" class="page">
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="ptab-sprechen" onclick="openPracticeTab('sprechen')">🗣️ Sprechen</button>
+        <button class="seg-tab" id="ptab-schreiben" onclick="openPracticeTab('schreiben')">✍️ Schreiben</button>
+        <button class="seg-tab" id="ptab-trainer" onclick="openPracticeTab('trainer')">⚡ Trenajyor</button>
+        <button class="seg-tab" id="ptab-test" onclick="openPracticeTab('test')">🎓 Test (30)</button>
       </div>
 
-      <!-- GAP TUZISH (SATZBAU) -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🧩 Gap tuzish (Satzbau)</div>
-          <button class="btn btn-soft btn-sm" onclick="nextSentenceTask()">Keyingi →</button>
+      <div id="practice-sprechen" class="card">
+        <div class="section-title">
+          <span>🗣️ Sprechen AI (<span class="dyn-lvl">A1</span>)</span>
+          <button class="btn btn-outline btn-sm" onclick="nextSprechenTask()">Keyingi savol →</button>
         </div>
-        <div id="satzHintUz" style="font-size:13px; color:var(--text-muted); margin-bottom:8px;"></div>
-        <div id="satzAnswerArea" style="min-height:44px; padding:8px; border:1.5px dashed var(--primary); border-radius:12px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
-        <div id="satzPoolArea" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-primary btn-block" onclick="checkSentenceOrder()">Tekshirish</button>
-          <button class="btn btn-soft" onclick="resetSentenceTask()">Tozalash</button>
+
+        <div class="sch-task-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span id="sprTaskBadge" class="sch-tag">telc / Goethe A1</span>
+            <button class="btn btn-outline btn-sm" style="padding:4px 9px; font-size:11.5px;" onclick="speakSprechenPrompt()">🔊 Savolni eshitish</button>
+          </div>
+          <div id="sprTaskTitle" class="sch-title"></div>
+          <div id="sprTaskBody" class="sch-body"></div>
+          <div style="margin-top:8px;">
+            <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:3px;">TAYANCH IBORALAR (bosing — matnga qo‘shiladi):</div>
+            <div id="sprRedemittelBox"></div>
+          </div>
         </div>
-        <div id="satzFeedback" style="font-size:13px; font-weight:700; margin-top:8px;"></div>
+
+        <button type="button" id="sprMicBtn" class="btn mic-btn" onclick="toggleSprechenMic()">🎙️ Mikrofon bilan nemischa gapirish</button>
+        <div id="sprMicStatus" style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-bottom:8px;">
+          Mikrofon tugmasini bosing va bemalol gapiring — siz to‘xtatmaguningizcha yozadi!
+        </div>
+
+        <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin-bottom:7px; text-align:center;">
+          🎧 Ovoz yozib olindi! AI ustoz haqiqiy ovozingizni eshitib aniq tahlil qiladi.
+        </div>
+
+        <textarea id="sprInput" class="tr-textarea" style="min-height:110px;" placeholder="Gapirgan gaplaringiz shu yerda ko‘rinadi (yoki qo‘lda yozing)..."></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 10px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="speakMySprechen()">🔊 O‘z javobimni eshitish</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearSprechen()">Tozalash</button>
+        </div>
+
+        <button id="sprSubmitBtn" class="btn" onclick="runSprechenCheck()">✨ AI Ustozga tekshirtirish</button>
+        <div id="sprErrorMsg" class="feedback-msg" style="color:var(--danger); display:none;"></div>
+
+        <div id="sprResultBox" class="tr-result-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <div>
+              <span id="sprResLevel" class="art-pill der">A1</span>
+              <span id="sprResScore" style="font-size:13px; font-weight:800; color:var(--success);"></span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="speakSprSample()">🔊 Namuna javobni eshitish</button>
+          </div>
+
+          <div class="sch-section" style="margin-top:0; margin-bottom:8px;">
+            <div class="sch-section-head">🎧 AI eshitgan sizning gaplaringiz</div>
+            <div id="sprRecognizedText" style="font-size:13px; font-weight:700; color:var(--primary); line-height:1.45;"></div>
+          </div>
+
+          <div id="sprOverallText" style="font-size:13px; line-height:1.45; margin-bottom:8px;"></div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">🎙️ Talaffuz maslahati</div>
+            <div id="sprPronunTip" style="font-size:12.5px; line-height:1.45;"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">🔍 Xatolar va to‘g‘ri shakli</div>
+            <div id="sprMistakesList"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">💬 Foydali og‘zaki iboralar (<span class="dyn-lvl">A1</span>)</div>
+            <div id="sprPhrasesList"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">✅ <span class="dyn-lvl">A1</span> darajasidagi namuna javob</div>
+            <div id="sprSampleText" style="font-size:13px; line-height:1.55; white-space:pre-line;"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- SCHREIBEN AI -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">✍️ Schreiben AI (telc tekshiruv)</div>
-          <span class="badge" id="schreibenLvlBadge">A1</span>
+      <div id="practice-schreiben" class="card" style="display:none;">
+        <div class="section-title">
+          <span>✍️ Schreiben AI Ustoz (<span class="dyn-lvl">A1</span>)</span>
+          <button class="btn btn-outline btn-sm" onclick="nextSchreibenTask()">Keyingi mavzu →</button>
         </div>
-        <div id="schreibenPromptBox" style="font-size:13px; background:var(--primary-soft); padding:10px; border-radius:11px; margin-bottom:8px;"></div>
-        <textarea id="schreibenInput" rows="4" placeholder="Nemis tilida xat yoki insho yozing..."></textarea>
-        <button class="btn btn-primary btn-block" id="btnCheckSchreiben" style="margin-top:8px;" onclick="submitSchreiben()">AI bilan tekshirish</button>
-        <div id="schreibenResult" class="result-box" style="display:none;"></div>
+
+        <div class="seg-tabs" style="margin-bottom:10px;">
+          <button class="seg-tab active" id="sch-mode-guided" onclick="setSchreibenMode('guided')">📋 Imtihon mavzulari (<span class="dyn-lvl">A1</span>)</button>
+          <button class="seg-tab" id="sch-mode-free" onclick="setSchreibenMode('free')">📝 O‘z matnimni tekshirish</button>
+        </div>
+
+        <div id="schGuidedBox" class="sch-task-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span id="schTaskBadge" class="sch-tag">telc / Goethe</span>
+            <span id="schWordTarget" style="font-size:11px; font-weight:700; color:var(--text-muted);">Tavsiya: ~80 so‘z</span>
+          </div>
+          <div id="schTaskTitle" class="sch-title"></div>
+          <div id="schTaskBody" class="sch-body"></div>
+        </div>
+
+        <div id="schFreeHint" class="sch-task-box" style="display:none;">
+          <div class="sch-tag">Erkin rejim (E-Mail / Xat / Forum kommenti)</div>
+          <div class="sch-body">
+            Darslikdagi yoki o‘zingiz yozgan istalgan nemischa xat yoki fikr-mulohazani quyida yozing — AI ustoz xatolarni, bog‘lovchilarni va darajangizni tahlil qilib beradi.
+          </div>
+        </div>
+
+        <textarea id="schInput" class="tr-textarea" style="min-height:140px;" oninput="updateSchWordCount()" placeholder="Nemis tilida xat yoki kommentingizni shu yerga yozing..."></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:11.5px; color:var(--text-muted);">
+          <span id="schLiveWords">So‘zlar soni: 0 ta</span>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:11px;" onclick="clearSchreiben()">Tozalash</button>
+        </div>
+
+        <div class="umlaut-row">
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ä')">ä</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ö')">ö</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ü')">ü</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('ß')">ß</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('Ä')">Ä</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('Ö')">Ö</button>
+          <button type="button" class="umlaut-key" onclick="insertSchChar('Ü')">Ü</button>
+        </div>
+
+        <button id="schSubmitBtn" class="btn" onclick="runSchreibenCheck()">✨ AI Ustozga tekshirtirish</button>
+        <div id="schErrorMsg" class="feedback-msg" style="color:var(--danger); display:none;"></div>
+
+        <div id="schResultBox" class="tr-result-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <div>
+              <span id="schResLevel" class="art-pill der">B1</span>
+              <span id="schResScore" style="font-size:13px; font-weight:800; color:var(--success);"></span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="speakSchImproved()">🔊 Namuna matnni eshitish</button>
+          </div>
+
+          <div id="schOverallText" style="font-size:13px; line-height:1.45; margin-bottom:8px;"></div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">📋 Topshiriq va murojaat uslubi (du / Sie)</div>
+            <div id="schTaskEval" style="font-size:12.5px; line-height:1.45; margin-bottom:5px;"></div>
+            <div id="schRegisterEval" style="font-size:12.5px; line-height:1.45; color:var(--text-muted);"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">🔍 Xatolar va tuzatishlar</div>
+            <div id="schMistakesList"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">🔗 Tavsiya etiladigan bog‘lovchilar (Konnektoren)</div>
+            <div id="schConnectorsList"></div>
+          </div>
+
+          <div class="sch-section">
+            <div class="sch-section-head">✅ Mukammallashtirilgan tabiiy variant</div>
+            <div id="schImprovedText" style="font-size:13px; line-height:1.55; white-space:pre-line;"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- SPRECHEN AI -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🎙️ Sprechen AI (Suhbat murabbiyi)</div>
-          <span class="badge" id="sprechenLvlBadge">A1</span>
-        </div>
-        <div id="sprechenQuestionBox" style="font-size:13.5px; font-weight:700; background:var(--accent-soft); padding:10px; border-radius:11px; margin-bottom:8px;"></div>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <button class="btn btn-soft btn-sm" onclick="speakWord(document.getElementById('sprechenQuestionBox').textContent)">🔊 Savolni eshitish</button>
-          <button class="btn btn-soft btn-sm" onclick="nextSprechenQuestion()">🔄 Boshqa savol</button>
-        </div>
-        <textarea id="sprechenInput" rows="3" placeholder="Javobingizni yozing yoki mikrofon orqali ayting..."></textarea>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-          <button class="btn btn-soft" id="btnMicRecord" onclick="toggleVoiceInput()">🎤 Gapirish</button>
-          <button class="btn btn-accent" id="btnSendSprechen" onclick="submitSprechen()">Javobni yuborish</button>
-        </div>
-        <div id="sprechenResult" class="result-box" style="display:none;"></div>
-      </div>
-    </div>
-
-    <!-- ==================== 3. TARJIMON TAB ==================== -->
-    <div id="tab-translator" class="tab-pane">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">🌐 DE ↔ UZ AI Tarjimon</div>
-          <select id="transDir" style="width:auto; padding:5px 10px; font-size:12px;">
-            <option value="auto">Avto aniqlash</option>
-            <option value="de-uz">Nemischa → O‘zbekcha</option>
-            <option value="uz-de">O‘zbekcha → Nemischa</option>
-          </select>
-        </div>
-        <textarea id="transInput" rows="4" placeholder="Nemischa yoki o‘zbekcha matn kiriting..."></textarea>
-        <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-top:8px;">
-          <button class="btn btn-primary" id="btnTranslate" onclick="runAiTranslate()">Tarjima qilish</button>
-          <button class="btn btn-soft" onclick="clearTranslator()">Tozalash</button>
+      <div id="practice-trainer" style="display:none;">
+        <div class="seg-tabs">
+          <button class="seg-tab active" id="sub-sniper" onclick="openSubTrainer('sniper')">🎯 Artikl</button>
+          <button class="seg-tab" id="sub-satzbau" onclick="openSubTrainer('satzbau')">🧩 Gap tuzish</button>
+          <button class="seg-tab" id="sub-verbs" onclick="openSubTrainer('verbs')">🔄 Fe’llar</button>
         </div>
 
-        <div id="transOutputCard" style="display:none; margin-top:12px; background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; padding:12px;">
-          <div id="transOutputText" style="font-size:15px; font-weight:800; margin-bottom:8px;"></div>
-          <div id="transNotesText" style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;"></div>
+        <div id="trainer-sniper" class="card sniper-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
+            <span>Daraja: <b class="dyn-lvl">A1</b> • To‘g‘ri artiklni tanlang</span>
+            <button class="btn btn-outline btn-sm" onclick="speakWord(currentNoun.word)">🔊 Eshitish</button>
+          </div>
+          <div class="sniper-noun" id="sniperNoun"></div>
+          <div class="sniper-meaning" id="sniperMeaning"></div>
+          <div class="art-btns">
+            <button class="art-btn der" onclick="checkArticle('der')">der</button>
+            <button class="art-btn die" onclick="checkArticle('die')">die</button>
+            <button class="art-btn das" onclick="checkArticle('das')">das</button>
+          </div>
+          <div class="feedback-msg" id="sniperFeedback"></div>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="saveNounToStar()">⭐ Lug‘atimga saqlash</button>
+        </div>
+
+        <div id="trainer-satzbau" class="card" style="display:none;">
+          <div class="section-title">
+            <span>🧩 Gapni to‘g‘ri tartibda tuzing (<span class="dyn-lvl">A1</span>)</span>
+            <button class="btn btn-outline btn-sm" onclick="speakSatzHint()">🔊</button>
+          </div>
+          <div style="font-size:13px; color:var(--text-muted);" id="satzUzbek"></div>
+          <div class="built-area" id="builtArea"></div>
+          <div class="word-pool" id="wordPool"></div>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-soft btn-sm" onclick="speakTranslatedDe()">🔊 Nemischa eshitish</button>
-            <button class="btn btn-soft btn-sm" onclick="saveTranslatedPair()">⭐ Lug‘atga saqlash</button>
+            <button class="btn btn-outline" onclick="resetSatzbau()">Tozalash</button>
+            <button class="btn" onclick="checkSatzbau()">Tekshirish ✓</button>
+          </div>
+          <div class="feedback-msg" id="satzFeedback"></div>
+        </div>
+
+        <div id="trainer-verbs" class="card" style="display:none;">
+          <div class="section-title">
+            <span>🔄 Noto‘g‘ri fe’llar (<span class="dyn-lvl">A1</span>)</span>
+            <button class="btn btn-outline btn-sm" onclick="speakVerb()">🔊 Eshitish</button>
+          </div>
+          <div style="font-size:19px; font-weight:800; margin:8px 0;" id="verbTitle"></div>
+          <div style="font-size:13.5px; color:var(--primary); font-weight:600; margin-bottom:10px;" id="verbMeaning"></div>
+          <div class="wotd-ex" id="verbExample"></div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+            <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;" id="verbQuizQ"></div>
+            <div id="verbQuizOpts"></div>
+            <div class="feedback-msg" id="verbFeedback"></div>
+          </div>
+
+          <button class="btn" style="margin-top:8px;" onclick="nextVerb()">Keyingi fe’l →</button>
+        </div>
+      </div>
+
+      <div id="practice-test" class="card" style="display:none;">
+        <div class="section-title">
+          <span>🎓 Rasmiy Daraja Testi (A1–B2)</span>
+          <span id="testCounter" style="font-size:12px; color:var(--text-muted);">1 / 30</span>
+        </div>
+        <div class="progress-bar" style="background:var(--surface-2); margin-bottom:12px;">
+          <div class="progress-fill" id="testProgressBar" style="width:3%; background:var(--primary);"></div>
+        </div>
+        <div style="font-size:15px; font-weight:700; margin:10px 0 14px; line-height:1.4;" id="testQuestion"></div>
+        <div id="testOptions"></div>
+        <div id="testReviewBox" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <div id="page-translator" class="page">
+      <div class="card">
+        <div class="section-title">
+          <span>🌐 AI Tarjimon (DE ↔ UZ)</span>
+          <button class="btn btn-outline btn-sm" onclick="clearTranslator()">Tozalash</button>
+        </div>
+
+        <div class="seg-tabs">
+          <button class="seg-tab active" id="tr-dir-auto" onclick="setTransDir('auto')">🔄 Avto (DE ↔ UZ)</button>
+          <button class="seg-tab" id="tr-dir-de-uz" onclick="setTransDir('de-uz')">🇩🇪 → 🇺🇿</button>
+          <button class="seg-tab" id="tr-dir-uz-de" onclick="setTransDir('uz-de')">🇺🇿 → 🇩🇪</button>
+        </div>
+
+        <textarea id="trInput" class="tr-textarea" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); runTranslation();}" placeholder="Istalgan nemischa yoki o‘zbekcha so‘z yoki gapni yozing...&#10;Masalan: der Tisch, lernen, yoki 'Ertaga kutubxonada uchrashamiz'"></textarea>
+
+        <div class="umlaut-row">
+          <button type="button" class="umlaut-key" onclick="insertTrChar('ä')">ä</button>
+          <button type="button" class="umlaut-key" onclick="insertTrChar('ö')">ö</button>
+          <button type="button" class="umlaut-key" onclick="insertTrChar('ü')">ü</button>
+          <button type="button" class="umlaut-key" onclick="insertTrChar('ß')">ß</button>
+          <button type="button" class="umlaut-key" onclick="insertTrChar('Ä')">Ä</button>
+          <button type="button" class="umlaut-key" onclick="insertTrChar('Ö')">Ö</button>
+          <button type="button" class="umlaut-key" onclick="insertTrChar('Ü')">Ü</button>
+        </div>
+
+        <button id="trSubmitBtn" class="btn" onclick="runTranslation()">✨ Tarjima qilish</button>
+        <div id="trErrorMsg" class="feedback-msg" style="color:var(--danger); display:none;"></div>
+
+        <div id="trResultBox" class="tr-result-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div>
+              <span id="trArtBadge" class="art-pill other">So‘z</span>
+              <span id="trPosLabel" style="font-size:11.5px; font-weight:700; color:var(--text-muted);"></span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="speakTrMain()">🔊 Eshitish</button>
+              <button class="btn btn-outline btn-sm" onclick="saveTrToStar()">⭐ Saqlash</button>
+            </div>
+          </div>
+
+          <div id="trMainOutput" style="font-size:19px; font-weight:800; line-height:1.35; margin-bottom:6px;"></div>
+          <div id="trGrammarNote" style="font-size:12.5px; font-weight:600; color:var(--primary); margin-bottom:10px;"></div>
+
+          <div id="trExampleBox" style="background:var(--surface); padding:10px 12px; border-radius:11px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span style="font-size:11px; font-weight:800; color:var(--text-muted);">MISOL GAP:</span>
+              <button class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:11px;" onclick="speakTrExample()">🔊</button>
+            </div>
+            <div id="trExampleDe" style="font-size:13px; font-weight:700; margin-bottom:3px;"></div>
+            <div id="trExampleUz" style="font-size:12px; color:var(--text-muted);"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 4. PROFIL TAB ==================== -->
-    <div id="tab-profile" class="tab-pane">
+    <div id="page-profile" class="page">
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">👤 Talaba profili</div>
-          <span class="badge" id="profStreakBadge">🔥 1 kun</span>
+        <div class="section-title"><span>👤 O‘quvchi profili</span></div>
+
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">B</div>
+          <div style="min-width:0;">
+            <div style="font-size:17px; font-weight:800;" id="profileName">O‘quvchi</div>
+            <div style="font-size:12.5px; color:var(--primary); font-weight:700;" id="profileUsername">@telegram_user</div>
+            <div style="font-size:11.5px; color:var(--text-muted);" id="profileTgId">Telegram ID: —</div>
+          </div>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
-          <div style="background:var(--surface-soft); padding:10px; border-radius:12px; border:1px solid var(--border);">
-            <div style="font-size:18px; font-weight:900; color:var(--primary);" id="statLevel">A1</div>
-            <div style="font-size:11px; color:var(--text-muted);">Daraja</div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div style="background:var(--surface-2); padding:11px; border-radius:12px;">
+            <div style="font-size:11px; color:var(--text-muted);">Jami ball</div>
+            <div style="font-size:17px; font-weight:800;" id="profileXp">0 XP</div>
           </div>
-          <div style="background:var(--surface-soft); padding:10px; border-radius:12px; border:1px solid var(--border);">
-            <div style="font-size:18px; font-weight:900; color:var(--accent);" id="statSavedCount">0</div>
-            <div style="font-size:11px; color:var(--text-muted);">Saqlangan so‘z</div>
+          <div style="background:var(--surface-2); padding:11px; border-radius:12px;">
+            <div style="font-size:11px; color:var(--text-muted);">Kunlik seriya</div>
+            <div style="font-size:17px; font-weight:800;" id="profileStreak">🔥 1 kun</div>
           </div>
-          <div style="background:var(--surface-soft); padding:10px; border-radius:12px; border:1px solid var(--border);">
-            <div style="font-size:18px; font-weight:900; color:var(--warn);" id="statArtScore">0</div>
-            <div style="font-size:11px; color:var(--text-muted);">Snayper ball</div>
+          <div style="background:var(--surface-2); padding:11px; border-radius:12px;">
+            <div style="font-size:11px; color:var(--text-muted);">Faol daraja</div>
+            <div style="font-size:15px; font-weight:800; color:var(--primary);" id="profileLvl">A1 Boshlang‘ich</div>
+          </div>
+          <div style="background:var(--surface-2); padding:11px; border-radius:12px;">
+            <div style="font-size:11px; color:var(--text-muted);">Saqlangan so‘zlar</div>
+            <div style="font-size:17px; font-weight:800;" id="savedCount">0 ta</div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:8px;">
+          <div class="profile-meta-row">
+            <span style="color:var(--text-muted);">🗣️ Sprechen AI mashqlari:</span>
+            <b id="statSprechenCount">0 marta</b>
+          </div>
+          <div class="profile-meta-row">
+            <span style="color:var(--text-muted);">✍️ Schreiben AI tahlillari:</span>
+            <b id="statSchreibenCount">0 marta</b>
+          </div>
+          <div class="profile-meta-row">
+            <span style="color:var(--text-muted);">🎓 Oxirgi test natijasi:</span>
+            <b id="statLastTest">Topshirilmagan</b>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">⭐ Mening shaxsiy lug‘atim</div>
-          <button class="btn btn-soft btn-sm" onclick="clearSavedWords()">Tozalash</button>
+        <div class="section-title">
+          <span>⭐ Shaxsiy lug‘at daftarim</span>
+          <button class="btn btn-outline btn-sm" onclick="clearSavedWords()">Tozalash</button>
         </div>
-        <div id="savedWordsList"></div>
+        <div id="savedWordsList" style="font-size:13px; color:var(--text-muted);">
+          Hozircha saqlangan so‘zlar yo‘q. Mashqlar yoki Tarjimon ichida ⭐ tugmasini bosing.
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
-      <span class="nav-icon">🏠</span>
-      <span>Asosiy</span>
+  <audio id="ttsPlayer" preload="none" referrerpolicy="no-referrer"></audio>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchPage('home')">
+      <span class="ico">🏠</span><span>Asosiy</span>
     </button>
-    <button class="nav-item" data-tab="practice" onclick="switchTab('practice')">
-      <span class="nav-icon">🎯</span>
-      <span>Mashqlar</span>
+    <button class="nav-item" id="nav-practice" onclick="switchPage('practice')">
+      <span class="ico">🎯</span><span>Mashqlar</span>
     </button>
-    <button class="nav-item" data-tab="translator" onclick="switchTab('translator')">
-      <span class="nav-icon">🌐</span>
-      <span>Tarjimon</span>
+    <button class="nav-item" id="nav-translator" onclick="switchPage('translator')">
+      <span class="ico">🌐</span><span>Tarjimon</span>
     </button>
-    <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
-      <span class="nav-icon">👤</span>
-      <span>Profil</span>
+    <button class="nav-item" id="nav-profile" onclick="switchPage('profile')">
+      <span class="ico">👤</span><span>Profil</span>
     </button>
-  </nav>
+  </div>
 
   <script>
-    // ==================== TELEGRAM WEBAPP & MAVZU SOZLAMALARI ====================
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    function cleanInjectedBadges() {
+      Array.from(document.body.children).forEach(el => {
+        if (
+          !el.classList.contains("container") &&
+          !el.classList.contains("bottom-nav") &&
+          el.id !== "ttsPlayer" &&
+          el.tagName !== "SCRIPT"
+        ) {
+          el.remove();
+        }
+      });
+    }
+    cleanInjectedBadges();
+    const observer = new MutationObserver(cleanInjectedBadges);
+    observer.observe(document.body, { childList: true });
+
+    const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user && user.first_name) {
-        document.getElementById("topUserSub").textContent = `Xush kelibsiz, ${user.first_name}!`;
+      if (tg.BackButton) {
+        tg.BackButton.onClick(() => goBack());
       }
     }
 
-    function toggleTheme() {
-      const isDark = document.body.classList.toggle("dark");
-      localStorage.setItem("dmb_theme", isDark ? "dark" : "light");
-      document.getElementById("themeToggleBtn").textContent = isDark ? "☀️" : "🌙";
+    let pageHistory = ["home"];
+    let currentPage = "home";
+
+    const pageSubtitles = {
+      home: "Universal nemis tili platformasi",
+      practice: "Sprechen, Schreiben, Trenajyor va Test",
+      translator: "AI Tarjimon (DE ↔ UZ)",
+      profile: "O‘quvchi profili va shaxsiy lug‘at"
+    };
+
+    function updateBackUI() {
+      const backBtn = document.getElementById("globalBackBtn");
+      const logoBox = document.getElementById("brandLogoBox");
+      const subTitle = document.getElementById("topSubTitle");
+      const isHome = currentPage === "home";
+
+      backBtn.style.display = isHome ? "none" : "inline-flex";
+      logoBox.style.display = isHome ? "flex" : "none";
+      subTitle.textContent = pageSubtitles[currentPage] || "Universal nemis tili platformasi";
+
+      if (tg && tg.BackButton) {
+        if (isHome) tg.BackButton.hide();
+        else tg.BackButton.show();
+      }
     }
 
-    if (localStorage.getItem("dmb_theme") === "dark") {
-      document.body.classList.add("dark");
-      document.getElementById("themeToggleBtn").textContent = "☀️";
+    function goBack() {
+      if (pageHistory.length > 1) {
+        pageHistory.pop();
+        const prev = pageHistory[pageHistory.length - 1];
+        switchPage(prev, true);
+      } else {
+        switchPage("home", true);
+      }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function closeWebApp() {
+      if (tg && tg.close) {
+        tg.close();
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.close();
+      }
     }
 
-    // ==================== AUDIO TALAFUZ (TTS + WEB SPEECH FALLBACK) ====================
-    let currentAudio = null;
-    async function speakWord(text) {
-      if (!text) return;
-      const clean = String(text).trim();
-      try {
-        if (currentAudio) {
-          currentAudio.pause();
-          currentAudio = null;
+    function switchPage(pageId, isBack = false) {
+      if (!isBack && pageId !== currentPage) {
+        if (pageId === "home") {
+          pageHistory = ["home"];
+        } else {
+          pageHistory.push(pageId);
         }
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean, lang: "de-DE" })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.audioBase64) {
-            currentAudio = new Audio(`data:audio/mp3;base64,${data.audioBase64}`);
-            await currentAudio.play();
+      }
+      currentPage = pageId;
+
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`page-${pageId}`).classList.add("active");
+      document.getElementById(`nav-${pageId}`).classList.add("active");
+      updateBackUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let audioUnlocked = false;
+    function unlockWebViewAudio() {
+      if (audioUnlocked) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === "suspended") ctx.resume();
+        }
+        audioUnlocked = true;
+      } catch (e) {}
+    }
+    document.addEventListener("touchstart", unlockWebViewAudio, { passive: true });
+    document.addEventListener("click", unlockWebViewAudio, { passive: true });
+
+    let speakQueueId = 0;
+
+    function speakWord(text) {
+      if (!text) return;
+      unlockWebViewAudio();
+      const clean = text.replace(/—/g, ",").replace(/\s+/g, " ").trim();
+      if (!clean) return;
+
+      const player = document.getElementById("ttsPlayer");
+      player.pause();
+      const myJob = ++speakQueueId;
+
+      const rawParts = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      const chunks = [];
+      let buf = "";
+      for (const part of rawParts) {
+        const p = part.trim();
+        if (!p) continue;
+        if ((buf + " " + p).trim().length <= 165) {
+          buf = (buf + " " + p).trim();
+        } else {
+          if (buf) chunks.push(buf);
+          buf = p.slice(0, 165);
+        }
+      }
+      if (buf) chunks.push(buf);
+
+      let idx = 0;
+      function playNextChunk() {
+        if (myJob !== speakQueueId || idx >= chunks.length) return;
+        const phrase = chunks[idx++];
+        const urls = [
+          `/api/tts?text=${encodeURIComponent(phrase)}`,
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(phrase)}`
+        ];
+
+        let uIdx = 0;
+        function tryUrl() {
+          if (myJob !== speakQueueId) return;
+          if (uIdx >= urls.length) {
+            fallbackSpeak(phrase);
             return;
           }
+          player.src = urls[uIdx++];
+          player.onended = () => playNextChunk();
+          player.onerror = () => tryUrl();
+          const p = player.play();
+          if (p !== undefined) {
+            p.catch(() => tryUrl());
+          }
         }
-      } catch (e) {}
+        tryUrl();
+      }
 
-      if ("speechSynthesis" in window) {
+      playNextChunk();
+    }
+
+    function fallbackSpeak(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = "de-DE";
-        utter.rate = 0.92;
-        window.speechSynthesis.speak(utter);
-      }
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "de-DE";
+        u.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+        if (deVoice) u.voice = deVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
 
-    // ==================== SHAXSIY LUG'AT (LOCALSTORAGE) ====================
-    let savedWords = [];
-    try {
-      savedWords = JSON.parse(localStorage.getItem("dmb_saved_words") || "[]");
-    } catch (e) {
-      savedWords = [];
-    }
-
-    function addSavedWord(de, uz) {
-      if (!de) return;
-      const exists = savedWords.some(w => w.de.toLowerCase() === de.toLowerCase());
-      if (!exists) {
-        savedWords.unshift({ de: de.trim(), uz: (uz || "").trim() });
-        localStorage.setItem("dmb_saved_words", JSON.stringify(savedWords));
-      }
-      renderSavedWords();
-    }
-
-    function removeSavedWord(idx) {
-      savedWords.splice(idx, 1);
-      localStorage.setItem("dmb_saved_words", JSON.stringify(savedWords));
-      renderSavedWords();
-    }
-
-    function clearSavedWords() {
-      savedWords = [];
-      localStorage.setItem("dmb_saved_words", "[]");
-      renderSavedWords();
-    }
-
-    function renderSavedWords() {
-      const box = document.getElementById("savedWordsList");
-      document.getElementById("statSavedCount").textContent = savedWords.length;
-      if (!box) return;
-      if (savedWords.length === 0) {
-        box.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">Hali saqlangan so‘zlar yo‘q. Videolardan yoki Tarjimondan saqlang.</div>`;
-        return;
-      }
-      box.innerHTML = savedWords.map((w, idx) => `
-        <div class="word-row">
-          <div style="min-width:0; flex:1;">
-            <div style="font-size:13.5px; font-weight:800;">${escapeHtml(w.de)}</div>
-            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(w.uz)}</div>
-          </div>
-          <button class="btn btn-soft btn-sm" onclick="speakWord('${escapeHtml(w.de).replace(/'/g, "\\'")}')">🔊</button>
-          <button class="btn btn-soft btn-sm" onclick="removeSavedWord(${idx})">✕</button>
-        </div>
-      `).join("");
-    }
-
-    // ==================== KINO & MULTFILM (40 TA VIDEO + TO'LIQ AVTO DE-UZ SUBTITR) ====================
+    // ==================== KINO & MULTFILM (DE-UZ SINXRON SUBTITR) ====================
     const kinoCatalog = [
-      // ==================== A1 (10 TA VIDEO) ====================
-      { id: "a1_1", level: "A1", ytId: "x6C2G4_c5b0", title: "Deutsch mit Anja — Im Supermarkt einkaufen", desc: "Supermarketda mahsulotlar va narxlarni so‘rash (A1)." },
-      { id: "a1_2", level: "A1", ytId: "u4068_2t8kE", title: "Super Easy German (1) — Sich vorstellen", desc: "Ko‘chadagi nemislar bilan salomlashish va tanishuv." },
-      { id: "a1_3", level: "A1", ytId: "tJ_5L3r0Q7E", title: "Super Easy German — Zahlen und Preise", desc: "Sonlar, narxlar va kundalik savollar." },
-      { id: "a1_4", level: "A1", ytId: "kR5d_9k8W1U", title: "Easy German — Morgenroutine (A1)", desc: "Ertalabki kun tartibi haqida sodda nemischa gaplar." },
-      { id: "a1_5", level: "A1", ytId: "fD5h_8n2W9I", title: "DW Deutsch — Erste Schritte in Deutschland", desc: "Germaniyadagi ilk qadamlar va yo‘l so‘rash." },
-      { id: "a1_6", level: "A1", ytId: "M1p2Z_3e9L0", title: "Super Easy German — Essen und Trinken", desc: "Sevimli taomlar va ichimliklar haqida suhbat." },
-      { id: "a1_7", level: "A1", ytId: "sD9w2_6m1N8", title: "Easy German — Meine Familie (A1)", desc: "Oila a’zolari haqida sodda tanishtiruv." },
-      { id: "a1_8", level: "A1", ytId: "hP3v8_1r4T7", title: "Super Easy German — Im Café bestellen", desc: "Kafeda buyurtma berish va hisob so‘rash." },
-      { id: "a1_9", level: "A1", ytId: "wB7x1_9c5K2", title: "Easy German — Hobbys und Freizeit (A1)", desc: "Bo‘sh vaqt va sevimli mashg‘ulotlar." },
-      { id: "a1_10", level: "A1", ytId: "4-eDoThe6qo", title: "Nicos Weg (A1) — To‘liq badiiy film", desc: "Nikoning Germaniyadagi sarguzashtlari (to‘liq film)." },
-
-      // ==================== A2 (10 TA VIDEO) ====================
-      { id: "a2_1", level: "A2", ytId: "iGovVgsFX2g", title: "Extra auf Deutsch — 1-qism: Sams Ankunft", desc: "Berlindagi do‘stlar kvartirasiga amerikalik Semning kelishi." },
-      { id: "a2_2", level: "A2", ytId: "urE1n_2k_9M", title: "Extra auf Deutsch — 2-qism: Sam geht einkaufen", desc: "Kulgili vaziyatlar va kundalik xaridlar." },
-      { id: "a2_3", level: "A2", ytId: "3w2Z_8k9L1M", title: "Extra auf Deutsch — 3-qism: Sam hat ein Date", desc: "Uchrashuvga tayyorgarlik va restoran suhbatlari." },
-      { id: "a2_4", level: "A2", ytId: "5t8R_2q4W7E", title: "Extra auf Deutsch — 4-qism: Sam sucht einen Job", desc: "Ish qidirish va suhbatdan o‘tish sarguzashtlari." },
-      { id: "a2_5", level: "A2", ytId: "j_2i382_v_U", title: "Nicos Weg (A2) — To‘liq badiiy film", desc: "Nikoning Germaniyada uy va ish qidirish jarayonlari." },
-      { id: "a2_6", level: "A2", ytId: "4k7P_5c1R9T", title: "Easy German (A2) — Was hast du gemacht?", desc: "O‘tgan zamon (Perfekt) da real ko‘cha intervyulari." },
-      { id: "a2_7", level: "A2", ytId: "8h3J_6m1N9P", title: "Easy German (A2) — Essen in Deutschland", desc: "Nemis milliy taomlari haqida intervyular." },
-      { id: "a2_8", level: "A2", ytId: "1x9C_3z6L5K", title: "DW Deutschlandlabor — Schule", desc: "Germaniya maktablari qanday ishlashi haqida video." },
-      { id: "a2_9", level: "A2", ytId: "6v2B_8n4M3W", title: "Easy German (A2) — Reisen und Urlaub", desc: "Ta’til va sayohat rejalari haqida suhbat." },
-      { id: "a2_10", level: "A2", ytId: "2d5F_9g7H4J", title: "DW Harry — Gefangen in der Zeit", desc: "Vaqt tuzog‘iga tushib qolgan sayyoh sarguzashtlari." },
-
-      // ==================== B1 (10 TA VIDEO) ====================
-      { id: "b1_1", level: "B1", ytId: "7m8w2n_8uM4", title: "Nicos Weg (B1) — To‘liq badiiy film", desc: "Kasb tanlash, Ausbildung va mustaqil hayot haqida film." },
-      { id: "b1_2", level: "B1", ytId: "9b4V_1c8X2Z", title: "Easy German — Was denken Deutsche über Arbeit?", desc: "Ish va karyera haqida nemislarning fikrlari." },
-      { id: "b1_3", level: "B1", ytId: "3n7M_5k2L8P", title: "DW Top-Thema — Umweltschutz im Alltag", desc: "Ekologiya va atrof-muhitni asrash reportaji." },
-      { id: "b1_4", level: "B1", ytId: "6q1W_4e9R2T", title: "24h Deutsch — Ein Tag in Berlin", desc: "Berlindagi bir kun: tongdan tungacha jonli nemis tili." },
-      { id: "b1_5", level: "B1", ytId: "8z5X_3c7V9B", title: "Easy German — Wohnungssuche in Deutschland", desc: "Germaniyada kvartira topish qiyinchiliklari." },
-      { id: "b1_6", level: "B1", ytId: "2a4S_6d8F1G", title: "Easy German — Deutsche Kultur & Pünktlichkeit", desc: "Nemis madaniyati va aniqlik haqida suhbat." },
-      { id: "b1_7", level: "B1", ytId: "4h6J_8k2L5M", title: "DW Deutschlandlabor — Müll & Recycling", desc: "Germaniyada chiqindilarni saralash madaniyati." },
-      { id: "b1_8", level: "B1", ytId: "7p9O_1i3U5Y", title: "Easy German — Vorstellungsgespräch Tipps", desc: "Ish suhbatidan muvaffaqiyatli o‘tish sirlari." },
-      { id: "b1_9", level: "B1", ytId: "5r3E_7w9Q1A", title: "Easy German — Gesundheit & Sport", desc: "Sog‘lom turmush tarzi haqida ko‘cha suhbatlari." },
-      { id: "b1_10", level: "B1", ytId: "1t2Y_3u4I5O", title: "DW Kultur — Feste in Deutschland", desc: "Germaniyadagi bayramlar va an’analar." },
-
-      // ==================== B2 (10 TA VIDEO) ====================
-      { id: "b2_1", level: "B2", ytId: "V7f35Q8-F_Q", title: "Kurzgesagt — Wie funktioniert das Immunsystem?", desc: "Inson immuniteti haqida ilmiy animatsiya." },
-      { id: "b2_2", level: "B2", ytId: "6y7U_8i9O0P", title: "MrWissen2go — Künstliche Intelligenz & Zukunft", desc: "Sun’iy intellekt mehnat bozorini qanday o‘zgartirmoqda?" },
-      { id: "b2_3", level: "B2", ytId: "3a4S_5d6F7G", title: "Terra X — Die Geheimnisse der Tiefsee", desc: "Okean tubidagi sirli hayot haqida hujjatli film." },
-      { id: "b2_4", level: "B2", ytId: "8h9J_0k1L2Z", title: "Kurzgesagt — Was passiert, wenn wir schlafen?", desc: "Uyqu va miya faoliyati haqida ilmiy tahlil." },
-      { id: "b2_5", level: "B2", ytId: "4x5C_6v7B8N", title: "Arte Dokumentation — Wirtschaft im Wandel", desc: "Yevropa iqtisodiyoti va global o‘zgarishlar." },
-      { id: "b2_6", level: "B2", ytId: "9m1N_2b3V4C", title: "Quarks WDR — Wie gesund ist unsere Ernährung?", desc: "Sog‘lom ovqatlanish haqida ilmiy tadqiqot." },
-      { id: "b2_7", level: "B2", ytId: "2q3W_4e5R6T", title: "DW DokFilm — Leben in der Megacity", desc: "Megapolislardagi transport va ekologiya." },
-      { id: "b2_8", level: "B2", ytId: "7y8U_9i1O2P", title: "Kurzgesagt — Warum altern wir?", desc: "Qarish jarayoni va ilm-fan yutuqlari." },
-      { id: "b2_9", level: "B2", ytId: "5a6S_7d8F9G", title: "ZDF Reportage — Arbeitswelt Homeoffice", desc: "Masofaviy ishning iqtisodiy va psixologik ta’siri." },
-      { id: "b2_10", level: "B2", ytId: "1h2J_3k4L5M", title: "Tagesschau — Aktuelle Nachrichten & Analyse", desc: "Rasmiy nemis yangiliklari va tahlil." }
+      {
+        id: "nicos_a1_1",
+        level: "A1",
+        ytId: "4-eDoThe6qo",
+        title: "Nicos Weg (A1) — 1-qism: Hallo!",
+        desc: "Germaniyaga endi kelgan Nikonning ilk nemischa suhbatlari va tanishuv.",
+        subs: [
+          { start: 0, end: 18, de: "Hallo! Ich heiße Nico und komme aus Spanien.", uz: "Salom! Mening ismim Niko va men Ispaniyadan kelganman." },
+          { start: 18, end: 36, de: "Entschuldigung, wie komme ich zum Bahnhof?", uz: "Kechirasiz, vokzalga qanday borsam bo‘ladi?" },
+          { start: 36, end: 56, de: "Ich bin Student und lerne jetzt Deutsch.", uz: "Men talabaman va hozir nemis tilini o‘rganyapman." },
+          { start: 56, end: 78, de: "Wo ist meine Tasche? Ich habe ein Problem!", uz: "Mening sumkam qayerda? Menda muammo bor!" },
+          { start: 78, end: 105, de: "Kein Problem, ich helfe dir gerne!", uz: "Muammo yo‘q, senga bajonidil yordam beraman!" },
+          { start: 105, end: 140, de: "Vielen Dank! Das ist sehr nett von Ihnen.", uz: "Katta rahmat! Bu siz tomondan juda katta iltifot." }
+        ]
+      },
+      {
+        id: "peppa_a1",
+        level: "A1",
+        ytId: "1qO18061W8Y",
+        title: "Peppa Wutz (Deutsch) — Kundalik hayot",
+        desc: "Eng sodda va tushunarli so‘zlar bilan nemischa multfilm.",
+        subs: [
+          { start: 0, end: 25, de: "Hallo, ich bin Peppa Wutz! Das ist mein kleiner Bruder Schorsch.", uz: "Salom, men Peppa cho‘chqachaman! Bu esa mening ukam Shorsh." },
+          { start: 25, end: 55, de: "Heute regnet es, aber wir spielen trotzdem draußen.", uz: "Bugun yomg‘ir yog‘yapti, lekin shunga qaramay tashqarida o‘ynaymiz." },
+          { start: 55, end: 90, de: "Papa Wutz, wo ist meine Brille?", uz: "Dada cho‘chqa, mening ko‘zoynagim qayerda?" },
+          { start: 90, end: 130, de: "Wir fahren heute alle zusammen mit dem Auto.", uz: "Bugun hammamiz birga mashinada sayrga boramiz." }
+        ]
+      },
+      {
+        id: "extra_a2_1",
+        level: "A2",
+        ytId: "iGovVgsFX2g",
+        title: "Extra auf Deutsch — 1-qism: Sams Ankunft",
+        desc: "Mashhur nemischa komedik serial — do‘stlik, kulgili xatolar va jonli nutq.",
+        subs: [
+          { start: 0, end: 30, de: "Sascha und Anna wohnen zusammen in einer Wohnung in Berlin.", uz: "Sasha va Anna Berlindagi bitta kvartirada birga yashashadi." },
+          { start: 30, end: 65, de: "Heute kommt Sam aus Amerika zu Besuch.", uz: "Bugun Amerikadan Sem mehmonga keladi." },
+          { start: 65, end: 105, de: "Ich habe sieben Jahre Deutsch in der Schule gelernt!", uz: "Men maktabda yetti yil nemis tilini o‘rganganman!" },
+          { start: 105, end: 150, de: "Entschuldigung, ich habe das nicht ganz verstanden.", uz: "Kechirasiz, men buni unchalik yaxshi tushunmadim." },
+          { start: 150, end: 200, de: "Wir gehen heute Abend zusammen ins Café.", uz: "Biz bugun kechqurun birga kafega boramiz." }
+        ]
+      },
+      {
+        id: "nicos_b1_1",
+        level: "B1",
+        ytId: "nJ6W_4X4b-g",
+        title: "Nicos Weg (B1) — Arbeit und Beruf",
+        desc: "Ish suhbati, kasb tanlash va B1 darajasidagi murakkab gaplar.",
+        subs: [
+          { start: 0, end: 35, de: "Ich möchte in Deutschland eine Ausbildung machen, weil ich hier bleiben will.", uz: "Men Germaniyada kasb-hunar o‘rganmoqchiman, chunki shu yerda qolishni xohlayman." },
+          { start: 35, end: 75, de: "Welche Erfahrungen haben Sie bereits in diesem Bereich gesammelt?", uz: "Ushbu sohada allaqachon qanday tajribalar orttirgansiz?" },
+          { start: 75, end: 120, de: "Obwohl die Arbeit manchmal anstrengend ist, macht sie mir großen Spaß.", uz: "Ish ba’zan mashaqqatli bo‘lishiga qaramay, menga katta zavq bag‘ishlaydi." },
+          { start: 120, end: 170, de: "Ich bin davon überzeugt, dass ich gut in Ihr Team passe.", uz: "Men jamoangizga yaxshi mos tushishimga ishonchim komil." }
+        ]
+      },
+      {
+        id: "dw_b2_1",
+        level: "B2",
+        ytId: "V7f35Q8-F_Q",
+        title: "DW Deutsch lernen (B2) — Gesellschaft & Zukunft",
+        desc: "B2 darajasidagi ijtimoiy mavzular, fikr bildirish va muhokama.",
+        subs: [
+          { start: 0, end: 40, de: "Die Digitalisierung verändert unsere Arbeitswelt schneller als je zuvor.", uz: "Raqamlashtirish mehnat dunyomizni har qachongidan ham tezroq o‘zgartirmoqda." },
+          { start: 40, end: 85, de: "Einerseits bietet das Homeoffice mehr Flexibilität im Alltag.", uz: "Bir tomondan, masofaviy ish kundalik hayotda ko‘proq moslashuvchanlik beradi." },
+          { start: 85, end: 135, de: "Andererseits fehlt vielen Menschen der persönliche Austausch mit Kollegen.", uz: "Boshqa tomondan, ko‘pchilikka hamkasblar bilan jonli muloqot yetishmaydi." }
+        ]
+      }
     ];
 
     let currentVidFilter = "ALL";
@@ -895,38 +1554,22 @@
     let activeSubObj = null;
     let ytPlayerInstance = null;
     let ytSyncTimer = null;
+    let ytApiReady = false;
 
     function loadYouTubeIframeAPI() {
-      if (window.YT && window.YT.Player) return;
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        return;
+      }
       if (document.getElementById("yt-iframe-api-script")) return;
       const tag = document.createElement("script");
       tag.id = "yt-iframe-api-script";
       tag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(tag);
     }
-
-    function extractYoutubeId(input) {
-      const val = String(input || "").trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
-      const m = val.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function openCustomYoutubeUrl() {
-      const raw = document.getElementById("customYtInput").value;
-      const ytId = extractYoutubeId(raw);
-      if (!ytId) {
-        alert("Iltimos, to‘g‘ri YouTube video havolasi yoki 11 belgili ID kiriting!");
-        return;
-      }
-      openVideoLessonObj({
-        id: "custom_" + ytId,
-        level: currentLevel,
-        ytId,
-        title: `Maxsus YouTube video (${ytId})`,
-        desc: "To‘liq sinxron DE–UZ subtitrlari"
-      });
-    }
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+    };
 
     function filterVideos(lvl) {
       currentVidFilter = lvl;
@@ -959,60 +1602,38 @@
       `).join("");
     }
 
-    async function loadFullVideoSubtitles(ytId) {
-      const cacheKey = `dmb_subs_v3_${ytId}`;
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        } catch (e) {}
-      }
-
-      const res = await fetch("/api/subtitles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoId: ytId })
-      });
-      const data = await res.json();
-      if (!res.ok || !Array.isArray(data.subtitles) || data.subtitles.length === 0) {
-        throw new Error(data.error || "Subtitr yuklanmadi");
-      }
-
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(data.subtitles));
-      } catch (e) {}
-      return data.subtitles;
-    }
-
     function openVideoLesson(vidId) {
       const vid = kinoCatalog.find(v => v.id === vidId);
-      if (vid) openVideoLessonObj(vid);
-    }
-
-    async function openVideoLessonObj(vid) {
-      activeVideoObj = { ...vid, subs: [] };
-      activeSubObj = null;
+      if (!vid) return;
+      activeVideoObj = vid;
+      activeSubObj = vid.subs[0] || null;
 
       document.getElementById("vidCatalogView").style.display = "none";
       document.getElementById("vidPlayerView").style.display = "block";
       document.getElementById("vidBackListBtn").style.display = "inline-flex";
       document.getElementById("activeVidTitle").textContent = vid.title;
       document.getElementById("vidExtLink").href = `https://www.youtube.com/watch?v=${vid.ytId}`;
-      document.getElementById("subCountBadge").textContent = "";
 
-      document.getElementById("liveSubDe").innerHTML = `<span class="lang-pill de">DE</span>⏳ To‘liq video subtitrlari yuklanmoqda...`;
-      document.getElementById("liveSubUz").innerHTML = `<span class="lang-pill uz">UZ</span>Videodagi barcha gaplar o‘zbek tiliga tarjima qilinmoqda...`;
-      document.getElementById("subTranscriptList").innerHTML = `<div style="padding:14px; text-align:center; font-size:12px; color:var(--text-muted);">⏳ Boshidan oxirigacha barcha dialoglar tayyorlanmoqda, biroz kuting...</div>`;
+      if (activeSubObj) {
+        document.getElementById("liveSubDe").textContent = `🇩🇪 ${activeSubObj.de}`;
+        document.getElementById("liveSubUz").textContent = `🇺🇿 ${activeSubObj.uz}`;
+      }
+
+      const tList = document.getElementById("subTranscriptList");
+      tList.innerHTML = vid.subs.map((s, idx) => `
+        <div class="sub-line-row ${idx === 0 ? "active-line" : ""}" id="sub-row-${idx}" onclick="seekToSub(${idx})">
+          <div style="font-size:12.5px; font-weight:800; color:var(--primary);">🇩🇪 ${escapeHtml(s.de)}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">🇺🇿 ${escapeHtml(s.uz)}</div>
+        </div>
+      `).join("");
 
       const mount = document.getElementById("ytPlayerMount");
       mount.innerHTML = `<div id="ytPlayerInner"></div>`;
-      if (ytSyncTimer) clearInterval(ytSyncTimer);
-      loadYouTubeIframeAPI();
 
-      let attempts = 0;
-      const tryCreatePlayer = () => {
-        attempts++;
+      if (ytSyncTimer) clearInterval(ytSyncTimer);
+
+      loadYouTubeIframeAPI();
+      const initPlayer = () => {
         if (window.YT && window.YT.Player) {
           ytPlayerInstance = new window.YT.Player("ytPlayerInner", {
             videoId: vid.ytId,
@@ -1020,75 +1641,35 @@
               playsinline: 1,
               rel: 0,
               modestbranding: 1,
-              cc_load_policy: 0,
-              iv_load_policy: 3,
-              origin: window.location.origin
+              cc_load_policy: 1,
+              cc_lang_pref: "de"
             },
             events: {
-              onReady: () => startSubSyncLoop(),
-              onStateChange: (e) => {
-                if (e.data === window.YT.PlayerState.PLAYING) startSubSyncLoop();
-              }
+              onReady: () => startSubSyncLoop()
             }
           });
-        } else if (attempts < 25) {
-          setTimeout(tryCreatePlayer, 200);
+        } else {
+          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid.ytId}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=de" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
         }
       };
-      tryCreatePlayer();
 
-      try {
-        const fullSubs = await loadFullVideoSubtitles(vid.ytId);
-        activeVideoObj.subs = fullSubs;
-        activeSubObj = fullSubs[0];
-        document.getElementById("subCountBadge").textContent = `${fullSubs.length} ta gap`;
-
-        document.getElementById("liveSubDe").innerHTML = `<span class="lang-pill de">DE</span>${escapeHtml(fullSubs[0].de)}`;
-        document.getElementById("liveSubUz").innerHTML = `<span class="lang-pill uz">UZ</span>${escapeHtml(fullSubs[0].uz)}`;
-
-        const tList = document.getElementById("subTranscriptList");
-        tList.innerHTML = fullSubs.map((s, idx) => `
-          <div class="sub-line-row ${idx === 0 ? "active-line" : ""}" id="sub-row-${idx}" onclick="seekToSub(${idx})">
-            <div style="font-size:12.5px; font-weight:800; color:var(--primary);"><span class="lang-pill de">DE</span>${escapeHtml(s.de)}</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:3px;"><span class="lang-pill uz">UZ</span>${escapeHtml(s.uz)}</div>
-          </div>
-        `).join("");
-
-        startSubSyncLoop();
-      } catch (err) {
-        document.getElementById("liveSubDe").innerHTML = `<span class="lang-pill de">DE</span>Subtitr yuklanmadi`;
-        document.getElementById("liveSubUz").innerHTML = `<span class="lang-pill uz">UZ</span>${escapeHtml(err.message)}`;
-        document.getElementById("subTranscriptList").innerHTML = `<div style="padding:12px; font-size:12px; color:var(--danger);">${escapeHtml(err.message)}</div>`;
+      if (window.YT && window.YT.Player) {
+        initPlayer();
+      } else {
+        setTimeout(initPlayer, 650);
       }
     }
 
     function startSubSyncLoop() {
       if (ytSyncTimer) clearInterval(ytSyncTimer);
       ytSyncTimer = setInterval(() => {
-        if (!activeVideoObj || !activeVideoObj.subs.length) return;
-        if (!ytPlayerInstance || typeof ytPlayerInstance.getCurrentTime !== "function") return;
-
+        if (!activeVideoObj || !ytPlayerInstance || typeof ytPlayerInstance.getCurrentTime !== "function") return;
         const sec = ytPlayerInstance.getCurrentTime();
-        const subs = activeVideoObj.subs;
-        let lo = 0, hi = subs.length - 1, foundIdx = -1;
-        while (lo <= hi) {
-          const mid = (lo + hi) >> 1;
-          if (sec >= subs[mid].start && sec < subs[mid].end) {
-            foundIdx = mid;
-            break;
-          } else if (sec < subs[mid].start) {
-            hi = mid - 1;
-          } else {
-            lo = mid + 1;
-          }
-        }
-        if (foundIdx === -1 && hi >= 0 && sec >= subs[hi].start) {
-          foundIdx = hi;
-        }
+        const foundIdx = activeVideoObj.subs.findIndex(s => sec >= s.start && sec < s.end);
         if (foundIdx !== -1) {
           highlightSubLine(foundIdx, false);
         }
-      }, 150);
+      }, 450);
     }
 
     function highlightSubLine(idx, shouldScroll = true) {
@@ -1097,15 +1678,16 @@
       if (activeSubObj === sub && !shouldScroll) return;
       activeSubObj = sub;
 
-      document.getElementById("liveSubDe").innerHTML = `<span class="lang-pill de">DE</span>${escapeHtml(sub.de)}`;
-      document.getElementById("liveSubUz").innerHTML = `<span class="lang-pill uz">UZ</span>${escapeHtml(sub.uz)}`;
+      document.getElementById("liveSubDe").textContent = `🇩🇪 ${sub.de}`;
+      document.getElementById("liveSubUz").textContent = `🇺🇿 ${sub.uz}`;
 
-      const prevActive = document.querySelector("#subTranscriptList .sub-line-row.active-line");
-      if (prevActive) prevActive.classList.remove("active-line");
-      const row = document.getElementById(`sub-row-${idx}`);
-      if (row) {
-        row.classList.add("active-line");
-        if (shouldScroll) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      document.querySelectorAll("#subTranscriptList .sub-line-row").forEach((el, i) => {
+        el.classList.toggle("active-line", i === idx);
+      });
+
+      if (shouldScroll) {
+        const row = document.getElementById(`sub-row-${idx}`);
+        if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
     }
 
@@ -1131,493 +1713,1219 @@
     }
 
     function speakActiveSub() {
-      if (!activeSubObj || !activeSubObj.de) return;
-      if (ytPlayerInstance && typeof ytPlayerInstance.pauseVideo === "function") {
-        try { ytPlayerInstance.pauseVideo(); } catch (e) {}
-      }
-      speakWord(activeSubObj.de);
+      if (activeSubObj && activeSubObj.de) speakWord(activeSubObj.de);
     }
 
     function saveActiveSub() {
-      if (!activeSubObj || !activeSubObj.de) return;
-      addSavedWord(activeSubObj.de, activeSubObj.uz);
-      const btn = document.getElementById("btnSaveActiveSub");
-      if (btn) {
-        const prev = btn.innerHTML;
-        btn.innerHTML = "✅ Saqlandi";
-        setTimeout(() => { btn.innerHTML = prev; }, 1400);
+      if (activeSubObj && activeSubObj.de) {
+        addSavedWord(activeSubObj.de, activeSubObj.uz);
       }
     }
 
-    // ==================== MOMENTE A1-B2 MAVZULAR VA LUG'AT ====================
-    const curriculumData = {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+    let state = JSON.parse(localStorage.getItem("dmb_state_v2")) || {
+      theme: "light",
+      level: "A1",
+      xp: 0,
+      dailyXp: 0,
+      streak: 1,
+      lastDate: todayStr,
+      savedWords: [],
+      sprechenDone: 0,
+      schreibenDone: 0,
+      lastTestResult: ""
+    };
+
+    if (typeof state.sprechenDone !== "number") state.sprechenDone = 0;
+    if (typeof state.schreibenDone !== "number") state.schreibenDone = 0;
+    if (typeof state.lastTestResult !== "string") state.lastTestResult = "";
+
+    if (state.lastDate !== todayStr) {
+      state.dailyXp = 0;
+      if (state.lastDate === yesterdayStr) {
+        state.streak = (state.streak || 1) + 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastDate = todayStr;
+    }
+
+    function saveState() {
+      localStorage.setItem("dmb_state_v2", JSON.stringify(state));
+      renderStats();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggle").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+    applyTheme();
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const firstName = tgUser ? tgUser.first_name : "Do‘stim";
+    const fullName = tgUser ? `${tgUser.first_name} ${tgUser.last_name || ""}`.trim() : "O‘quvchi";
+    document.getElementById("greetingText").textContent = `Hallo, ${firstName}! 👋`;
+    document.getElementById("profileName").textContent = fullName;
+    document.getElementById("profileAvatar").textContent = (firstName[0] || "D").toUpperCase();
+    document.getElementById("profileUsername").textContent = tgUser && tgUser.username ? `@${tgUser.username}` : "Telegram o‘quvchisi";
+    document.getElementById("profileTgId").textContent = tgUser && tgUser.id ? `Telegram ID: ${tgUser.id}` : "Daraja: A1–B2 platforma";
+
+    const levelNames = {
+      A1: "A1 Boshlang‘ich",
+      A2: "A2 Asosiy",
+      B1: "B1 Mustaqil",
+      B2: "B2 Yuqori"
+    };
+
+    const sprechenTasksByLevel = {
       A1: [
         {
-          title: "1. Begrüßung & Vorstellung",
-          sub: "Salomlashish va tanishuv",
-          words: [
-            { art: "der", de: "Name", uz: "ism, familiya" },
-            { art: "die", de: "Adresse", uz: "manzil" },
-            { art: "das", de: "Land", uz: "mamlakat" },
-            { art: "die", de: "Sprache", uz: "til" }
-          ]
+          exam: "Goethe / telc A1 • Teil 1 (Sich vorstellen)",
+          title: "O‘zingizni tanishtiring (Name, Alter, Land, Beruf)",
+          deSpeak: "Hallo! Wie heißen Sie? Woher kommen Sie und was machen Sie beruflich?",
+          htmlPrompt: `Imtihon oluvchi: <b>„Hallo! Wie heißen Sie? Woher kommen Sie und was machen Sie beruflich?“</b> <span class="sch-uz-hint">(Salom! Ismingiz nima? Qayerdansiz va kasbingiz nima?)</span><br><br>Sodda 3–4 ta gap bilan o‘zingizni tanishtiring.`,
+          redemittel: ["Ich heiße...", "Ich komme aus Usbekistan.", "Ich bin ... Jahre alt.", "Ich lerne Deutsch."]
         },
         {
-          title: "2. Familie & Freunde",
-          sub: "Oila va do‘stlar",
-          words: [
-            { art: "der", de: "Bruder", uz: "aka, uka" },
-            { art: "die", de: "Schwester", uz: "opa, singil" },
-            { art: "das", de: "Kind", uz: "bola" },
-            { art: "die", de: "Eltern", uz: "ota-ona (ko‘plik)" }
-          ]
-        },
-        {
-          title: "3. Essen & Trinken",
-          sub: "Oziq-ovqat va ichimliklar",
-          words: [
-            { art: "das", de: "Brot", uz: "non" },
-            { art: "der", de: "Käse", uz: "pishloq" },
-            { art: "die", de: "Milch", uz: "sut" },
-            { art: "der", de: "Apfel", uz: "olma" }
-          ]
-        },
-        {
-          title: "4. Meine Wohnung",
-          sub: "Uy va xonalar",
-          words: [
-            { art: "das", de: "Zimmer", uz: "xona" },
-            { art: "die", de: "Küche", uz: "oshxona" },
-            { art: "der", de: "Tisch", uz: "stol" },
-            { art: "das", de: "Fenster", uz: "deraza" }
-          ]
+          exam: "Goethe A1 • Teil 2 (Alltag & Einkaufen)",
+          title: "Kafeda buyurtma berish (Im Café)",
+          deSpeak: "Guten Tag! Was möchten Sie trinken oder essen?",
+          htmlPrompt: `Ofitsiant: <b>„Guten Tag! Was möchten Sie trinken oder essen?“</b> <span class="sch-uz-hint">(Assalomu alaykum! Nima ichishni yoki yeyishni xohlaysiz?)</span><br><br>Qahva, choy yoki biror yegulik buyurtma qiling.`,
+          redemittel: ["Ich möchte bitte...", "Ich hätte gern einen Kaffee.", "Und ein Stück Kuchen, bitte.", "Was kostet das?"]
         }
       ],
       A2: [
         {
-          title: "1. Arbeit & Beruf",
-          sub: "Kasblar va ish faoliyati",
-          words: [
-            { art: "der", de: "Beruf", uz: "kasb" },
-            { art: "die", de: "Erfahrung", uz: "tajriba" },
-            { art: "das", de: "Gehalt", uz: "maosh" },
-            { art: "die", de: "Bewerbung", uz: "ishga ariza" }
-          ]
+          exam: "telc / Goethe A2 • Teil 1 (Wochenende & Freizeit)",
+          title: "Dam olish kunlari nima qilasiz? (Am Wochenende)",
+          deSpeak: "Was hast du am letzten Wochenende gemacht? Hast du Freunde getroffen?",
+          htmlPrompt: `Suhbatdosh: <b>„Was hast du am letzten Wochenende gemacht?“</b> <span class="sch-uz-hint">(O‘tgan dam olish kunlari nima qilding? Do‘stlaring bilan uchrashdingmi?)</span><br><br>O‘tgan zamonda (Perfekt: <i>habe ... gemacht / bin ... gegangen</i>) 3–4 ta gap ayting.`,
+          redemittel: ["Am Samstag habe ich...", "Ich bin ins Kino gegangen.", "Wir haben zusammen gegessen.", "Es war sehr schön."]
         },
         {
-          title: "2. Gesundheit & Arzt",
-          sub: "Salomatlik va shifokor",
-          words: [
-            { art: "der", de: "Schmerz", uz: "og‘riq" },
-            { art: "die", de: "Apotheke", uz: "dorixona" },
-            { art: "das", de: "Rezept", uz: "retsept" },
-            { art: "die", de: "Untersuchung", uz: "tibbiy ko‘rik" }
-          ]
+          exam: "Goethe A2 • Teil 3 (Etwas zusammen planen)",
+          title: "Do‘stingiz bilan sayr rejalashtiring",
+          deSpeak: "Wollen wir morgen Nachmittag zusammen in den Park gehen? Wann hast du Zeit?",
+          htmlPrompt: `Do‘stingiz: <b>„Wollen wir morgen Nachmittag zusammen in den Park gehen? Wann hast du Zeit?“</b> <span class="sch-uz-hint">(Ertaga tushdan keyin birga parkka boramizmi? Qachon vaqting bor?)</span>`,
+          redemittel: ["Ja, gerne!", "Um 16 Uhr habe ich Zeit.", "Wo treffen wir uns?", "Wir können zusammen Eis essen."]
         }
       ],
       B1: [
         {
-          title: "1. Alltag & Kommunikation",
-          sub: "Momente B1 — Muloqot",
-          words: [
-            { art: "die", de: "Beziehung", uz: "munosabat" },
-            { art: "der", de: "Eindruck", uz: "taassurot" },
-            { art: "das", de: "Verständnis", uz: "tushunish, hamdardlik" },
-            { art: "die", de: "Gewohnheit", uz: "odat" }
-          ]
+          exam: "telc / Goethe B1 • Teil 2 (Erfahrungen berichten)",
+          title: "Xorijiy tillarni o‘rganish tajribasi (Fremdsprachen lernen)",
+          deSpeak: "Warum lernen Sie Deutsch und wie lernen Sie am liebsten neue Wörter?",
+          htmlPrompt: `Imtihon savoli: <b>„Warum lernen Sie Deutsch und wie lernen Sie am liebsten neue Wörter?“</b> <span class="sch-uz-hint">(Nima uchun nemis tilini o‘rganyapsiz va yangi so‘zlarni qanday usulda yodlashni yoqtirasiz?)</span><br><br><i>weil, deshalb, außerdem</i> bog‘lovchilaridan foydalanib fikringizni ayting.`,
+          redemittel: ["Ich lerne Deutsch, weil...", "Meiner Meinung nach...", "Außerdem höre ich oft...", "Deshalb übe ich jeden Tag."]
         },
         {
-          title: "2. Umwelt & Klima",
-          sub: "Tabiat va ekologiya",
-          words: [
-            { art: "der", de: "Klimawandel", uz: "iqlim o‘zgarishi" },
-            { art: "die", de: "Umwelt", uz: "atrof-muhit" },
-            { art: "das", de: "Recycling", uz: "qayta ishlash" },
-            { art: "die", de: "Energie", uz: "energiya" }
-          ]
+          exam: "telc B1 • Teil 3 (Gemeinsam etwas planen)",
+          title: "Bemor kursdoshni ko‘rishga borish (Kranken Freund besuchen)",
+          deSpeak: "Unser Freund Markus liegt im Krankenhaus. Wann können wir ihn besuchen und was bringen wir mit?",
+          htmlPrompt: `Vaziyat: <b>„Unser Freund Markus liegt im Krankenhaus. Wann können wir ihn besuchen und was sollen wir mitbringen?“</b> <span class="sch-uz-hint">(Do‘stimiz Markus kasalxonada yotibdi. Uni qachon ko‘rishga boramiz va nima olib boramiz?)</span>`,
+          redemittel: ["Ich schlage vor, dass wir...", "Hast du am Freitag Zeit?", "Wir könnten Obst und Bücher mitbringen.", "Das ist eine gute Idee!"]
         }
       ],
       B2: [
         {
-          title: "1. Wirtschaft & Innovation",
-          sub: "Iqtisodiyot va texnologiya",
-          words: [
-            { art: "die", de: "Entwicklung", uz: "rivojlanish" },
-            { art: "der", de: "Fortschritt", uz: "taraqqiyot" },
-            { art: "das", de: "Unternehmen", uz: "korxona, kompaniya" },
-            { art: "die", de: "Herausforderung", uz: "sinov, qiyinchilik" }
-          ]
+          exam: "Goethe / telc B2 • Teil 1 (Kurzvortrag & Meinung)",
+          title: "Ijtimoiy tarmoqlar: foydasi va zarari (Soziale Medien)",
+          deSpeak: "Welche Rolle spielen soziale Medien heute im Alltag und welche Risiken gibt es?",
+          htmlPrompt: `Mavzu: <b>„Welche Rolle spielen soziale Medien heute im Alltag und welche Risiken gibt es?“</b> <span class="sch-uz-hint">(Bugungi kunda ijtimoiy tarmoqlar kundalik hayotda qanday rol o‘ynaydi va qanday xavflari bor?)</span><br><br>Ijobiy va salbiy tomonlarini misollar bilan asoslab bering.`,
+          redemittel: ["Einerseits ermöglichen soziale Medien...", "Andererseits besteht die Gefahr, dass...", "Aus eigener Erfahrung kann ich sagen...", "Zusammenfassend lässt sich sagen..."]
         },
         {
-          title: "2. Gesellschaft & Medien",
-          sub: "Jamiyat va ommaviy axborot",
-          words: [
-            { art: "die", de: "Meinungsfreiheit", uz: "so‘z erkinligi" },
-            { art: "der", de: "Einfluss", uz: "ta’sir" },
-            { art: "das", de: "Vorurteil", uz: "xurofot, oldindan hukm" },
-            { art: "die", de: "Verantwortung", uz: "mas’uliyat" }
-          ]
+          exam: "telc B2 • Teil 2 (Diskussion & Problemlösung)",
+          title: "Katta shaharlarda transport muammosi (Verkehr in Großstädten)",
+          deSpeak: "Wie kann man den Autoverkehr in großen Städten reduzieren?",
+          htmlPrompt: `Munozara savoli: <b>„Wie kann man den Autoverkehr in großen Städten reduzieren?“</b> <span class="sch-uz-hint">(Katta shaharlarda avtomobil tirbandligini qanday kamaytirish mumkin?)</span>`,
+          redemittel: ["Meiner Ansicht nach sollte man...", "Der öffentliche Nahverkehr müsste...", "Darüber hinaus wäre es sinnvoll...", "Ich bin davon überzeugt, dass..."]
         }
       ]
     };
 
-    let currentLevel = "A1";
-    let selectedTopicIdx = 0;
+    const schreibenTasksByLevel = {
+      A1: [
+        {
+          exam: "telc / Goethe A1 • E-Mail (Taklifga javob)",
+          words: "~30–40 so‘z",
+          title: "Einladung zum Geburtstag (Tug‘ilgan kunga taklif)",
+          plainPrompt: "Ihr Freund Paul lädt Sie am Samstag um 18 Uhr zu seiner Geburtstagsparty ein. Schreiben Sie eine E-Mail: 1. Danken Sie für die Einladung. 2. Sagen Sie, dass Sie kommen. 3. Fragen Sie: Was soll ich mitbringen?",
+          htmlPrompt: `Ihr Freund Paul lädt Sie am Samstag um 18 Uhr zu seiner Geburtstagsparty ein. <span class="sch-uz-hint">(Do‘stingiz Paul sizni shanba kuni soat 18:00 da tug‘ilgan kun bazmiga taklif qildi.)</span><br><br>Schreiben Sie eine E-Mail an Paul <span class="sch-uz-hint">(Paulga xat yozing)</span>:<br>• 1. Danken Sie für die Einladung.<br>• 2. Sagen Sie, dass Sie kommen.<br>• 3. Fragen Sie: Was soll ich mitbringen?`
+        },
+        {
+          exam: "Goethe A1 • Teil 2 (Ma’lumot so‘rash)",
+          words: "~30–40 so‘z",
+          title: "Urlaub in Berlin (Berlinda ta’til)",
+          plainPrompt: "Sie möchten im August nach Berlin fahren. Schreiben Sie eine E-Mail an die Touristeninformation: 1. Wann kommen Sie? 2. Bitten Sie um Informationen über Hotels. 3. Fragen Sie nach dem Wetter im August.",
+          htmlPrompt: `Sie möchten im August nach Berlin fahren. <span class="sch-uz-hint">(Siz avgust oyida Berlinga bormoqchisiz.)</span><br><br>Schreiben Sie an die Touristeninformation:<br>• 1. Wann kommen Sie?<br>• 2. Bitten Sie um Informationen über Hotels.<br>• 3. Fragen Sie nach dem Wetter im August.`
+        }
+      ],
+      A2: [
+        {
+          exam: "telc / Goethe A2 • SMS / E-Mail",
+          words: "~45–60 so‘z",
+          title: "Termin verschieben (Uchrashuvni ko‘chirish)",
+          plainPrompt: "Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten. Schreiben Sie eine Nachricht: 1. Entschuldigen Sie sich. 2. Erklären Sie den Grund. 3. Machen Sie einen neuen Vorschlag für morgen.",
+          htmlPrompt: `Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten.<br><br>Schreiben Sie eine Nachricht an Anna:<br>• 1. Entschuldigen Sie sich.<br>• 2. Erklären Sie den Grund.<br>• 3. Machen Sie einen neuen Vorschlag für morgen.`
+        },
+        {
+          exam: "Goethe A2 • Teil 2 (Tabrik va savol)",
+          words: "~45–60 so‘z",
+          title: "Neue Wohnung (Yangi kvartira)",
+          plainPrompt: "Ihr Freund Lukas hat eine neue Wohnung gefunden und macht am Sonntag eine Party. Schreiben Sie ihm: 1. Gratulieren Sie zur neuen Wohnung. 2. Sagen Sie, wann Sie am Sonntag kommen. 3. Fragen Sie nach der neuen Adresse.",
+          htmlPrompt: `Ihr Freund Lukas hat eine neue Wohnung gefunden und macht am Sonntag eine Party.<br><br>Schreiben Sie ihm eine E-Mail:<br>• 1. Gratulieren Sie zur neuen Wohnung.<br>• 2. Sagen Sie, wann Sie am Sonntag kommen.<br>• 3. Fragen Sie nach der neuen Adresse.`
+        }
+      ],
+      B1: [
+        {
+          exam: "telc B1 • Aufgabe (Do‘stga xat)",
+          words: "~80–100 so‘z",
+          title: "Geburtstagsparty von Paul (Paulning tug‘ilgan kuni)",
+          plainPrompt: "Ihr Freund Paul hat Sie zu seiner Geburtstagsparty am kommenden Samstag eingeladen, aber Sie können leider nicht kommen, weil Sie Ihre Großeltern besuchen müssen. Schreiben Sie eine E-Mail an Paul: 1. Bedanken Sie sich für die Einladung und sagen Sie ab. 2. Erklären Sie den Grund genauer. 3. Schlagen Sie ein Treffen nächste Woche vor. 4. Fragen Sie, was Sie ihm schenken können.",
+          htmlPrompt: `Ihr Freund Paul hat Sie zu seiner Geburtstagsparty am kommenden Samstag eingeladen, aber Sie können leider nicht kommen, weil Sie Ihre Großeltern besuchen müssen.<br><br>Schreiben Sie eine E-Mail an Paul:<br>• 1. Bedanken Sie sich für die Einladung und sagen Sie ab.<br>• 2. Erklären Sie den Grund genauer.<br>• 3. Schlagen Sie ein Treffen nächste Woche vor.<br>• 4. Fragen Sie, was Sie ihm schenken können.`
+        },
+        {
+          exam: "Goethe B1 • Teil 2 (Diskussionsbeitrag — punktsiz erkin mavzu)",
+          words: "~80–100 so‘z",
+          title: "Forum: Brauchen Kinder ein eigenes Smartphone?",
+          plainPrompt: "Im Internetforum diskutieren viele Eltern über das Thema: Ab welchem Alter sollten Kinder ein eigenes Smartphone haben? Schreiben Sie Ihre Meinung im Forum (ohne feste Punkte: äußern Sie Ihre Meinung, nennen Sie Vor- und Nachteile und berichten Sie von eigenen Erfahrungen).",
+          htmlPrompt: `Im Internetforum diskutieren viele Eltern über das Thema: <b>„Ab welchem Alter sollten Kinder ein eigenes Smartphone haben?“</b><br><br>Schreiben Sie Ihren Kommentar im Forum <span class="sch-uz-hint">(Goethe formati — qat’iy punktlar yo‘q: fikringizni bildiring, foyda-zararlarini ayting va tajribangiz bilan bo‘lishing).</span>`
+        }
+      ],
+      B2: [
+        {
+          exam: "Goethe / telc B2 • Forumbeitrag (Erkin argumentatsiya)",
+          words: "~120–150 so‘z",
+          title: "Homeoffice: Zukunft der Arbeitswelt oder soziale Isolation?",
+          plainPrompt: "In einem Online-Magazin lesen Sie einen Artikel über das Arbeiten im Homeoffice. Schreiben Sie einen Forumsbeitrag: Äußern Sie Ihre Meinung zum Thema Homeoffice, begründen Sie diese mit konkreten Argumenten, nennen Sie mögliche Nachteile für Teams und schlagen Sie Lösungen vor.",
+          htmlPrompt: `In einem Online-Magazin lesen Sie einen Artikel über das Arbeiten im Homeoffice.<br><br>Schreiben Sie einen Forumsbeitrag <span class="sch-uz-hint">(B2 formati — punktsiz erkin matn: fikringizni dalillar bilan asoslang, salbiy tomonlarini ayting va yechimlar taklif qiling).</span>`
+        },
+        {
+          exam: "telc B2 • Beschwerde (Rasmiy shikoyat xati)",
+          words: "~120–150 so‘z",
+          title: "Beschwerde über einen Sprachkurs",
+          plainPrompt: "Sie haben einen Intensiv-Deutschkurs gebucht, aber der Kurs entsprach nicht der Anzeige (zu große Gruppe, oft Unterrichtsausfall, keine modernen Materialien). Schreiben Sie eine formelle Beschwerde an die Sprachschule und fordern Sie eine teilweise Rückerstattung der Kursgebühr.",
+          htmlPrompt: `Sie haben einen Intensiv-Deutschkurs gebucht, aber der Kurs entsprach nicht der Anzeige: zu große Gruppe, häufiger Unterrichtsausfall und veraltete Materialien.<br><br>Schreiben Sie eine formelle Beschwerde an die Sprachschule und fordern Sie eine teilweise Rückerstattung.`
+        }
+      ]
+    };
 
-    function selectLevel(lvl) {
-      currentLevel = lvl;
-      selectedTopicIdx = 0;
-      document.querySelectorAll(".lvl-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.lvl === lvl);
+    const wotdByLevel = {
+      A1: [
+        { de: "Wie geht es Ihnen?", uz: "Ishlaringiz / ahvolingiz qalay? (rasmiy)", ex: "Guten Tag, Herr Müller! Wie geht es Ihnen?" },
+        { de: "Entschuldigung, eine Frage!", uz: "Kechirasiz, bitta savolim bor edi!", ex: "Entschuldigung, wo ist hier der Bahnhof?" },
+        { de: "Ich hätte gern einen Kaffee.", uz: "Men bir chashka qahva xohlardim.", ex: "Ich hätte gern einen Kaffee mit Milch, bitte." },
+        { de: "Kein Problem!", uz: "Muammo yo‘q / hechqisi yo‘q!", ex: "Danke für die Hilfe! — Kein Problem!" }
+      ],
+      A2: [
+        { de: "Bescheid geben", uz: "xabar bermoq / ma’lum qilmoq", ex: "Bitte gib mir morgen früh kurz Bescheid!" },
+        { de: "Lust haben auf", uz: "biror narsaga xohishi bo‘lmoq", ex: "Hast du heute Abend Lust auf Kino?" },
+        { de: "einen Termin vereinbaren", uz: "uchrashuv / qabul vaqtini belgilamoq", ex: "Ich möchte einen Termin beim Zahnarzt vereinbaren." },
+        { de: "sich um etwas kümmern", uz: "biror narsa bilan shug‘ullanmoq / g‘amxo‘rlik qilmoq", ex: "Ich kümmere mich um die Fahrkarten." }
+      ],
+      B1: [
+        { de: "sich auf etwas freuen", uz: "biror narsani intizorlik bilan kutmoq", ex: "Ich freue mich sehr auf das Wochenende." },
+        { de: "im Großen und Ganzen", uz: "umuman olganda", ex: "Im Großen und Ganzen bin ich mit dem Ergebnis zufrieden." },
+        { de: "eine Entscheidung treffen", uz: "qaror qabul qilmoq", ex: "Wir müssen heute eine wichtige Entscheidung treffen." },
+        { de: "auf keinen Fall", uz: "hech qachon / aslo", ex: "Diese Chance darfst du auf keinen Fall verpassen!" }
+      ],
+      B2: [
+        { de: "in Betracht ziehen", uz: "inobatga olmoq / ko‘rib chiqmoq", ex: "Wir sollten auch andere Lösungen in Betracht ziehen." },
+        { de: "zur Verfügung stehen", uz: "ixtiyorida bo‘lmoq / tayyor turmoq", ex: "Bei weiteren Fragen stehe ich Ihnen gerne zur Verfügung." },
+        { de: "einen Kompromiss eingehen", uz: "murosaga kelmoq", ex: "Beide Seiten mussten einen Kompromiss eingehen." },
+        { de: "Wert legen auf", uz: "biror narsaga katta ahamiyat bermoq", ex: "Unser Unternehmen legt großen Wert auf Pünktlichkeit." }
+      ]
+    };
+
+    const nounsByLevel = {
+      A1: [
+        { art: "der", word: "Tisch", info: "stol (die Tische)" },
+        { art: "die", word: "Schule", info: "maktab (die Schulen)" },
+        { art: "das", word: "Buch", info: "kitob (die Bücher)" },
+        { art: "der", word: "Apfel", info: "olma (die Äpfel)" },
+        { art: "die", word: "Wohnung", info: "kvartira (die Wohnungen)" },
+        { art: "das", word: "Wasser", info: "suv (ko‘pligi yo‘q)" }
+      ],
+      A2: [
+        { art: "der", word: "Bahnhof", info: "vokzal (die Bahnhöfe)" },
+        { art: "die", word: "Rechnung", info: "hisob-kitob / chek (die Rechnungen)" },
+        { art: "das", word: "Krankenhaus", info: "kasalxona (die Krankenhäuser)" },
+        { art: "der", word: "Termin", info: "qabul vaqti (die Termine)" },
+        { art: "die", word: "Einladung", info: "taklifnoma (die Einladungen)" },
+        { art: "das", word: "Geschenk", info: "sovg‘a (die Geschenke)" }
+      ],
+      B1: [
+        { art: "der", word: "Vertrag", info: "shartnoma (die Verträge)" },
+        { art: "die", word: "Erfahrung", info: "tajriba (die Erfahrungen)" },
+        { art: "das", word: "Vorstellungsgespräch", info: "ish suhbati (die Vorstellungsgespräche)" },
+        { art: "die", word: "Möglichkeit", info: "imkoniyat (die Möglichkeiten)" },
+        { art: "das", word: "Gehalt", info: "maosh (die Gehälter)" },
+        { art: "der", word: "Vorschlag", info: "taklif (die Vorschläge)" }
+      ],
+      B2: [
+        { art: "die", word: "Voraussetzung", info: "shart / talab (die Voraussetzungen)" },
+        { art: "der", word: "Zusammenhang", info: "bog‘liqlik / kontekst (die Zusammenhänge)" },
+        { art: "das", word: "Verständnis", info: "tushunish / hamdardlik" },
+        { art: "die", word: "Verantwortung", info: "mas’uliyat (die Verantwortungen)" },
+        { art: "der", word: "Einfluss", info: "ta’sir (die Einflüsse)" },
+        { art: "das", word: "Ergebnis", info: "natija (die Ergebnisse)" }
+      ]
+    };
+
+    const sentencesByLevel = {
+      A1: [
+        { uz: "Men Toshkentdan kelganman va nemis tilini o‘rganyapman.", words: ["Ich", "komme", "aus", "Taschkent", "und", "lerne", "Deutsch."] },
+        { uz: "Bugun ob-havo juda chiroyli va issiq.", words: ["Heute", "ist", "das", "Wetter", "sehr", "schön", "und", "warm."] },
+        { uz: "Kechqurun biz do‘stlarimiz bilan kinoga boramiz.", words: ["Am", "Abend", "gehen", "wir", "mit", "Freunden", "ins", "Kino."] }
+      ],
+      A2: [
+        { uz: "Kecha men supermarktdan yangi mevalar sotib oldim.", words: ["Gestern", "habe", "ich", "im", "Supermarkt", "frisches", "Obst", "gekauft."] },
+        { uz: "Agar vaqtim bo‘lsa, ertaga senga qo‘ng‘iroq qilaman.", words: ["Wenn", "ich", "Zeit", "habe,", "rufe", "ich", "dich", "morgen", "an."] },
+        { uz: "U kasal bo‘lgani uchun bugun ishga kela olmadi.", words: ["Er", "konnte", "heute", "nicht", "kommen,", "weil", "er", "krank", "war."] }
+      ],
+      B1: [
+        { uz: "Men nemis tilini o‘rganyapman, chunki Germaniyada ishlamoqchiman.", words: ["Ich", "lerne", "Deutsch,", "weil", "ich", "in", "Deutschland", "arbeiten", "möchte."] },
+        { uz: "Yomg‘ir yog‘ayotganiga qaramay, biz sayrga chiqdik.", words: ["Trotz", "des", "Regens", "sind", "wir", "spazieren", "gegangen."] },
+        { uz: "U mendan qachon poyezd jo‘nashini so‘radi.", words: ["Er", "hat", "mich", "gefragt,", "wann", "der", "Zug", "abfährt."] }
+      ],
+      B2: [
+        { uz: "Tajribam yetarli bo‘lmaganiga qaramay, menga bu ishni taklif qilishdi.", words: ["Obwohl", "meine", "Erfahrung", "nicht", "ausreichte,", "wurde", "mir", "die", "Stelle", "angeboten."] },
+        { uz: "Qancha ko‘p mashq qilsangiz, shuncha tez natijaga erishasiz.", words: ["Je", "mehr", "Sie", "üben,", "desto", "schneller", "erreichen", "Sie", "Ihr", "Ziel."] }
+      ]
+    };
+
+    const verbsByLevel = {
+      A1: [
+        { title: "gehen — ging — ist gegangen", uz: "bormoq", ex: "Gestern bin ich ins Kino gegangen.", q: "Perfekt shaklini toping: Ich ___ nach Hause ___.", opts: ["bin ... gegangen", "habe ... gegangen", "bin ... ging"], ans: 0 },
+        { title: "trinken — trank — hat getrunken", uz: "ichmoq", ex: "Er hat morgens einen Tee getrunken.", q: "To‘g‘ri shaklni tanlang: Wir haben Wasser ___.", opts: ["getrinkt", "getrunken", "trank"], ans: 1 },
+        { title: "kommen — kam — ist gekommen", uz: "kelmoq", ex: "Wann bist du nach Deutschland gekommen?", q: "To‘g‘ri yordamchi fe’l: Sie ___ pünktlich gekommen.", opts: ["hat", "ist", "wird"], ans: 1 }
+      ],
+      A2: [
+        { title: "schreiben — schrieb — hat geschrieben", uz: "yozmoq", ex: "Er hat eine E-Mail an den Chef geschrieben.", q: "Partizip II shakli qaysi?", opts: ["geschreibt", "geschrieben", "schrieb"], ans: 1 },
+        { title: "bleiben — blieb — ist geblieben", uz: "qolmoq", ex: "Am Wochenende bin ich zu Hause geblieben.", q: "To‘g‘ri variant: Wir ___ drei Tage in Berlin geblieben.", opts: ["haben", "sind", "waren"], ans: 1 }
+      ],
+      B1: [
+        { title: "entscheiden — entschied — hat entschieden", uz: "qaror qilmoq", ex: "Wir haben uns für diesen Kurs entschieden.", q: "Perfekt shakli: Ich habe mich schon ___.", opts: ["entscheidet", "entschieden", "entschied"], ans: 1 },
+        { title: "vergleichen — verglich — hat verglichen", uz: "taqqoslamoq", ex: "Er hat die beiden Angebote genau verglichen.", q: "Partizip II shakli qaysi?", opts: ["verglichen", "vergleicht", "verglich"], ans: 0 }
+      ],
+      B2: [
+        { title: "übernehmen — übernahm — hat übernommen", uz: "zimmasiga olmoq / qabul qilmoq", ex: "Sie hat die Leitung des Projekts übernommen.", q: "To‘g‘ri Perfekt: Wer hat die Verantwortung ___?", opts: ["übernehmt", "übernommen", "übernahm"], ans: 1 },
+        { title: "widersprechen — widersprach — hat widersprochen", uz: "e’tiroz bildirmoq", ex: "Niemand hat seinem Vorschlag widersprochen.", q: "Partizip II shakli qaysi?", opts: ["widersprochen", "widerspricht", "widersprach"], ans: 0 }
+      ]
+    };
+
+    let idxMap = { wotd: 0, noun: 0, satz: 0, verb: 0, sch: 0, spr: 0 };
+
+    function setActiveLevel(lvl) {
+      state.level = lvl;
+      idxMap = { wotd: 0, noun: 0, satz: 0, verb: 0, sch: 0, spr: 0 };
+
+      document.querySelectorAll("#levelChips .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.lvl === lvl);
       });
-      document.getElementById("curLevelLabel").textContent = lvl;
-      document.getElementById("schreibenLvlBadge").textContent = lvl;
-      document.getElementById("sprechenLvlBadge").textContent = lvl;
-      document.getElementById("statLevel").textContent = lvl;
+      document.getElementById("activeLvlBadge").textContent = levelNames[lvl];
+      document.getElementById("lvlStatsInfo").textContent = `${lvl} mashqlari faol`;
+      document.querySelectorAll(".dyn-lvl").forEach(el => el.textContent = lvl);
 
-      renderTopics();
-      updateWritingAndSpeakingPrompts();
-      filterVideos(lvl);
+      saveState();
+      renderWotd();
+      renderNoun();
+      renderSatzbau();
+      renderVerb();
+      renderSchreibenTask();
+      renderSprechenTask();
     }
 
-    function renderTopics() {
-      const topics = curriculumData[currentLevel] || [];
-      document.getElementById("topicCountBadge").textContent = `${topics.length} ta mavzu`;
-      const grid = document.getElementById("topicGrid");
-      grid.innerHTML = topics.map((t, idx) => `
-        <div class="topic-pill ${idx === selectedTopicIdx ? "active" : ""}" onclick="selectTopic(${idx})">
-          <div style="font-size:12.5px; font-weight:800;">${escapeHtml(t.title)}</div>
-          <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(t.sub)}</div>
-        </div>
-      `).join("");
+    document.querySelectorAll("#levelChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => setActiveLevel(btn.dataset.lvl));
+    });
 
-      const activeTopic = topics[selectedTopicIdx] || topics[0];
-      const wordsBox = document.getElementById("topicWordsBox");
-      if (!activeTopic) {
-        wordsBox.innerHTML = "";
+    function addXP(amount) {
+      state.xp += amount;
+      state.dailyXp += amount;
+      saveState();
+    }
+
+    function renderStats() {
+      document.getElementById("xpCount").textContent = state.xp;
+      document.getElementById("streakCount").textContent = state.streak;
+      document.getElementById("profileXp").textContent = `${state.xp} XP`;
+      document.getElementById("profileStreak").textContent = `🔥 ${state.streak} kun`;
+      document.getElementById("profileLvl").textContent = levelNames[state.level];
+      document.getElementById("savedCount").textContent = `${state.savedWords.length} ta`;
+      document.getElementById("statSprechenCount").textContent = `${state.sprechenDone || 0} marta`;
+      document.getElementById("statSchreibenCount").textContent = `${state.schreibenDone || 0} marta`;
+      document.getElementById("statLastTest").textContent = state.lastTestResult || "Topshirilmagan";
+
+      const pct = Math.min(100, Math.round((state.dailyXp / 50) * 100));
+      document.getElementById("dailyGoalText").textContent = `${state.dailyXp} / 50 XP`;
+      document.getElementById("dailyGoalBar").style.width = `${pct}%`;
+      renderSavedWords();
+    }
+
+    function renderWotd() {
+      const list = wotdByLevel[state.level];
+      const item = list[idxMap.wotd % list.length];
+      document.getElementById("wotdGerman").textContent = item.de;
+      document.getElementById("wotdUzbek").textContent = item.uz;
+      document.getElementById("wotdExample").textContent = item.ex;
+    }
+    function nextWotd() { idxMap.wotd++; renderWotd(); }
+    function speakCurrentWotd() { speakWord(wotdByLevel[state.level][idxMap.wotd % wotdByLevel[state.level].length].de); }
+    function speakCurrentWotdEx() { speakWord(wotdByLevel[state.level][idxMap.wotd % wotdByLevel[state.level].length].ex); }
+    function saveCurrentWotd() {
+      const item = wotdByLevel[state.level][idxMap.wotd % wotdByLevel[state.level].length];
+      addSavedWord(item.de, item.uz);
+    }
+
+    function openPracticeTab(tab) {
+      switchPage("practice");
+      ["sprechen", "schreiben", "trainer", "test"].forEach(t => {
+        document.getElementById(`practice-${t}`).style.display = t === tab ? "block" : "none";
+        document.getElementById(`ptab-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    function openSubTrainer(sub) {
+      ["sniper", "satzbau", "verbs"].forEach(t => {
+        document.getElementById(`trainer-${t}`).style.display = t === sub ? "block" : "none";
+        document.getElementById(`sub-${t}`).classList.toggle("active", t === sub);
+      });
+    }
+
+    // ==================== SPRECHEN AI ====================
+    let lastSprSample = "";
+    let recognition = null;
+    let isRecording = false;
+    let userStoppedRecording = false;
+    let baseTranscript = "";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudioBase64 = "";
+    let recordedAudioMime = "audio/webm";
+    const rewardedSprechen = new Set();
+
+    function renderSprechenTask() {
+      const list = sprechenTasksByLevel[state.level];
+      const task = list[idxMap.spr % list.length];
+      document.getElementById("sprTaskBadge").textContent = task.exam;
+      document.getElementById("sprTaskTitle").textContent = task.title;
+      document.getElementById("sprTaskBody").innerHTML = task.htmlPrompt;
+      document.getElementById("sprResultBox").style.display = "none";
+      document.getElementById("sprErrorMsg").style.display = "none";
+
+      const rBox = document.getElementById("sprRedemittelBox");
+      rBox.innerHTML = task.redemittel.map(phrase =>
+        `<span class="redemittel-pill" onclick="appendRedemittel('${phrase.replace(/'/g, "\\'")}')">+ ${escapeHtml(phrase)}</span>`
+      ).join("");
+    }
+
+    function appendRedemittel(phrase) {
+      const inp = document.getElementById("sprInput");
+      inp.value = (inp.value.trim() ? inp.value.trim() + " " : "") + phrase;
+      inp.focus();
+    }
+
+    function speakSprechenPrompt() {
+      const task = sprechenTasksByLevel[state.level][idxMap.spr % sprechenTasksByLevel[state.level].length];
+      speakWord(task.deSpeak);
+    }
+
+    function nextSprechenTask() {
+      stopAllRecording();
+      idxMap.spr++;
+      renderSprechenTask();
+    }
+
+    function speakMySprechen() {
+      const txt = document.getElementById("sprInput").value.trim();
+      if (txt) speakWord(txt);
+    }
+
+    function clearSprechen() {
+      stopAllRecording();
+      document.getElementById("sprInput").value = "";
+      document.getElementById("sprResultBox").style.display = "none";
+      document.getElementById("sprErrorMsg").style.display = "none";
+      document.getElementById("sprAudioReadyBadge").style.display = "none";
+      recordedAudioBase64 = "";
+      lastSprSample = "";
+    }
+
+    function stopAllRecording() {
+      userStoppedRecording = true;
+      isRecording = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      const btn = document.getElementById("sprMicBtn");
+      btn.classList.remove("recording");
+      btn.textContent = "🎙️ Mikrofon bilan nemischa gapirish";
+    }
+
+    async function toggleSprechenMic() {
+      const statusEl = document.getElementById("sprMicStatus");
+      const btn = document.getElementById("sprMicBtn");
+
+      if (isRecording) {
+        stopAllRecording();
+        statusEl.style.color = "var(--text-muted)";
+        statusEl.textContent = "Yozish to‘xtatildi. Endi «AI Ustozga tekshirtirish» tugmasini bosing.";
         return;
       }
-      wordsBox.innerHTML = activeTopic.words.map(w => `
-        <div class="word-row">
-          <div>
-            <span class="art-${w.art}">${w.art}</span>
-            <strong style="font-size:14px;"> ${escapeHtml(w.de)}</strong>
-            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(w.uz)}</div>
-          </div>
-          <div style="display:flex; gap:5px;">
-            <button class="btn btn-soft btn-sm" onclick="speakWord('${w.art} ${escapeHtml(w.de)}')">🔊</button>
-            <button class="btn btn-soft btn-sm" onclick="addSavedWord('${w.art} ${escapeHtml(w.de)}', '${escapeHtml(w.uz)}')">⭐</button>
-          </div>
-        </div>
-      `).join("");
-    }
 
-    function selectTopic(idx) {
-      selectedTopicIdx = idx;
-      renderTopics();
-    }
+      userStoppedRecording = false;
+      isRecording = true;
+      recordedAudioBase64 = "";
+      document.getElementById("sprAudioReadyBadge").style.display = "none";
 
-    // ==================== ARTIKL SNAYPERI ====================
-    const articlePool = [
-      { word: "Tisch", art: "der", uz: "stol" },
-      { word: "Lampe", art: "die", uz: "lampa" },
-      { word: "Buch", art: "das", uz: "kitob" },
-      { word: "Bahnhof", art: "der", uz: "vokzal" },
-      { word: "Wohnung", art: "die", uz: "kvartira" },
-      { word: "Auto", art: "das", uz: "avtomobil" },
-      { word: "Apfel", art: "der", uz: "olma" },
-      { word: "Zeitung", art: "die", uz: "gazeta" },
-      { word: "Fenster", art: "das", uz: "deraza" },
-      { word: "Beruf", art: "der", uz: "kasb" },
-      { word: "Erfahrung", art: "die", uz: "tajriba" },
-      { word: "Unternehmen", art: "das", uz: "kompaniya" }
-    ];
-    let currentArtIdx = 0;
-    let artScore = Number(localStorage.getItem("dmb_art_score") || 0);
+      btn.classList.add("recording");
+      btn.textContent = "⏹️ Gapirib bo‘ldim (To‘xtatish)";
+      statusEl.style.color = "var(--primary)";
+      statusEl.textContent = "Mikrofon yoqildi — bemalol gapiring, to‘xtab qolsangiz ham o‘chmaydi...";
 
-    function renderArticleGame() {
-      document.getElementById("artScoreBadge").textContent = `Ball: ${artScore}`;
-      document.getElementById("statArtScore").textContent = artScore;
-      const item = articlePool[currentArtIdx % articlePool.length];
-      document.getElementById("artWordDisplay").textContent = `${item.word} (${item.uz})`;
-    }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          recordedAudioMime = mediaRecorder.mimeType || "audio/webm";
 
-    function checkArticle(choice) {
-      const item = articlePool[currentArtIdx % articlePool.length];
-      const fb = document.getElementById("artFeedback");
-      if (choice === item.art) {
-        artScore += 10;
-        localStorage.setItem("dmb_art_score", String(artScore));
-        fb.style.color = "var(--accent)";
-        fb.textContent = `✅ To‘g‘ri! ${item.art} ${item.word}`;
-        speakWord(`${item.art} ${item.word}`);
-      } else {
-        fb.style.color = "var(--danger)";
-        fb.textContent = `❌ Xato! To‘g‘ri javob: ${item.art} ${item.word}`;
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(track => track.stop());
+            if (audioChunks.length > 0) {
+              const blob = new Blob(audioChunks, { type: recordedAudioMime });
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const res = reader.result || "";
+                const commaIdx = res.indexOf(",");
+                if (commaIdx !== -1) {
+                  recordedAudioBase64 = res.slice(commaIdx + 1);
+                  document.getElementById("sprAudioReadyBadge").style.display = "block";
+                }
+              };
+              reader.readAsDataURL(blob);
+            }
+          };
+
+          mediaRecorder.start();
+        } catch (err) {}
       }
-      currentArtIdx++;
-      setTimeout(() => {
-        fb.textContent = "";
-        renderArticleGame();
-      }, 1100);
-    }
 
-    // ==================== GAP TUZISH (SATZBAU) ====================
-    const sentenceTasks = [
-      { uz: "Men har kuni nemis tilini o‘rganaman.", words: ["Ich", "lerne", "jeden", "Tag", "Deutsch."] },
-      { uz: "Ertaga biz poyezdda Berlinga boramiz.", words: ["Morgen", "fahren", "wir", "mit", "dem", "Zug", "nach", "Berlin."] },
-      { uz: "Men Germaniyada dasturchi bo‘lib ishlamoqchiman.", words: ["Ich", "möchte", "in", "Deutschland", "als", "Programmierer", "arbeiten."] },
-      { uz: "Garchi yomg‘ir yog‘ayotgan bo‘lsa ham, biz sayrga chiqamiz.", words: ["Obwohl", "es", "regnet,", "gehen", "wir", "spazieren."] }
-    ];
-    let satzIdx = 0;
-    let satzSelected = [];
-    let satzShuffled = [];
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        baseTranscript = document.getElementById("sprInput").value.trim();
+        recognition = new SpeechRec();
+        recognition.lang = "de-DE";
+        recognition.continuous = true;
+        recognition.interimResults = true;
 
-    function initSentenceTask() {
-      const task = sentenceTasks[satzIdx % sentenceTasks.length];
-      document.getElementById("satzHintUz").textContent = `Tarjima: "${task.uz}"`;
-      satzSelected = [];
-      satzShuffled = [...task.words].sort(() => Math.random() - 0.5);
-      document.getElementById("satzFeedback").textContent = "";
-      renderSentenceAreas();
-    }
+        recognition.onresult = (event) => {
+          let finalPart = "";
+          let interimPart = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalPart += t + " ";
+            } else {
+              interimPart += t;
+            }
+          }
+          const combined = [baseTranscript, finalPart.trim(), interimPart.trim()]
+            .filter(Boolean)
+            .join(" ")
+            .replace(/\*+/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          document.getElementById("sprInput").value = combined;
+        };
 
-    function renderSentenceAreas() {
-      const ans = document.getElementById("satzAnswerArea");
-      const pool = document.getElementById("satzPoolArea");
-      ans.innerHTML = satzSelected.map((w, i) => `
-        <button class="btn btn-primary btn-sm" onclick="removeSatzWord(${i})">${escapeHtml(w)}</button>
-      `).join("");
-      pool.innerHTML = satzShuffled.map((w, i) => `
-        <button class="btn btn-soft btn-sm" onclick="pickSatzWord(${i})">${escapeHtml(w)}</button>
-      `).join("");
-    }
+        recognition.onend = () => {
+          if (!userStoppedRecording && isRecording) {
+            baseTranscript = document.getElementById("sprInput").value.trim();
+            try { recognition.start(); } catch (e) {}
+          }
+        };
 
-    function pickSatzWord(i) {
-      satzSelected.push(satzShuffled[i]);
-      satzShuffled.splice(i, 1);
-      renderSentenceAreas();
-    }
+        recognition.onerror = (e) => {
+          if (e.error === "not-allowed") {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "Mikrofonga ruxsat berilmadi — javobingizni matn maydoniga yozing.";
+            stopAllRecording();
+          }
+        };
 
-    function removeSatzWord(i) {
-      satzShuffled.push(satzSelected[i]);
-      satzSelected.splice(i, 1);
-      renderSentenceAreas();
-    }
-
-    function resetSentenceTask() {
-      initSentenceTask();
-    }
-
-    function nextSentenceTask() {
-      satzIdx++;
-      initSentenceTask();
-    }
-
-    function checkSentenceOrder() {
-      const task = sentenceTasks[satzIdx % sentenceTasks.length];
-      const userStr = satzSelected.join(" ");
-      const targetStr = task.words.join(" ");
-      const fb = document.getElementById("satzFeedback");
-      if (userStr === targetStr) {
-        fb.style.color = "var(--accent)";
-        fb.textContent = "✅ Ajoyib! Gap tartibi 100% to‘g‘ri.";
-        speakWord(targetStr);
-      } else {
-        fb.style.color = "var(--danger)";
-        fb.textContent = "❌ Tartibda xato bor, qayta urinib ko‘ring.";
+        try {
+          recognition.start();
+        } catch (e) {}
       }
     }
 
-    // ==================== SCHREIBEN & SPRECHEN AI ====================
-    const writingPrompts = {
-      A1: "Vazifa (A1): Do‘stingizga xat yozing va uni tug‘ilgan kuningizga taklif qiling (qachon, qayerda, nima olib kelish kerak — 30–40 so‘z).",
-      A2: "Vazifa (A2): Yangi kvartiraga ko‘chib o‘tdingiz. Do‘stingizga xonadonni tasvirlab bering va mehmonga chaqiring (50–60 so‘z).",
-      B1: "Vazifa (telc B1): Do‘stingiz sizni to‘yiga taklif qildi, lekin siz o‘sha kuni ish safarida bo‘lasiz. Uzr so‘rab, keyinroq ko‘rishishni taklif qiling.",
-      B2: "Vazifa (B2): Masofaviy ish (Homeoffice) ning afzallik va kamchiliklari haqida o‘z fikringizni asoslab yozing (100+ so‘z)."
-    };
+    async function runSprechenCheck() {
+      if (isRecording) {
+        stopAllRecording();
+        await new Promise(r => setTimeout(r, 350));
+      }
 
-    const speakingQuestions = {
-      A1: ["Wie heißen Sie und woher kommen Sie?", "Was machen Sie gern in Ihrer Freizeit?", "Was essen und trinken Sie gern zum Frühstück?"],
-      A2: ["Erzählen Sie bitte: Was haben Sie am letzten Wochenende gemacht?", "Warum lernen Sie Deutsch und welche Pläne haben Sie?"],
-      B1: ["Welche Vor- und Nachteile hat das Leben in einer Großstadt?", "Wie wichtig ist Sport für Ihre Gesundheit?"],
-      B2: ["Wie wird künstliche Intelligenz unsere Arbeitswelt in den nächsten 10 Jahren verändern?", "Sollte öffentlicher Nahverkehr kostenlos sein? Begründen Sie Ihre Meinung."]
-    };
-    let sprechenQIdx = 0;
+      const text = document.getElementById("sprInput").value.trim();
+      const errBox = document.getElementById("sprErrorMsg");
+      const resBox = document.getElementById("sprResultBox");
+      const btn = document.getElementById("sprSubmitBtn");
 
-    function updateWritingAndSpeakingPrompts() {
-      document.getElementById("schreibenPromptBox").textContent = writingPrompts[currentLevel] || writingPrompts.A1;
-      const qList = speakingQuestions[currentLevel] || speakingQuestions.A1;
-      document.getElementById("sprechenQuestionBox").textContent = qList[sprechenQIdx % qList.length];
-    }
+      if (!text && !recordedAudioBase64) {
+        errBox.textContent = "Iltimos, avval mikrofonga nemischa gapiring yoki javobingizni yozing.";
+        errBox.style.display = "block";
+        return;
+      }
 
-    function nextSprechenQuestion() {
-      sprechenQIdx++;
-      updateWritingAndSpeakingPrompts();
-      document.getElementById("sprechenResult").style.display = "none";
-    }
-
-    async function submitSchreiben() {
-      const text = document.getElementById("schreibenInput").value.trim();
-      if (!text) return;
-      const btn = document.getElementById("btnCheckSchreiben");
-      const resBox = document.getElementById("schreibenResult");
+      errBox.style.display = "none";
       btn.disabled = true;
-      btn.textContent = "⏳ Tekshirilmoqda...";
-      resBox.style.display = "block";
-      resBox.textContent = "AI o‘qituvchi xatingizni tekshirmoqda...";
+      btn.textContent = "⏳ AI ustoz ovozingizni eshitib tahlil qilmoqda...";
+
+      const task = sprechenTasksByLevel[state.level][idxMap.spr % sprechenTasksByLevel[state.level].length];
 
       try {
-        const res = await fetch("/api/schreiben", {
+        const response = await fetch("/api/sprechen", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text,
-            level: currentLevel,
-            task: writingPrompts[currentLevel]
+            audioBase64: recordedAudioBase64,
+            audioMime: recordedAudioMime,
+            level: state.level,
+            examType: task.exam,
+            taskTitle: task.title,
+            taskPrompt: task.deSpeak
           })
         });
-        const data = await res.json();
-        resBox.textContent = data.feedback || data.result || data.error || "Javob olinmadi.";
+
+        const data = await response.json();
+        if (!response.ok || data.error || !data.sample_answer) {
+          throw new Error(data.error || "Tahlil olinmadi. Qayta urinib ko‘ring.");
+        }
+
+        if (data.recognized_speech) {
+          document.getElementById("sprRecognizedText").textContent = data.recognized_speech;
+          document.getElementById("sprInput").value = data.recognized_speech;
+        } else {
+          document.getElementById("sprRecognizedText").textContent = text;
+        }
+
+        document.getElementById("sprResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
+        document.getElementById("sprResScore").textContent = data.score || "";
+        document.getElementById("sprOverallText").textContent = data.overall_feedback || "";
+        document.getElementById("sprPronunTip").textContent = data.pronunciation_tip || "";
+
+        const mBox = document.getElementById("sprMistakesList");
+        if (Array.isArray(data.mistakes) && data.mistakes.length > 0) {
+          mBox.innerHTML = data.mistakes.map(m => `
+            <div class="mistake-card">
+              <div style="color:var(--danger);">❌ <s>${escapeHtml(m.wrong)}</s></div>
+              <div style="color:var(--success); font-weight:700;">✅ ${escapeHtml(m.correct)}</div>
+              <div style="color:var(--text-muted); margin-top:2px;">${escapeHtml(m.explanation)}</div>
+            </div>
+          `).join("");
+        } else {
+          mBox.innerHTML = `<div style="font-size:12.5px; color:var(--success); font-weight:700;">🎉 Nutqingiz ${state.level} darajasiga juda mos va xatosiz!</div>`;
+        }
+
+        const pBox = document.getElementById("sprPhrasesList");
+        if (Array.isArray(data.useful_phrases) && data.useful_phrases.length > 0) {
+          pBox.innerHTML = data.useful_phrases.map(p => `
+            <div class="mistake-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-weight:800; color:var(--primary);">${escapeHtml(p.phrase)}</div>
+                <div style="color:var(--text-muted);">${escapeHtml(p.meaning)}</div>
+              </div>
+              <button class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="speakWord('${String(p.phrase || "").replace(/'/g, "\\'")}')">🔊</button>
+            </div>
+          `).join("");
+        } else {
+          pBox.innerHTML = "";
+        }
+
+        lastSprSample = data.sample_answer;
+        document.getElementById("sprSampleText").textContent = data.sample_answer;
+        resBox.style.display = "block";
+
+        const basis = (data.recognized_speech || text || "audio").slice(0, 50).toLowerCase();
+        const rKey = `spr:${state.level}:${basis}`;
+        if (!rewardedSprechen.has(rKey)) {
+          rewardedSprechen.add(rKey);
+          state.sprechenDone = (state.sprechenDone || 0) + 1;
+          addXP(15);
+        }
       } catch (err) {
-        resBox.textContent = "Server bilan bog‘lanishda xatolik yuz berdi.";
+        resBox.style.display = "none";
+        errBox.textContent = "❌ " + err.message;
+        errBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "AI bilan tekshirish";
+        btn.textContent = "✨ AI Ustozga tekshirtirish";
       }
     }
 
-    let recognition = null;
-    function toggleVoiceInput() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Brauzeringizda ovozli kiritish qo‘llab-quvvatlanmaydi.");
-        return;
-      }
-      if (recognition) {
-        recognition.stop();
-        recognition = null;
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.lang = "de-DE";
-      recognition.interimResults = false;
-      const btn = document.getElementById("btnMicRecord");
-      btn.textContent = "🛑 Eshitilmoqda...";
-
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        const inp = document.getElementById("sprechenInput");
-        inp.value = (inp.value ? inp.value + " " : "") + transcript;
-      };
-      recognition.onend = () => {
-        btn.textContent = "🎤 Gapirish";
-        recognition = null;
-      };
-      recognition.start();
+    function speakSprSample() {
+      if (lastSprSample) speakWord(lastSprSample);
     }
 
-    async function submitSprechen() {
-      const answer = document.getElementById("sprechenInput").value.trim();
-      const question = document.getElementById("sprechenQuestionBox").textContent;
-      if (!answer) return;
+    // ==================== TRENAJYOR LOGIC ====================
+    let currentNoun = nounsByLevel.A1[0];
+    function renderNoun() {
+      const list = nounsByLevel[state.level];
+      currentNoun = list[idxMap.noun % list.length];
+      document.getElementById("sniperNoun").textContent = currentNoun.word;
+      document.getElementById("sniperMeaning").textContent = currentNoun.info;
+      document.getElementById("sniperFeedback").textContent = "";
+    }
 
-      const btn = document.getElementById("btnSendSprechen");
-      const resBox = document.getElementById("sprechenResult");
+    function checkArticle(chosen) {
+      const fb = document.getElementById("sniperFeedback");
+      if (chosen === currentNoun.art) {
+        fb.style.color = "var(--success)";
+        fb.textContent = `✅ To‘g‘ri! ${currentNoun.art} ${currentNoun.word} (+10 XP)`;
+        speakWord(`${currentNoun.art} ${currentNoun.word}`);
+        addXP(10);
+        setTimeout(() => { idxMap.noun++; renderNoun(); }, 950);
+      } else {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `❌ Xato! To‘g‘risi: ${currentNoun.art} ${currentNoun.word}`;
+        speakWord(`${currentNoun.art} ${currentNoun.word}`);
+      }
+    }
+
+    function saveNounToStar() { addSavedWord(`${currentNoun.art} ${currentNoun.word}`, currentNoun.info); }
+
+    let selectedWords = [];
+    function renderSatzbau() {
+      const list = sentencesByLevel[state.level];
+      const item = list[idxMap.satz % list.length];
+      document.getElementById("satzUzbek").textContent = item.uz;
+      document.getElementById("satzFeedback").textContent = "";
+      selectedWords = [];
+      const shuffled = [...item.words].sort(() => Math.random() - 0.5);
+      const pool = document.getElementById("wordPool");
+      pool.innerHTML = "";
+      shuffled.forEach((w) => {
+        const btn = document.createElement("button");
+        btn.className = "word-token";
+        btn.textContent = w;
+        btn.onclick = () => toggleWord(btn, w);
+        pool.appendChild(btn);
+      });
+      renderBuiltArea();
+    }
+
+    function speakSatzHint() {
+      const item = sentencesByLevel[state.level][idxMap.satz % sentencesByLevel[state.level].length];
+      speakWord(item.words.join(" "));
+    }
+
+    function toggleWord(btn, word) {
+      if (btn.classList.contains("selected")) return;
+      btn.classList.add("selected");
+      selectedWords.push({ word, btn });
+      renderBuiltArea();
+    }
+
+    function renderBuiltArea() {
+      const area = document.getElementById("builtArea");
+      area.innerHTML = "";
+      selectedWords.forEach((obj, index) => {
+        const chip = document.createElement("button");
+        chip.className = "word-token";
+        chip.textContent = obj.word;
+        chip.onclick = () => {
+          obj.btn.classList.remove("selected");
+          selectedWords.splice(index, 1);
+          renderBuiltArea();
+        };
+        area.appendChild(chip);
+      });
+    }
+
+    function resetSatzbau() { renderSatzbau(); }
+
+    function checkSatzbau() {
+      const target = sentencesByLevel[state.level][idxMap.satz % sentencesByLevel[state.level].length].words.join(" ");
+      const userAns = selectedWords.map(o => o.word).join(" ");
+      const fb = document.getElementById("satzFeedback");
+      if (userAns === target) {
+        fb.style.color = "var(--success)";
+        fb.textContent = "✅ Mukammal! Gap to‘g‘ri tuzildi (+15 XP)";
+        speakWord(target);
+        addXP(15);
+        setTimeout(() => { idxMap.satz++; renderSatzbau(); }, 1300);
+      } else {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "❌ Tartibda xatolik bor, qayta urinib ko‘ring.";
+      }
+    }
+
+    function renderVerb() {
+      const list = verbsByLevel[state.level];
+      const v = list[idxMap.verb % list.length];
+      document.getElementById("verbTitle").textContent = v.title;
+      document.getElementById("verbMeaning").textContent = v.uz;
+      document.getElementById("verbExample").textContent = v.ex;
+      document.getElementById("verbQuizQ").textContent = v.q;
+      document.getElementById("verbFeedback").textContent = "";
+
+      const optsBox = document.getElementById("verbQuizOpts");
+      optsBox.innerHTML = "";
+      v.opts.forEach((o, idx) => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = o;
+        b.onclick = () => {
+          if (idx === v.ans) {
+            b.classList.add("correct");
+            document.getElementById("verbFeedback").style.color = "var(--success)";
+            document.getElementById("verbFeedback").textContent = "✅ To‘g‘ri javob! (+10 XP)";
+            addXP(10);
+          } else {
+            b.classList.add("wrong");
+            document.getElementById("verbFeedback").style.color = "var(--danger)";
+            document.getElementById("verbFeedback").textContent = `❌ To‘g‘ri variant: ${v.opts[v.ans]}`;
+          }
+        };
+        optsBox.appendChild(b);
+      });
+    }
+    function nextVerb() { idxMap.verb++; renderVerb(); }
+    function speakVerb() { speakWord(verbsByLevel[state.level][idxMap.verb % verbsByLevel[state.level].length].title); }
+
+    // ==================== SCHREIBEN AI LOGIC ====================
+    let schMode = "guided";
+    let lastSchImproved = "";
+    const rewardedSchreiben = new Set();
+
+    function setSchreibenMode(mode) {
+      schMode = mode;
+      document.getElementById("sch-mode-guided").classList.toggle("active", mode === "guided");
+      document.getElementById("sch-mode-free").classList.toggle("active", mode === "free");
+      document.getElementById("schGuidedBox").style.display = mode === "guided" ? "block" : "none";
+      document.getElementById("schFreeHint").style.display = mode === "free" ? "block" : "none";
+      document.getElementById("schResultBox").style.display = "none";
+      document.getElementById("schErrorMsg").style.display = "none";
+    }
+
+    function renderSchreibenTask() {
+      const list = schreibenTasksByLevel[state.level];
+      const task = list[idxMap.sch % list.length];
+      document.getElementById("schTaskBadge").textContent = task.exam;
+      document.getElementById("schWordTarget").textContent = `Tavsiya: ${task.words}`;
+      document.getElementById("schTaskTitle").textContent = task.title;
+      document.getElementById("schTaskBody").innerHTML = task.htmlPrompt;
+      document.getElementById("schResultBox").style.display = "none";
+      document.getElementById("schErrorMsg").style.display = "none";
+    }
+
+    function nextSchreibenTask() {
+      if (schMode !== "guided") setSchreibenMode("guided");
+      idxMap.sch++;
+      renderSchreibenTask();
+    }
+
+    function insertSchChar(ch) {
+      const inp = document.getElementById("schInput");
+      inp.value += ch;
+      updateSchWordCount();
+      inp.focus();
+    }
+
+    function updateSchWordCount() {
+      const txt = document.getElementById("schInput").value.trim();
+      const count = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById("schLiveWords").textContent = `So‘zlar soni: ${count} ta`;
+    }
+
+    function clearSchreiben() {
+      document.getElementById("schInput").value = "";
+      updateSchWordCount();
+      document.getElementById("schResultBox").style.display = "none";
+      document.getElementById("schErrorMsg").style.display = "none";
+      lastSchImproved = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function runSchreibenCheck() {
+      const text = document.getElementById("schInput").value.trim();
+      const errBox = document.getElementById("schErrorMsg");
+      const resBox = document.getElementById("schResultBox");
+      const btn = document.getElementById("schSubmitBtn");
+
+      if (!text || text.length < 10) {
+        errBox.textContent = "Iltimos, tekshirish uchun kamida 2–3 ta gapdan iborat nemischa matn yozing.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      errBox.style.display = "none";
       btn.disabled = true;
-      btn.textContent = "⏳ Tahlil qilinmoqda...";
-      resBox.style.display = "block";
-      resBox.textContent = "Sprechen murabbiyi javobingizni baholamoqda...";
+      btn.textContent = "⏳ AI ustoz tekshirmoqda...";
+
+      const list = schreibenTasksByLevel[state.level];
+      const currentTask = list[idxMap.sch % list.length];
 
       try {
-        const res = await fetch("/api/sprechen", {
+        const response = await fetch("/api/schreiben", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, answer, level: currentLevel })
+          body: JSON.stringify({
+            text,
+            level: state.level,
+            examType: schMode === "free" ? "free" : currentTask.exam,
+            taskTitle: schMode === "free" ? "" : currentTask.title,
+            taskPrompt: schMode === "free" ? "" : currentTask.plainPrompt
+          })
         });
-        const data = await res.json();
-        resBox.textContent = data.feedback || data.reply || data.error || "Javob olinmadi.";
+
+        const data = await response.json();
+        if (!response.ok || data.error || !data.improved_text) {
+          throw new Error(data.error || "Tahlil olinmadi. Qayta urinib ko‘ring.");
+        }
+
+        document.getElementById("schResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
+        document.getElementById("schResScore").textContent = data.score || "";
+        document.getElementById("schOverallText").textContent = data.overall_feedback || "";
+        document.getElementById("schTaskEval").textContent = data.task_fulfillment || "";
+        document.getElementById("schRegisterEval").textContent = data.register_check || "";
+
+        const mBox = document.getElementById("schMistakesList");
+        if (Array.isArray(data.mistakes) && data.mistakes.length > 0) {
+          mBox.innerHTML = data.mistakes.map(m => `
+            <div class="mistake-card">
+              <div style="color:var(--danger);">❌ <s>${escapeHtml(m.wrong)}</s></div>
+              <div style="color:var(--success); font-weight:700;">✅ ${escapeHtml(m.correct)}</div>
+              <div style="color:var(--text-muted); margin-top:2px;">${escapeHtml(m.explanation)}</div>
+            </div>
+          `).join("");
+        } else {
+          mBox.innerHTML = `<div style="font-size:12.5px; color:var(--success); font-weight:700;">🎉 Jiddiy grammatik xatolar topilmadi!</div>`;
+        }
+
+        const cBox = document.getElementById("schConnectorsList");
+        if (Array.isArray(data.connectors) && data.connectors.length > 0) {
+          cBox.innerHTML = data.connectors.map(c => `
+            <div class="mistake-card">
+              <div style="font-weight:800; color:var(--primary);">🔗 ${escapeHtml(c.word)}</div>
+              <div style="margin-top:2px;">${escapeHtml(c.tip)}</div>
+            </div>
+          `).join("");
+        } else {
+          cBox.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">Bog‘lovchilar darajaga mos ishlatilgan.</div>`;
+        }
+
+        lastSchImproved = data.improved_text;
+        document.getElementById("schImprovedText").textContent = data.improved_text;
+        resBox.style.display = "block";
+
+        const rKey = `${state.level}:${text.slice(0, 60).toLowerCase()}`;
+        if (!rewardedSchreiben.has(rKey)) {
+          rewardedSchreiben.add(rKey);
+          state.schreibenDone = (state.schreibenDone || 0) + 1;
+          addXP(15);
+        }
       } catch (err) {
-        resBox.textContent = "Server xatosi yuz berdi.";
+        resBox.style.display = "none";
+        errBox.textContent = "❌ " + err.message;
+        errBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Javobni yuborish";
+        btn.textContent = "✨ AI Ustozga tekshirtirish";
       }
     }
 
-    // ==================== AI TARJIMON ====================
-    let lastTranslatedDe = "";
-    let lastTranslatedUz = "";
+    function speakSchImproved() {
+      if (lastSchImproved) speakWord(lastSchImproved);
+    }
 
-    async function runAiTranslate() {
-      const text = document.getElementById("transInput").value.trim();
-      const dir = document.getElementById("transDir").value;
-      if (!text) return;
+    // ==================== 30-QUESTION LEVEL TEST ====================
+    const testQuestions = [
+      { q: "1. Hallo! Wie ___ du?", opts: ["heiße", "heißt", "heißen"], ans: 1 },
+      { q: "2. Ich ___ aus Usbekistan.", opts: ["komme", "kommst", "kommt"], ans: 0 },
+      { q: "3. Das ist ___ Buch. (das Buch)", opts: ["ein", "eine", "einen"], ans: 0 },
+      { q: "4. Ich trinke gern Kaffee ___ Milch.", opts: ["mit", "aus", "bei"], ans: 0 },
+      { q: "5. Wie spät ist es? — Es ist ___ acht. (07:30)", opts: ["halb", "viertel", "nach"], ans: 0 },
+      { q: "6. Am Wochenende ___ wir oft Fußball.", opts: ["spielt", "spielen", "spielst"], ans: 1 },
+      { q: "7. Ich habe heute ___ Zeit.", opts: ["nicht", "kein", "keine"], ans: 2 },
+      { q: "8. Wo wohnt Anna? — Sie wohnt ___ Berlin.", opts: ["in", "nach", "zu"], ans: 0 },
+      { q: "9. Gestern ___ wir ins Restaurant gegangen.", opts: ["haben", "sind", "waren"], ans: 1 },
+      { q: "10. Ich habe meinem Freund ein Geschenk ___.", opts: ["gekauft", "kaufen", "kaufte"], ans: 0 },
+      { q: "11. Kannst du ___ bitte helfen?", opts: ["mich", "mir", "ich"], ans: 1 },
+      { q: "12. Ich bleibe zu Hause, ___ ich krank bin.", opts: ["weil", "denn", "deshalb"], ans: 0 },
+      { q: "13. Berlin ist ___ als München.", opts: ["groß", "größer", "am größten"], ans: 1 },
+      { q: "14. Früher ___ ich viel Sport gemacht.", opts: ["bin", "habe", "hatte"], ans: 1 },
+      { q: "15. Er interessiert sich sehr ___ Musik.", opts: ["auf", "für", "über"], ans: 1 },
+      { q: "16. Wir treffen uns ___ Montag um 10 Uhr.", opts: ["im", "am", "um"], ans: 1 },
+      { q: "17. Wegen ___ schlechten Wetters fahren wir nicht.", opts: ["dem", "des", "der"], ans: 1 },
+      { q: "18. ___ ich viel gelernt habe, war die Prüfung schwer.", opts: ["Obwohl", "Weil", "Deshalb"], ans: 0 },
+      { q: "19. Wenn ich mehr Zeit ___, würde ich öfter reisen.", opts: ["habe", "hatte", "hätte"], ans: 2 },
+      { q: "20. Das ist der Mann, ___ ich gestern geholfen habe.", opts: ["der", "den", "dem"], ans: 2 },
+      { q: "21. Er hat mich gefragt, ___ ich morgen Zeit habe.", opts: ["dass", "ob", "weil"], ans: 1 },
+      { q: "22. Ich freue mich schon sehr ___ den Urlaub.", opts: ["über", "auf", "für"], ans: 1 },
+      { q: "23. Die E-Mail muss heute noch ___ werden.", opts: ["geschrieben", "schreiben", "schreibt"], ans: 0 },
+      { q: "24. Anstatt zu arbeiten, ___ er den ganzen Tag fern.", opts: ["sieht", "sah", "gesehen"], ans: 1 },
+      { q: "25. Je mehr man liest, ___ besser wird der Wortschatz.", opts: ["umso", "als", "wie"], ans: 0 },
+      { q: "26. Der Bericht wurde ___ der Direktion genehmigt.", opts: ["von", "durch", "bei"], ans: 0 },
+      { q: "27. Er tut so, als ___ er alles verstanden.", opts: ["hat", "hätte", "würde"], ans: 1 },
+      { q: "28. Die Maßnahme trägt zur Verbesserung der Qualität ___.", opts: ["ein", "bei", "vor"], ans: 1 },
+      { q: "29. Infolge ___ Streiks fielen zahlreiche Züge aus.", opts: ["des", "dem", "den"], ans: 0 },
+      { q: "30. Es ist höchste Zeit, dass wir eine Lösung ___.", opts: ["finden", "fanden", "gefunden"], ans: 0 }
+    ];
 
-      const btn = document.getElementById("btnTranslate");
-      const card = document.getElementById("transOutputCard");
+    let qIdx = 0;
+    let score = 0;
+    let wrongAnswers = [];
+
+    function renderTest() {
+      const box = document.getElementById("testOptions");
+      const reviewBox = document.getElementById("testReviewBox");
+      reviewBox.innerHTML = "";
+
+      if (qIdx >= testQuestions.length) {
+        let resLvl = "A1 (Boshlang‘ich)";
+        let recLvl = "A1";
+        if (score >= 25) { resLvl = "B2 (Yuqori daraja)"; recLvl = "B2"; }
+        else if (score >= 18) { resLvl = "B1 (Mustaqil daraja)"; recLvl = "B1"; }
+        else if (score >= 10) { resLvl = "A2 (Asosiy daraja)"; recLvl = "A2"; }
+
+        state.lastTestResult = `${score}/30 (${recLvl})`;
+        saveState();
+
+        document.getElementById("testCounter").textContent = "30 / 30 Yakunlandi";
+        document.getElementById("testProgressBar").style.width = "100%";
+        document.getElementById("testQuestion").innerHTML =
+          `🎉 Test yakunlandi!<br>` +
+          `To‘g‘ri javoblar: <b>${score} / 30</b><br>` +
+          `Sizning aniqlangan darajangiz: <span style="color:var(--primary)">${resLvl}</span>`;
+
+        box.innerHTML = `
+          <button class="btn" style="margin-bottom:8px;" onclick="setActiveLevel('${recLvl}'); switchPage('home');">
+            ✅ Ilovani ${recLvl} darajasiga moslash
+          </button>
+          <button class="btn btn-outline" onclick="restartTest()">🔄 Testni qayta topshirish</button>
+        `;
+
+        if (wrongAnswers.length > 0) {
+          reviewBox.innerHTML = `<div style="font-size:13px; font-weight:800; margin:12px 0 6px;">❌ Xato qilingan savollar tahlili (${wrongAnswers.length} ta):</div>` +
+            wrongAnswers.map(w => `
+              <div class="review-row">
+                <div style="font-weight:700; margin-bottom:3px;">${w.q}</div>
+                <div style="color:var(--danger);">Sizning javobingiz: ${w.chosen}</div>
+                <div style="color:var(--success);">To‘g‘ri javob: ${w.correct}</div>
+              </div>
+            `).join("");
+        }
+        return;
+      }
+
+      const item = testQuestions[qIdx];
+      document.getElementById("testCounter").textContent = `${qIdx + 1} / 30`;
+      document.getElementById("testProgressBar").style.width = `${Math.round(((qIdx + 1) / 30) * 100)}%`;
+      document.getElementById("testQuestion").textContent = item.q;
+      box.innerHTML = "";
+      item.opts.forEach((o, i) => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = o;
+        b.onclick = () => {
+          if (i === item.ans) {
+            score++;
+            addXP(5);
+          } else {
+            wrongAnswers.push({ q: item.q, chosen: o, correct: item.opts[item.ans] });
+          }
+          qIdx++;
+          renderTest();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function restartTest() {
+      qIdx = 0;
+      score = 0;
+      wrongAnswers = [];
+      renderTest();
+    }
+
+    // ==================== AI TRANSLATOR LOGIC ====================
+    let transDir = "auto";
+    let lastTransData = null;
+    const rewardedTranslations = new Set();
+
+    function setTransDir(dir) {
+      transDir = dir;
+      ["auto", "de-uz", "uz-de"].forEach(d => {
+        document.getElementById(`tr-dir-${d}`).classList.toggle("active", d === dir);
+      });
+    }
+
+    function insertTrChar(ch) {
+      const inp = document.getElementById("trInput");
+      inp.value += ch;
+      inp.focus();
+    }
+
+    function clearTranslator() {
+      document.getElementById("trInput").value = "";
+      document.getElementById("trResultBox").style.display = "none";
+      document.getElementById("trErrorMsg").style.display = "none";
+      lastTransData = null;
+    }
+
+    async function runTranslation() {
+      const inputEl = document.getElementById("trInput");
+      const text = inputEl.value.trim();
+      const errBox = document.getElementById("trErrorMsg");
+      const resBox = document.getElementById("trResultBox");
+      const btn = document.getElementById("trSubmitBtn");
+
+      if (!text) {
+        errBox.textContent = "Iltimos, tarjima qilish uchun so‘z yoki gap kiriting.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      errBox.style.display = "none";
       btn.disabled = true;
       btn.textContent = "⏳ Tarjima qilinmoqda...";
 
       try {
-        const res = await fetch("/api/translate", {
+        const response = await fetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, direction: dir })
+          body: JSON.stringify({ text, direction: transDir })
         });
-        const data = await res.json();
-        const translated = data.translation || data.result || data.error || "";
-        card.style.display = "block";
-        document.getElementById("transOutputText").textContent = translated;
-        document.getElementById("transNotesText").textContent = data.grammar || data.note || "";
 
-        if (dir === "uz-de") {
-          lastTranslatedDe = translated;
-          lastTranslatedUz = text;
+        const data = await response.json();
+        if (!response.ok || data.error || !data.translation) {
+          throw new Error(data.error || "Tarjima javobi bo‘sh qaytdi. Qayta urinib ko‘ring.");
+        }
+
+        lastTransData = { ...data, sourceText: text };
+
+        const badge = document.getElementById("trArtBadge");
+        const art = (data.article || "").toLowerCase().trim();
+        const isDeInput = transDir === "de-uz" || (transDir === "auto" && data.detected_lang === "de");
+
+        if (art === "der" || art === "die" || art === "das") {
+          badge.className = `art-pill ${art}`;
+          badge.textContent = art;
         } else {
-          lastTranslatedDe = text;
-          lastTranslatedUz = translated;
+          badge.className = "art-pill other";
+          badge.textContent = isDeInput ? "DE → UZ" : "UZ → DE";
+        }
+
+        document.getElementById("trPosLabel").textContent = data.part_of_speech || "";
+        document.getElementById("trMainOutput").textContent = data.translation;
+        document.getElementById("trGrammarNote").textContent = data.grammar_note || "";
+
+        const exBox = document.getElementById("trExampleBox");
+        if (data.example_de) {
+          exBox.style.display = "block";
+          document.getElementById("trExampleDe").textContent = data.example_de;
+          document.getElementById("trExampleUz").textContent = data.example_uz || "";
+        } else {
+          exBox.style.display = "none";
+        }
+
+        resBox.style.display = "block";
+
+        const rewardKey = `${transDir}:${text.toLowerCase()}`;
+        if (!rewardedTranslations.has(rewardKey)) {
+          rewardedTranslations.add(rewardKey);
+          addXP(2);
         }
       } catch (err) {
-        card.style.display = "block";
-        document.getElementById("transOutputText").textContent = "Tarjima xatosi yuz berdi.";
+        resBox.style.display = "none";
+        errBox.textContent = "❌ " + err.message;
+        errBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Tarjima qilish";
+        btn.textContent = "✨ Tarjima qilish";
       }
     }
 
-    function speakTranslatedDe() {
-      if (lastTranslatedDe) speakWord(lastTranslatedDe);
+    function speakTrMain() {
+      if (!lastTransData) return;
+      const isDeInput = transDir === "de-uz" || (transDir === "auto" && lastTransData.detected_lang === "de");
+      const toSpeak = lastTransData.german_text || (isDeInput ? lastTransData.sourceText : lastTransData.translation);
+      speakWord(toSpeak);
     }
 
-    function saveTranslatedPair() {
-      if (lastTranslatedDe) {
-        addSavedWord(lastTranslatedDe, lastTranslatedUz);
-        alert("Lug‘atingizga saqlandi!");
+    function speakTrExample() {
+      if (lastTransData && lastTransData.example_de) {
+        speakWord(lastTransData.example_de);
       }
     }
 
-    function clearTranslator() {
-      document.getElementById("transInput").value = "";
-      document.getElementById("transOutputCard").style.display = "none";
+    function saveTrToStar() {
+      if (!lastTransData) return;
+      const isDeInput = transDir === "de-uz" || (transDir === "auto" && lastTransData.detected_lang === "de");
+      const deSide = lastTransData.german_text || (isDeInput ? lastTransData.sourceText : lastTransData.translation);
+      const uzSide = isDeInput ? lastTransData.translation : lastTransData.sourceText;
+      addSavedWord(deSide, uzSide);
     }
 
-    // ==================== TAB NAVIGATION ====================
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === tabName));
-      const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.add("active");
+    function addSavedWord(de, uz) {
+      if (!state.savedWords.some(w => w.de === de)) {
+        state.savedWords.push({ de, uz });
+        saveState();
+      }
+      if (tg && tg.showAlert) tg.showAlert(`«${de}» shaxsiy lug‘atingizga saqlandi!`);
+    }
+    function clearSavedWords() {
+      state.savedWords = [];
+      saveState();
+    }
+    function renderSavedWords() {
+      const list = document.getElementById("savedWordsList");
+      if (!state.savedWords.length) {
+        list.innerHTML = "Hozircha saqlangan so‘zlar yo‘q. Mashqlar yoki Tarjimon ichida ⭐ tugmasini bosing.";
+        return;
+      }
+      list.innerHTML = state.savedWords.map(w => `
+        <div class="saved-item">
+          <div>
+            <div style="font-weight:700; color:var(--text);">${w.de}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${w.uz}</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="speakWord('${w.de.replace(/'/g, "\\'")}')">🔊</button>
+        </div>
+      `).join("");
     }
 
-    // ==================== BOSHLANG'ICH ISHGA TUSHIRISH ====================
+    setActiveLevel(state.level);
+    renderStats();
+    renderTest();
     renderVideoCatalog();
-    renderTopics();
-    renderArticleGame();
-    initSentenceTask();
-    updateWritingAndSpeakingPrompts();
-    renderSavedWords();
+    loadYouTubeIframeAPI();
+    updateBackUI();
   </script>
 </body>
 </html>
