@@ -1229,33 +1229,61 @@
     document.addEventListener("touchstart", unlockWebViewAudio, { passive: true });
     document.addEventListener("click", unlockWebViewAudio, { passive: true });
 
+    let speakQueueId = 0;
+
     function speakWord(text) {
       if (!text) return;
       unlockWebViewAudio();
-      const clean = text.replace(/—/g, ",").replace(/\s+/g, " ").trim().slice(0, 180);
+      const clean = text.replace(/—/g, ",").replace(/\s+/g, " ").trim();
+      if (!clean) return;
+
       const player = document.getElementById("ttsPlayer");
+      player.pause();
+      const myJob = ++speakQueueId;
 
-      const sources = [
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=de&q=${encodeURIComponent(clean)}`,
-        `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&le=de`
-      ];
-
-      let idx = 0;
-      function tryNextSource() {
-        if (idx >= sources.length) {
-          fallbackSpeak(clean);
-          return;
-        }
-        player.pause();
-        player.src = sources[idx++];
-        player.onerror = tryNextSource;
-        const p = player.play();
-        if (p !== undefined) {
-          p.catch(() => tryNextSource());
+      const rawParts = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      const chunks = [];
+      let buf = "";
+      for (const part of rawParts) {
+        const p = part.trim();
+        if (!p) continue;
+        if ((buf + " " + p).trim().length <= 165) {
+          buf = (buf + " " + p).trim();
+        } else {
+          if (buf) chunks.push(buf);
+          buf = p.slice(0, 165);
         }
       }
+      if (buf) chunks.push(buf);
 
-      tryNextSource();
+      let idx = 0;
+      function playNextChunk() {
+        if (myJob !== speakQueueId || idx >= chunks.length) return;
+        const phrase = chunks[idx++];
+        const urls = [
+          `/api/tts?text=${encodeURIComponent(phrase)}`,
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(phrase)}`
+        ];
+
+        let uIdx = 0;
+        function tryUrl() {
+          if (myJob !== speakQueueId) return;
+          if (uIdx >= urls.length) {
+            fallbackSpeak(phrase);
+            return;
+          }
+          player.src = urls[uIdx++];
+          player.onended = () => playNextChunk();
+          player.onerror = () => tryUrl();
+          const p = player.play();
+          if (p !== undefined) {
+            p.catch(() => tryUrl());
+          }
+        }
+        tryUrl();
+      }
+
+      playNextChunk();
     }
 
     function fallbackSpeak(text) {
@@ -1651,7 +1679,7 @@
       });
     }
 
-    // ==================== SPRECHEN AI (CONTINUOUS MIC + REAL AUDIO) ====================
+    // ==================== SPRECHEN AI ====================
     let lastSprSample = "";
     let recognition = null;
     let isRecording = false;
@@ -1745,7 +1773,6 @@
       statusEl.style.color = "var(--primary)";
       statusEl.textContent = "Mikrofon yoqildi — bemalol gapiring, to‘xtab qolsangiz ham o‘chmaydi...";
 
-      // 1. Real ovozni yozib olish (AI aniq eshitishi uchun)
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1776,12 +1803,9 @@
           };
 
           mediaRecorder.start();
-        } catch (err) {
-          console.log("MediaRecorder ruxsati yo'q:", err);
-        }
+        } catch (err) {}
       }
 
-      // 2.Jonli matnga aylantirish (uzluksiz rejimda)
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
         baseTranscript = document.getElementById("sprInput").value.trim();
@@ -1811,7 +1835,6 @@
         };
 
         recognition.onend = () => {
-          // Foydalanuvchi o'zi to'xtatmagan bo'lsa, mikrofonni avtomatik qayta ulash!
           if (!userStoppedRecording && isRecording) {
             baseTranscript = document.getElementById("sprInput").value.trim();
             try { recognition.start(); } catch (e) {}
