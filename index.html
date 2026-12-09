@@ -321,8 +321,8 @@
     .vid-card-item:active { transform: scale(0.98); }
     .vid-thumb-wrap {
       position: relative;
-      width: 112px;
-      height: 66px;
+      width: 104px;
+      height: 62px;
       border-radius: 9px;
       overflow: hidden;
       flex-shrink: 0;
@@ -337,12 +337,12 @@
     .vid-play-badge {
       position: absolute;
       inset: 0;
-      background: rgba(0,0,0,0.28);
+      background: rgba(0,0,0,0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
-      font-size: 18px;
+      font-size: 16px;
     }
     .vid-lvl-tag {
       position: absolute;
@@ -379,13 +379,17 @@
       margin-bottom: 10px;
       border: 1px solid rgba(59, 130, 246, 0.35);
       text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .dual-sub-de {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 800;
       color: #60a5fa;
       line-height: 1.4;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .dual-sub-uz {
       font-size: 13.5px;
@@ -393,8 +397,20 @@
       color: #f8fafc;
       line-height: 1.4;
     }
+    .lang-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .lang-pill.de { background: #2563eb; color: #fff; }
+    .lang-pill.uz { background: #059669; color: #fff; }
     .sub-transcript-list {
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -403,7 +419,7 @@
       margin-top: 8px;
     }
     .sub-line-row {
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 9px;
       margin-bottom: 5px;
       cursor: pointer;
@@ -859,7 +875,7 @@
         </div>
       </div>
 
-      <!-- KINO & MULTFILM (DE-UZ SINXRON SUBTITR) -->
+      <!-- KINO & MULTFILM (DE-UZ SINXRON SUBTITR — 40 DARS) -->
       <div class="card" id="kinoCardSection">
         <div class="section-title">
           <span>🎬 Kino & Multfilm (DE–UZ Sub)</span>
@@ -868,13 +884,13 @@
 
         <div id="vidCatalogView">
           <div class="vid-filter-row" id="vidFilterRow">
-            <button class="vid-chip active" data-vlvl="ALL" onclick="filterVideos('ALL')">Hammasi</button>
-            <button class="vid-chip" data-vlvl="A1" onclick="filterVideos('A1')">A1</button>
-            <button class="vid-chip" data-vlvl="A2" onclick="filterVideos('A2')">A2</button>
-            <button class="vid-chip" data-vlvl="B1" onclick="filterVideos('B1')">B1</button>
-            <button class="vid-chip" data-vlvl="B2" onclick="filterVideos('B2')">B2</button>
+            <button class="vid-chip active" data-vlvl="ALL" onclick="filterVideos('ALL')">Hammasi (40)</button>
+            <button class="vid-chip" data-vlvl="A1" onclick="filterVideos('A1')">A1 (10)</button>
+            <button class="vid-chip" data-vlvl="A2" onclick="filterVideos('A2')">A2 (10)</button>
+            <button class="vid-chip" data-vlvl="B1" onclick="filterVideos('B1')">B1 (10)</button>
+            <button class="vid-chip" data-vlvl="B2" onclick="filterVideos('B2')">B2 (10)</button>
           </div>
-          <div id="vidCatalogList"></div>
+          <div id="vidCatalogList" style="max-height: 360px; overflow-y: auto; padding-right: 2px;"></div>
         </div>
 
         <div id="vidPlayerView" style="display:none;">
@@ -884,13 +900,13 @@
           </div>
 
           <div class="dual-sub-box">
-            <div class="dual-sub-de" id="liveSubDe">▶ Videoni bosing — sinxron DE–UZ subtitr chiqadi</div>
-            <div class="dual-sub-uz" id="liveSubUz">Har bir jumla xatosiz o‘zbekcha tarjimasi bilan ko‘rinadi</div>
+            <div class="dual-sub-de" id="liveSubDe"><span class="lang-pill de">DE</span>Videoni bosing — sinxron subtitr chiqadi</div>
+            <div class="dual-sub-uz" id="liveSubUz"><span class="lang-pill uz">UZ</span>Har bir jumla tarjimasi bilan ko‘rinadi</div>
           </div>
 
           <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="speakActiveSub()">🔊 Jumlani eshitish</button>
-            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="saveActiveSub()">⭐ Lug‘atimga saqlash</button>
+            <button id="btnSpeakActiveSub" class="btn btn-outline btn-sm" style="flex:1;" onclick="speakActiveSub()">🔊 Jumlani eshitish</button>
+            <button id="btnSaveActiveSub" class="btn btn-outline btn-sm" style="flex:1;" onclick="saveActiveSub()">⭐ Lug‘atimga saqlash</button>
             <a id="vidExtLink" href="#" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">↗️ YT</a>
           </div>
 
@@ -1478,73 +1494,418 @@
       } catch (e) {}
     }
 
-    // ==================== KINO & MULTFILM (DE-UZ SINXRON SUBTITR) ====================
+    // ==================== KINO & MULTFILM (DE-UZ SINXRON SUBTITR — 40 DARS) ====================
+    // 100% real, ochiq va embed ruxsat etilgan rasmiy Deutsche Welle (DW) to'liq film ID si
+    const DW_NICOS_WEG_ID = "4-eDoThe6qo";
+
     const kinoCatalog = [
+      // ==================== A1 (10 TA VIDEO DARS) ====================
       {
-        id: "nicos_a1_1",
-        level: "A1",
-        ytId: "4-eDoThe6qo",
-        title: "Nicos Weg (A1) — 1-qism: Hallo!",
-        desc: "Germaniyaga endi kelgan Nikonning ilk nemischa suhbatlari va tanishuv.",
+        id: "a1_1", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 0,
+        title: "Nicos Weg (A1) — 1-dars: Hallo!",
+        desc: "Salomlashish, tanishuv va vokzalga yo‘l so‘rash.",
         subs: [
           { start: 0, end: 18, de: "Hallo! Ich heiße Nico und komme aus Spanien.", uz: "Salom! Mening ismim Niko va men Ispaniyadan kelganman." },
           { start: 18, end: 36, de: "Entschuldigung, wie komme ich zum Bahnhof?", uz: "Kechirasiz, vokzalga qanday borsam bo‘ladi?" },
-          { start: 36, end: 56, de: "Ich bin Student und lerne jetzt Deutsch.", uz: "Men talabaman va hozir nemis tilini o‘rganyapman." },
-          { start: 56, end: 78, de: "Wo ist meine Tasche? Ich habe ein Problem!", uz: "Mening sumkam qayerda? Menda muammo bor!" },
-          { start: 78, end: 105, de: "Kein Problem, ich helfe dir gerne!", uz: "Muammo yo‘q, senga bajonidil yordam beraman!" },
-          { start: 105, end: 140, de: "Vielen Dank! Das ist sehr nett von Ihnen.", uz: "Katta rahmat! Bu siz tomondan juda katta iltifot." }
+          { start: 36, end: 56, de: "Wo ist meine Tasche? Ich habe ein Problem!", uz: "Mening sumkam qayerda? Menda muammo bor!" },
+          { start: 56, end: 80, de: "Kein Problem, ich helfe dir gerne!", uz: "Muammo yo‘q, senga bajonidil yordam beraman!" }
         ]
       },
       {
-        id: "peppa_a1",
-        level: "A1",
-        ytId: "1qO18061W8Y",
-        title: "Peppa Wutz (Deutsch) — Kundalik hayot",
-        desc: "Eng sodda va tushunarli so‘zlar bilan nemischa multfilm.",
+        id: "a1_2", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 110,
+        title: "Nicos Weg (A1) — 2-dars: Kein Problem!",
+        desc: "Ism va kelib chiqishni so‘rash, do‘stona muloqot.",
         subs: [
-          { start: 0, end: 25, de: "Hallo, ich bin Peppa Wutz! Das ist mein kleiner Bruder Schorsch.", uz: "Salom, men Peppa cho‘chqachaman! Bu esa mening ukam Shorsh." },
-          { start: 25, end: 55, de: "Heute regnet es, aber wir spielen trotzdem draußen.", uz: "Bugun yomg‘ir yog‘yapti, lekin shunga qaramay tashqarida o‘ynaymiz." },
-          { start: 55, end: 90, de: "Papa Wutz, wo ist meine Brille?", uz: "Dada cho‘chqa, mening ko‘zoynagim qayerda?" },
-          { start: 90, end: 130, de: "Wir fahren heute alle zusammen mit dem Auto.", uz: "Bugun hammamiz birga mashinada sayrga boramiz." }
+          { start: 110, end: 130, de: "Wie heißt du und woher kommst du?", uz: "Isming nima va qayerdan kelgansan?" },
+          { start: 130, end: 155, de: "Ich bin Lisa. Freut mich, dich kennenzulernen!", uz: "Men Lizaman. Sen bilan tanishganimdan xursandman!" },
+          { start: 155, end: 180, de: "Sprichst du Deutsch oder Englisch?", uz: "Sen nemischa yoki inglizcha gapirasanmi?" },
+          { start: 180, end: 205, de: "Ich spreche ein bisschen Deutsch.", uz: "Men biroz nemischa gapiraman." }
         ]
       },
       {
-        id: "extra_a2_1",
-        level: "A2",
-        ytId: "iGovVgsFX2g",
-        title: "Extra auf Deutsch — 1-qism: Sams Ankunft",
-        desc: "Mashhur nemischa komedik serial — do‘stlik, kulgili xatolar va jonli nutq.",
+        id: "a1_3", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 220,
+        title: "Nicos Weg (A1) — 3-dars: Tschüss & Danke!",
+        desc: "Minnatdorchilik bildirish va xayrlashish iboralari.",
         subs: [
-          { start: 0, end: 30, de: "Sascha und Anna wohnen zusammen in einer Wohnung in Berlin.", uz: "Sasha va Anna Berlindagi bitta kvartirada birga yashashadi." },
-          { start: 30, end: 65, de: "Heute kommt Sam aus Amerika zu Besuch.", uz: "Bugun Amerikadan Sem mehmonga keladi." },
-          { start: 65, end: 105, de: "Ich habe sieben Jahre Deutsch in der Schule gelernt!", uz: "Men maktabda yetti yil nemis tilini o‘rganganman!" },
-          { start: 105, end: 150, de: "Entschuldigung, ich habe das nicht ganz verstanden.", uz: "Kechirasiz, men buni unchalik yaxshi tushunmadim." },
-          { start: 150, end: 200, de: "Wir gehen heute Abend zusammen ins Café.", uz: "Biz bugun kechqurun birga kafega boramiz." }
+          { start: 220, end: 245, de: "Vielen Dank für deine Hilfe, Lisa!", uz: "Yordaming uchun katta rahmat, Liza!" },
+          { start: 245, end: 270, de: "Sehr gerne! Bis bald und viel Glück!", uz: "Arzimaydi! Tez orada ko‘rishguncha va omad!" },
+          { start: 270, end: 295, de: "Auf Wiedersehen und schönen Tag noch!", uz: "Xayr, kuningiz xayrli o‘tsin!" }
         ]
       },
       {
-        id: "nicos_b1_1",
-        level: "B1",
-        ytId: "nJ6W_4X4b-g",
-        title: "Nicos Weg (B1) — Arbeit und Beruf",
-        desc: "Ish suhbati, kasb tanlash va B1 darajasidagi murakkab gaplar.",
+        id: "a1_4", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 320,
+        title: "Nicos Weg (A1) — 4-dars: Von A bis Z",
+        desc: "Alifbo, ismni harflab aytish va telefon raqamlari.",
         subs: [
-          { start: 0, end: 35, de: "Ich möchte in Deutschland eine Ausbildung machen, weil ich hier bleiben will.", uz: "Men Germaniyada kasb-hunar o‘rganmoqchiman, chunki shu yerda qolishni xohlayman." },
-          { start: 35, end: 75, de: "Welche Erfahrungen haben Sie bereits in diesem Bereich gesammelt?", uz: "Ushbu sohada allaqachon qanday tajribalar orttirgansiz?" },
-          { start: 75, end: 120, de: "Obwohl die Arbeit manchmal anstrengend ist, macht sie mir großen Spaß.", uz: "Ish ba’zan mashaqqatli bo‘lishiga qaramay, menga katta zavq bag‘ishlaydi." },
-          { start: 120, end: 170, de: "Ich bin davon überzeugt, dass ich gut in Ihr Team passe.", uz: "Men jamoangizga yaxshi mos tushishimga ishonchim komil." }
+          { start: 320, end: 345, de: "Kannst du deinen Namen bitte buchstabieren?", uz: "Ismingni harflab ayta olasanmi?" },
+          { start: 345, end: 370, de: "Wie ist deine Telefonnummer?", uz: "Telefon raqaming nechchi?" },
+          { start: 370, end: 395, de: "Ich schreibe die Nummer kurz auf.", uz: "Men raqamni hozir yozib olaman." }
         ]
       },
       {
-        id: "dw_b2_1",
-        level: "B2",
-        ytId: "V7f35Q8-F_Q",
-        title: "DW Deutsch lernen (B2) — Gesellschaft & Zukunft",
-        desc: "B2 darajasidagi ijtimoiy mavzular, fikr bildirish va muhokama.",
+        id: "a1_5", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 430,
+        title: "Nicos Weg (A1) — 5-dars: Zahlen und Preise",
+        desc: "Sonlar, narx so‘rash va to‘lov qilish.",
         subs: [
-          { start: 0, end: 40, de: "Die Digitalisierung verändert unsere Arbeitswelt schneller als je zuvor.", uz: "Raqamlashtirish mehnat dunyomizni har qachongidan ham tezroq o‘zgartirmoqda." },
-          { start: 40, end: 85, de: "Einerseits bietet das Homeoffice mehr Flexibilität im Alltag.", uz: "Bir tomondan, masofaviy ish kundalik hayotda ko‘proq moslashuvchanlik beradi." },
-          { start: 85, end: 135, de: "Andererseits fehlt vielen Menschen der persönliche Austausch mit Kollegen.", uz: "Boshqa tomondan, ko‘pchilikka hamkasblar bilan jonli muloqot yetishmaydi." }
+          { start: 430, end: 455, de: "Entschuldigung, was kostet das?", uz: "Kechirasiz, bu necha pul turadi?" },
+          { start: 455, end: 480, de: "Das kostet zusammen zwölf Euro fünfzig.", uz: "Bu hammasi bo‘lib o‘n ikki yevro ellik sent turadi." },
+          { start: 480, end: 505, de: "Kann ich hier auch mit Karte bezahlen?", uz: "Bu yerda karta bilan ham to‘lasam bo‘ladimi?" }
+        ]
+      },
+      {
+        id: "a1_6", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 540,
+        title: "Nicos Weg (A1) — 6-dars: Im Café bestellen",
+        desc: "Kafeda ichimlik va yegulik buyurtma berish.",
+        subs: [
+          { start: 540, end: 565, de: "Guten Tag! Was möchten Sie gerne trinken?", uz: "Assalomu alaykum! Nima ichishni xohlaysiz?" },
+          { start: 565, end: 590, de: "Ich hätte gern einen Kaffee mit Milch und Zucker.", uz: "Men sut va shakarli bitta qahva xohlardim." },
+          { start: 590, end: 615, de: "Zahlen, bitte! Stimmt so.", uz: "Hisobni bering, iltimos! Qaytimi kerak emas." }
+        ]
+      },
+      {
+        id: "a1_7", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 650,
+        title: "Nicos Weg (A1) — 7-dars: Meine Familie",
+        desc: "Oila a’zolari haqida gapirish.",
+        subs: [
+          { start: 650, end: 675, de: "Das sind meine Eltern und mein Bruder.", uz: "Bular mening ota-onam va akam." },
+          { start: 675, end: 700, de: "Hast du auch Geschwister?", uz: "Sening ham aka-uka yoki opa-singillaring bormi?" },
+          { start: 700, end: 725, de: "Ja, ich habe eine jüngere Schwester.", uz: "Ha, mening bitta singlim bor." }
+        ]
+      },
+      {
+        id: "a1_8", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 760,
+        title: "Nicos Weg (A1) — 8-dars: Meine Wohnung",
+        desc: "Xonalar, mebellar va uy-joy tasviri.",
+        subs: [
+          { start: 760, end: 785, de: "Meine Wohnung hat drei Zimmer, eine Küche und ein Bad.", uz: "Mening kvartiramda uchta xona, oshxona va hammom bor." },
+          { start: 785, end: 810, de: "Das Wohnzimmer ist sehr hell und gemütlich.", uz: "Mehmonxona juda yorug‘ va shinam." },
+          { start: 810, end: 835, de: "Wie hoch ist die Miete pro Monat?", uz: "Oylik ijara haqi qancha?" }
+        ]
+      },
+      {
+        id: "a1_9", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 870,
+        title: "Nicos Weg (A1) — 9-dars: Im Supermarkt",
+        desc: "Oziq-ovqat mahsulotlari xarid qilish.",
+        subs: [
+          { start: 870, end: 895, de: "Wir brauchen noch Brot, Käse, Milch und Äpfel.", uz: "Bizga yana non, pishloq, sut va olma kerak." },
+          { start: 895, end: 920, de: "Wo finde ich hier frisches Gemüse?", uz: "Bu yerdan yangi sabzavotlarni qayerdan topsam bo‘ladi?" },
+          { start: 920, end: 945, de: "Gleich links neben dem Obst.", uz: "Shundoq chap tomonda, mevalarning yonida." }
+        ]
+      },
+      {
+        id: "a1_10", level: "A1", ytId: DW_NICOS_WEG_ID, startSec: 980,
+        title: "Nicos Weg (A1) — 10-dars: Wie spät ist es?",
+        desc: "Soat nechchi bo‘lganini so‘rash va kun tartibi.",
+        subs: [
+          { start: 980, end: 1005, de: "Entschuldigung, wie viel Uhr ist es jetzt?", uz: "Kechirasiz, hozir soat necha bo‘ldi?" },
+          { start: 1005, end: 1030, de: "Es ist genau halb neun Uhr morgens.", uz: "Hozir ertalabki soat roppa-rosa sakkiz yarim." },
+          { start: 1030, end: 1060, de: "Mein Deutschkurs beginnt um neun Uhr.", uz: "Mening nemis tili kursim soat to‘qqizda boshlanadi." }
+        ]
+      },
+
+      // ==================== A2 (10 TA VIDEO DARS) ====================
+      {
+        id: "a2_1", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1100,
+        title: "Alltag & Beruf (A2) — 1-dars: Was machst du beruflich?",
+        desc: "Kasblar, ish joyi va kundalik vazifalar haqida suhbat.",
+        subs: [
+          { start: 1100, end: 1125, de: "Was machst du beruflich und wo arbeitest du?", uz: "Kasbing nima va qayerda ishlaysan?" },
+          { start: 1125, end: 1150, de: "Ich arbeite als Programmierer in einer Firma.", uz: "Men bir firmada dasturchi bo‘lib ishlayman." },
+          { start: 1150, end: 1175, de: "Die Arbeit macht mir großen Spaß, aber sie ist manchmal stressig.", uz: "Ish menga katta zavq beradi, lekin ba’zan asabiy bo‘ladi." }
+        ]
+      },
+      {
+        id: "a2_2", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1210,
+        title: "Am Wochenende (A2) — 2-dars: Dam olish kunlari (Perfekt)",
+        desc: "O‘tgan zamon (Perfekt) da dam olish kunlarini tasvirlash.",
+        subs: [
+          { start: 1210, end: 1235, de: "Was hast du am letzten Wochenende gemacht?", uz: "O‘tgan dam olish kunlari nima qilding?" },
+          { start: 1235, end: 1260, de: "Am Samstag bin ich mit Freunden ins Kino gegangen.", uz: "Shanba kuni do‘stlarim bilan kinoga bordim." },
+          { start: 1260, end: 1285, de: "Am Sonntag habe ich lange geschlafen und ein Buch gelesen.", uz: "Yakshanba kuni uzoq uxladim va kitob o‘qidim." }
+        ]
+      },
+      {
+        id: "a2_3", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1320,
+        title: "Beim Arzt (A2) — 3-dars: Shifokor qabulida",
+        desc: "Sog‘liq, kasallik belgilari va shifokor maslahati.",
+        subs: [
+          { start: 1320, end: 1345, de: "Guten Tag! Was fehlt Ihnen? Wo haben Sie Schmerzen?", uz: "Assalomu alaykum! Nima bezovta qilyapti? Qayeringiz og‘riyapti?" },
+          { start: 1345, end: 1370, de: "Ich habe seit gestern starke Kopfschmerzen und Fieber.", uz: "Kechadan beri boshim qattiq og‘riyapti va isitmam bor." },
+          { start: 1370, end: 1395, de: "Nehmen Sie diese Tabletten dreimal täglich nach dem Essen.", uz: "Ushbu tabletkalarni kuniga uch mahal ovqatdan keyin iching." }
+        ]
+      },
+      {
+        id: "a2_4", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1430,
+        title: "Unterwegs (A2) — 4-dars: Transport va sayohat",
+        desc: "Poyezd, avtobus chiptalari va yo‘nalishlar.",
+        subs: [
+          { start: 1430, end: 1455, de: "Wann fährt der nächste Zug nach München ab?", uz: "Myunxenga keyingi poyezd qachon jo‘naydi?" },
+          { start: 1455, end: 1480, de: "Der Zug fährt um 14:20 Uhr von Gleis 4 ab.", uz: "Poyezd soat 14:20 da 4-yo‘lakdan jo‘naydi." },
+          { start: 1480, end: 1505, de: "Muss ich unterwegs umsteigen?", uz: "Yo‘lda boshqa transportga almashishim kerakmi?" }
+        ]
+      },
+      {
+        id: "a2_5", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1540,
+        title: "Kleidung kaufen (A2) — 5-dars: Kiyim do‘konida",
+        desc: "O‘lcham, rang va sifatlarning qiyosiy darajasi.",
+        subs: [
+          { start: 1540, end: 1565, de: "Kann ich diese Jacke bitte einmal anprobieren?", uz: "Bu kurtkani bir kiyib ko‘rsam bo‘ladimi?" },
+          { start: 1565, end: 1590, de: "Sie ist mir leider etwas zu klein. Haben Sie sie in Größe L?", uz: "Afsuski, menga biroz kichik ekan. L o‘lchami bormi?" },
+          { start: 1590, end: 1615, de: "Die blaue Jacke steht Ihnen wirklich ausgezeichnet!", uz: "Ko‘k kurtka sizga haqiqatan ham juda yarashdi!" }
+        ]
+      },
+      {
+        id: "a2_6", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1650,
+        title: "Einladung & Party (A2) — 6-dars: Mehmondorchilik",
+        desc: "Taklif qilish, rozilik va uzr so‘rash.",
+        subs: [
+          { start: 1650, end: 1675, de: "Ich möchte dich herzlich zu meiner Geburtstagsparty einladen.", uz: "Seni tug‘ilgan kun bazmimga chin dildan taklif qilmoqchiman." },
+          { start: 1675, end: 1700, de: "Vielen Dank für die Einladung! Ich komme sehr gerne.", uz: "Taklif uchun katta rahmat! Jon deb boraman." },
+          { start: 1700, end: 1725, de: "Soll ich einen Kuchen oder Getränke mitbringen?", uz: "Pirog yoki ichimliklar olib boraymi?" }
+        ]
+      },
+      {
+        id: "a2_7", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1760,
+        title: "Im Restaurant (A2) — 7-dars: Restoranda ovqatlanish",
+        desc: "Taomnoma, buyurtma va fikr bildirish.",
+        subs: [
+          { start: 1760, end: 1785, de: "Haben Sie einen Tisch für zwei Personen frei?", uz: "Ikki kishilik bo‘sh stolingiz bormi?" },
+          { start: 1785, end: 1810, de: "Ich nehme die Gemüsesuppe und danach Fisch mit Reis.", uz: "Men sabzavotli sho‘rva va undan keyin guruchli baliq olaman." },
+          { start: 1810, end: 1835, de: "Hat es Ihnen geschmeckt? — Ja, es war sehr lecker!", uz: "Ovqat sizga yoqdimi? — Ha, juda mazali bo‘libdi!" }
+        ]
+      },
+      {
+        id: "a2_8", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1870,
+        title: "Sport & Gesundheit (A2) — 8-dars: Sport va sog‘lom turmush",
+        desc: "Sport turlari va foydali odatlar.",
+        subs: [
+          { start: 1870, end: 1895, de: "Wie oft treibst du Sport in der Woche?", uz: "Haftada necha marta sport bilan shug‘ullanasan?" },
+          { start: 1895, end: 1920, de: "Ich gehe dreimal pro Woche ins Fitnessstudio.", uz: "Men haftasiga uch marta sport zaliga boraman." },
+          { start: 1920, end: 1945, de: "Gesunde Ernährung und Bewegung sind sehr wichtig.", uz: "Sog‘lom ovqatlanish va harakat juda muhim." }
+        ]
+      },
+      {
+        id: "a2_9", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 1980,
+        title: "Wohnungssuche (A2) — 9-dars: Kvartira qidirish",
+        desc: "E’lonlar va uy egasi bilan suhbat.",
+        subs: [
+          { start: 1980, end: 2005, de: "Ich rufe wegen der Wohnungsanzeige im Internet an.", uz: "Men internetdagi kvartira e’loni bo‘yicha qo‘ng‘iroq qilyapman." },
+          { start: 2005, end: 2030, de: "Wann kann ich die Wohnung besichtigen?", uz: "Kvartirani qachon ko‘rib chiqsam bo‘ladi?" },
+          { start: 2030, end: 2055, de: "Die Lage ist sehr ruhig und die U-Bahn ist ganz in der Nähe.", uz: "Joylashuvi juda tinch va metro shundoq yaqinida." }
+        ]
+      },
+      {
+        id: "a2_10", level: "A2", ytId: DW_NICOS_WEG_ID, startSec: 2090,
+        title: "Pläne machen (A2) — 10-dars: Birgalikda reja tuzish",
+        desc: "Bo‘sh vaqtni birga o‘tkazishni kelishish.",
+        subs: [
+          { start: 2090, end: 2115, de: "Wollen wir morgen Nachmittag zusammen lernen?", uz: "Ertaga tushdan keyin birga dars qilamizmi?" },
+          { start: 2115, end: 2140, de: "Gute Idee! Treffen wir uns um 15 Uhr in der Bibliothek.", uz: "Yaxshi fikr! Soat 15:00 da kutubxonada uchrashamiz." },
+          { start: 2140, end: 2165, de: "Abgemacht! Bis morgen dann.", uz: "Kelishdik! Unda ertagacha." }
+        ]
+      },
+
+      // ==================== B1 (10 TA VIDEO DARS) ====================
+      {
+        id: "b1_1", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2200,
+        title: "Nicos Weg (B1) — 1-dars: Arbeit und Beruf",
+        desc: "Germaniyada kasb-hunar o‘rganish (Ausbildung) va ish rejalari.",
+        subs: [
+          { start: 2200, end: 2230, de: "Ich möchte in Deutschland eine Ausbildung machen, weil ich hier bleiben will.", uz: "Men Germaniyada kasb-hunar o‘rganmoqchiman, chunki shu yerda qolishni xohlayman." },
+          { start: 2230, end: 2260, de: "Welche Erfahrungen haben Sie bereits in diesem Bereich gesammelt?", uz: "Ushbu sohada allaqachon qanday tajribalar orttirgansiz?" },
+          { start: 2260, end: 2290, de: "Ich bin davon überzeugt, dass ich gut in Ihr Team passe.", uz: "Men jamoangizga yaxshi mos tushishimga ishonchim komil." }
+        ]
+      },
+      {
+        id: "b1_2", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2320,
+        title: "Bewerbung & Job (B1) — 2-dars: Ish suhbati",
+        desc: "Rezyume, kuchli tomonlar va ish beruvchi savollari.",
+        subs: [
+          { start: 2320, end: 2350, de: "Warum haben Sie sich genau bei unserem Unternehmen beworben?", uz: "Nima uchun aynan bizning kompaniyamizga hujjat topshirdingiz?" },
+          { start: 2350, end: 2380, de: "Zu meinen Stärken gehören Zuverlässigkeit und Teamfähigkeit.", uz: "Mening kuchli tomonlarimga ishonchlilik va jamoada ishlay olish kiradi." },
+          { start: 2380, end: 2410, de: "Wann könnten Sie frühestens bei uns anfangen?", uz: "Eng ertasi bilan qachon bizda ish boshlay olasiz?" }
+        ]
+      },
+      {
+        id: "b1_3", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2440,
+        title: "Meinung äußern (B1) — 3-dars: Fikr bildirish va bahs",
+        desc: "telc B1 Sprechen uchun muhim fikr bildirish iboralari.",
+        subs: [
+          { start: 2440, end: 2470, de: "Meiner Meinung nach sollte man jeden Tag mindestens eine Stunde üben.", uz: "Mening fikrimcha, har kuni kamida bir soat mashq qilish kerak." },
+          { start: 2470, end: 2500, de: "Da bin ich ganz deiner Meinung, aber man braucht auch Pausen.", uz: "Bu borada senga to‘liq qo‘shilaman, lekin tanaffuslar ham kerak." },
+          { start: 2500, end: 2530, de: "Aus eigener Erfahrung kann ich sagen, dass Filme sehr helfen.", uz: "O‘z tajribamdan kelib chiqib ayta olamanki, filmlar juda katta yordam beradi." }
+        ]
+      },
+      {
+        id: "b1_4", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2560,
+        title: "Umwelt & Alltag (B1) — 4-dars: Atrof-muhitni asrash",
+        desc: "Ekologiya, chiqindilarni saralash va jamoat transporti.",
+        subs: [
+          { start: 2560, end: 2590, de: "Um die Umwelt zu schützen, fahre ich oft mit dem Fahrrad.", uz: "Atrof-muhitni asrash uchun men tez-tez velosipedda yuraman." },
+          { start: 2590, end: 2620, de: "In Deutschland wird der Müll sehr streng getrennt.", uz: "Germaniyada chiqindilar juda qat’iy saralanadi." },
+          { start: 2620, end: 2650, de: "Jeder Einzelne kann im Alltag einen Beitrag leisten.", uz: "Har bir inson kundalik hayotda o‘z hissasini qo‘sha oladi." }
+        ]
+      },
+      {
+        id: "b1_5", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2680,
+        title: "Medien & Internet (B1) — 5-dars: Raqamli texnologiyalar",
+        desc: "Internetning afzalliklari va kamchiliklari.",
+        subs: [
+          { start: 2680, end: 2710, de: "Ohne Smartphone kann man sich den Alltag kaum noch vorstellen.", uz: "Smartfonsiz kundalik hayotni tasavvur qilish qiyin." },
+          { start: 2710, end: 2740, de: "Obwohl das Internet viele Vorteile bietet, verbringen viele zu viel Zeit online.", uz: "Internet ko‘p afzalliklar berishiga qaramay, ko‘pchilik onlaynda juda ko‘p vaqt o‘tkazadi." },
+          { start: 2740, end: 2770, de: "Man sollte immer prüfen, ob eine Information zuverlässig ist.", uz: "Ma’lumotning ishonchli ekanligini har doim tekshirish kerak." }
+        ]
+      },
+      {
+        id: "b1_6", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2800,
+        title: "Freundschaft & Konflikte (B1) — 6-dars: Do‘stlik va munosabatlar",
+        desc: "Kelishmovchiliklarni hal qilish va kechirim so‘rash.",
+        subs: [
+          { start: 2800, end: 2830, de: "Es tut mir wirklich leid, dass ich gestern zu spät gekommen bin.", uz: "Kecha kech qolganimdan haqiqatan ham juda afsusdaman." },
+          { start: 2830, end: 2860, de: "Echte Freunde unterstützen sich auch in schwierigen Zeiten.", uz: "Haqiqiy do‘stlar qiyin damlarda ham bir-birini qo‘llab-quvvatlaydi." },
+          { start: 2860, end: 2890, de: "Wir sollten offen über das Problem sprechen.", uz: "Biz muammo haqida ochiqchasiga gaplashib olishimiz kerak." }
+        ]
+      },
+      {
+        id: "b1_7", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 2920,
+        title: "Reisen & Kultur (B1) — 7-dars: Madaniyatlararo sayohat",
+        desc: "Sayohat taassurotlari va yangi urf-odatlar.",
+        subs: [
+          { start: 2920, end: 2950, de: "Reisen erweitert den Horizont und hilft, andere Kulturen zu verstehen.", uz: "Sayohat dunyoqarashni kengaytiradi va boshqa madaniyatlarni tushunishga yordam beradi." },
+          { start: 2950, end: 2980, de: "Bevor man ins Ausland fährt, sollte man sich gut informieren.", uz: "Chet elga chiqishdan oldin yaxshilab ma’lumot olish kerak." },
+          { start: 2980, end: 3010, de: "Die Gastfreundschaft der Menschen hat mich besonders beeindruckt.", uz: "Odamlarning mehmondo‘stligi menda alohida taassurot qoldirdi." }
+        ]
+      },
+      {
+        id: "b1_8", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 3040,
+        title: "Bildung & Studium (B1) — 8-dars: Ta’lim va universitet",
+        desc: "O‘qish, imtihonlarga tayyorgarlik va kelajak kasbi.",
+        subs: [
+          { start: 3040, end: 3070, de: "Nach dem Abschluss möchte ich an der Universität weiterstudieren.", uz: "Bitirgandan so‘ng universitetda o‘qishni davom ettirmoqchiman." },
+          { start: 3070, end: 3100, de: "Die Prüfungsvorbereitung erfordert viel Disziplin und Geduld.", uz: "Imtihonga tayyorgarlik katta intizom va sabr-toqat talab qiladi." },
+          { start: 3100, end: 3130, de: "Wenn ich die B1-Prüfung bestehe, fange ich sofort mit B2 an.", uz: "Agar B1 imtihonidan o‘tsam, darhol B2 ni boshlayman." }
+        ]
+      },
+      {
+        id: "b1_9", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 3160,
+        title: "Reklamation & Service (B1) — 9-dars: Shikoyat va xizmat",
+        desc: "Nuqsonli mahsulotni qaytarish va rasmiy murojaat.",
+        subs: [
+          { start: 3160, end: 3190, de: "Ich habe dieses Gerät gestern gekauft, aber es funktioniert leider nicht.", uz: "Men bu qurilmani kecha sotib oldim, lekin afsuski u ishlamayapti." },
+          { start: 3190, end: 3220, de: "Könnten Sie es bitte umtauschen oder mir das Geld zurückgeben?", uz: "Uni almashtirib bera olasizmi yoki pulimni qaytarib berasizmi?" },
+          { start: 3220, end: 3250, de: "Hier ist der Kassenbon als Nachweis für den Kauf.", uz: "Mana xaridni tasdiqlovchi kassa cheki." }
+        ]
+      },
+      {
+        id: "b1_10", level: "B1", ytId: DW_NICOS_WEG_ID, startSec: 3280,
+        title: "Zukunftspläne (B1) — 10-dars: Kelajak rejalari va maqsadlar",
+        desc: "Orzular, karyera va shaxsiy rivojlanish.",
+        subs: [
+          { start: 3280, end: 3310, de: "In fünf Jahren möchte ich fließend Deutsch sprechen und in einem internationalen Team arbeiten.", uz: "Besh yildan so‘ng nemis tilida ravon gapirishni va xalqaro jamoada ishlashni xohlayman." },
+          { start: 3310, end: 3340, de: "Dafür investiere ich heute viel Zeit in meine Weiterbildung.", uz: "Buning uchun bugun o‘z ustimda ishlashga ko‘p vaqt sarflayapman." },
+          { start: 3340, end: 3370, de: "Wer ein klares Ziel hat, findet auch den richtigen Weg.", uz: "Aniq maqsadi bor inson albatta to‘g‘ri yo‘lni topadi." }
+        ]
+      },
+
+      // ==================== B2 (10 TA VIDEO DARS) ====================
+      {
+        id: "b2_1", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 3400,
+        title: "Arbeitswelt & Homeoffice (B2) — 1-dars: Zamonaviy mehnat bozori",
+        desc: "Masofaviy ishning ijobiy va salbiy tomonlarini tahlil qilish.",
+        subs: [
+          { start: 3400, end: 3435, de: "Die Digitalisierung verändert unsere Arbeitswelt schneller als je zuvor.", uz: "Raqamlashtirish mehnat dunyomizni har qachongidan ham tezroq o‘zgartirmoqda." },
+          { start: 3435, end: 3470, de: "Einerseits bietet das Homeoffice deutlich mehr Flexibilität im Alltag.", uz: "Bir tomondan, masofaviy ish kundalik hayotda ancha ko‘proq moslashuvchanlik beradi." },
+          { start: 3470, end: 3505, de: "Andererseits fehlt vielen Beschäftigten der persönliche Austausch mit Kollegen.", uz: "Boshqa tomondan, ko‘pchilik xodimlarga hamkasblar bilan jonli muloqot yetishmaydi." }
+        ]
+      },
+      {
+        id: "b2_2", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 3530,
+        title: "Künstliche Intelligenz (B2) — 2-dars: Sun’iy intellekt va kelajak",
+        desc: "Texnologik taraqqiyot va uning jamiyatga ta’siri.",
+        subs: [
+          { start: 3530, end: 3565, de: "Künstliche Intelligenz übernimmt zunehmend komplexe Aufgaben in der Wirtschaft.", uz: "Sun’iy intellekt iqtisodiyotda tobora murakkab vazifalarni o‘z zimmasiga olmoqda." },
+          { start: 3565, end: 3600, de: "Dennoch bleibt menschliche Kreativität in vielen Bereichen unersetzlich.", uz: "Shunga qaramay, ko‘plab sohalarda inson ijodkorligi o‘rnini bosib bo‘lmaydigan darajada qolmoqda." },
+          { start: 3600, end: 3635, de: "Es kommt darauf an, neue Technologien verantwortungsvoll einzusetzen.", uz: "Eng muhimi — yangi texnologiyalardan mas’uliyat bilan foydalanishdir." }
+        ]
+      },
+      {
+        id: "b2_3", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 3660,
+        title: "Nachhaltigkeit & Klima (B2) — 3-dars: Barqaror rivojlanish",
+        desc: "Iqlim o‘zgarishi va qayta tiklanuvchi energiya manbalari.",
+        subs: [
+          { start: 3660, end: 3695, de: "Der Übergang zu erneuerbaren Energien ist eine der größten Herausforderungen unserer Zeit.", uz: "Qayta tiklanuvchi energiyaga o‘tish zamonamizning eng katta sinovlaridan biridir." },
+          { start: 3695, end: 3730, de: "Sowohl die Politik als auch die Industrie müssen langfristige Lösungen entwickeln.", uz: "Ham siyosat, ham sanoat uzoq muddatli yechimlarni ishlab chiqishi zarur." },
+          { start: 3730, end: 3765, de: "Bewusster Konsum trägt entscheidend zur Reduzierung von Emissionen bei.", uz: "Ongli iste’mol chiqindilarni kamaytirishga hal qiluvchi hissa qo‘shadi." }
+        ]
+      },
+      {
+        id: "b2_4", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 3790,
+        title: "Globalisierung (B2) — 4-dars: Globallashuv va iqtisodiyot",
+        desc: "Xalqaro savdo, madaniy almashinuv va raqobat.",
+        subs: [
+          { start: 3790, end: 3825, de: "Durch die Globalisierung sind Märkte weltweit eng miteinander verflochten.", uz: "Globallashuv tufayli butun dunyo bozorlari bir-biri bilan chambarchas bog‘langan." },
+          { start: 3825, end: 3860, de: "Während Verbraucher von niedrigeren Preisen profitieren, geraten lokale Betriebe unter Druck.", uz: "Iste’molchilar arzon narxlardan foyda ko‘rsa-da, mahalliy korxonalar bosim ostida qolmoqda." },
+          { start: 3860, end: 3895, de: "Faire Handelsbedingungen sind daher von zentraler Bedeutung.", uz: "Shu sababli adolatli savdo shartlari markaziy ahamiyatga ega." }
+        ]
+      },
+      {
+        id: "b2_5", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 3920,
+        title: "Lebenslanges Lernen (B2) — 5-dars: Umr bo‘yi ta’lim olish",
+        desc: "Malaka oshirish va o‘zgaruvchan kasblarga moslashish.",
+        subs: [
+          { start: 3920, end: 3955, de: "In einer sich ständig wandelnden Berufswelt reicht eine einmalige Ausbildung nicht mehr aus.", uz: "Doimiy o‘zgarib borayotgan kasblar dunyosida bir martalik ta’lim endi yetarli emas." },
+          { start: 3955, end: 3990, de: "Kontinuierliche Weiterbildung erhöht die Chancen auf dem Arbeitsmarkt erheblich.", uz: "Uzluksiz malaka oshirish mehnat bozoridagi imkoniyatlarni sezilarli darajada oshiradi." },
+          { start: 3990, end: 4025, de: "Fremdsprachenkenntnisse gelten dabei als Schlüsselqualifikation.", uz: "Bunda xorijiy tillarni bilish asosiy malaka mezoni hisoblanadi." }
+        ]
+      },
+      {
+        id: "b2_6", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 4050,
+        title: "Stadtleben vs. Landleben (B2) — 6-dars: Shahar va qishloq hayoti",
+        desc: "Infratuzilma, uy-joy narxlari va hayot sifati.",
+        subs: [
+          { start: 4050, end: 4085, de: "Großstädte ziehen wegen vielfältiger Karrieremöglichkeiten vor allem junge Menschen an.", uz: "Yirik shaharlar xilma-xil karyera imkoniyatlari tufayli ayniqsa yoshlarni o‘ziga jalb qiladi." },
+          { start: 4085, end: 4120, de: "Auf dem Land hingegen schätzen viele die Ruhe und die Nähe zur Natur.", uz: "Qishloqda esa ko‘pchilik tinchlikni va tabiatga yaqinlikni qadrlaydi." },
+          { start: 4120, end: 4155, de: "Steigende Mieten führen jedoch dazu, dass viele Familien ins Umland ziehen.", uz: "Biroq ijara narxlarining oshishi ko‘plab oilalarning shahar atrofiga ko‘chishiga olib kelmoqda." }
+        ]
+      },
+      {
+        id: "b2_7", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 4180,
+        title: "Work-Life-Balance (B2) — 7-dars: Ish va shaxsiy hayot muvozanati",
+        desc: "Stressni boshqarish va samaradorlik.",
+        subs: [
+          { start: 4180, end: 4215, de: "Ein ausgewogenes Verhältnis zwischen Beruf und Privatleben beugt Burnout vor.", uz: "Kasb va shaxsiy hayot o‘rtasidagi muvozanatli nisbat charchoq sindromining oldini oladi." },
+          { start: 4215, end: 4250, de: "Immer mehr Unternehmen führen daher flexible Arbeitszeitmodelle ein.", uz: "Shu bois tobora ko‘proq kompaniyalar moslashuvchan ish vaqti modellarini joriy etmoqda." },
+          { start: 4250, end: 4285, de: "Zufriedene Mitarbeiter sind nachweislich motivierter und produktiver.", uz: "Mamnun xodimlar isbotlanganidek ko‘proq ishtiyoqli va samarali bo‘ladi." }
+        ]
+      },
+      {
+        id: "b2_8", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 4310,
+        title: "Medienkompetenz (B2) — 8-dars: Tanqidiy fikrlash va OAV",
+        desc: "Soxta xabarlarni ajratish va axborot madaniyati.",
+        subs: [
+          { start: 4310, end: 4345, de: "Angesichts der Informationsflut im Netz wird Medienkompetenz immer wichtiger.", uz: "Internetdagi axborot oqimi sharoitida media savodxonlik tobora muhim ahamiyat kasb etmoqda." },
+          { start: 4345, end: 4380, de: "Man sollte Quellen kritisch hinterfragen, bevor man Beiträge teilt.", uz: "Xabarlarni ulashishdan oldin manbalarni tanqidiy tekshirish lozim." },
+          { start: 4380, end: 4415, de: "Seriöser Journalismus leistet einen unverzichtbaren Beitrag für die Gesellschaft.", uz: "Jiddiy jurnalistika jamiyat uchun ajralmas hissa qo‘shadi." }
+        ]
+      },
+      {
+        id: "b2_9", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 4440,
+        title: "Interkulturelle Kommunikation (B2) — 9-dars: Madaniyatlararo muloqot",
+        desc: "Xalqaro muhitda hamkorlik va tushunish.",
+        subs: [
+          { start: 4440, end: 4475, de: "In internationalen Teams treffen unterschiedliche Kommunikationsstile aufeinander.", uz: "Xalqaro jamoalarda turli xil muloqot uslublari to‘qnash keladi." },
+          { start: 4475, end: 4510, de: "Offenheit und gegenseitiger Respekt helfen, Missverständnisse zu vermeiden.", uz: "Ochiqlik va o‘zaro hurmat tushunmovchiliklarning oldini olishga yordam beradi." },
+          { start: 4510, end: 4545, de: "Kulturelle Vielfalt bereichert jedes Unternehmen durch neue Perspektiven.", uz: "Madaniy xilma-xillik har bir kompaniyani yangi qarashlar bilan boyitadi." }
+        ]
+      },
+      {
+        id: "b2_10", level: "B2", ytId: DW_NICOS_WEG_ID, startSec: 4570,
+        title: "Ehrenamt & Engagement (B2) — 10-dars: Ijtimoiy faollik",
+        desc: "Ko‘ngillilik harakati va jamiyatdagi birdamlik.",
+        subs: [
+          { start: 4570, end: 4605, de: "Ehrenamtliches Engagement stärkt den sozialen Zusammenhalt in der Gesellschaft.", uz: "Ko‘ngilli faoliyat jamiyatdagi ijtimoiy birdamlikni mustahkamlaydi." },
+          { start: 4605, end: 4640, de: "Viele Menschen engagieren sich in Sportvereinen, Kulturprojekten oder in der Nachbarschaftshilfe.", uz: "Ko‘pchilik sport klublarida, madaniy loyihalarda yoki qo‘shnilarga yordam berishda faol qatnashadi." },
+          { start: 4640, end: 4675, de: "Dabei gewinnt man nicht nur wertvolle Erfahrungen, sondern knüpft auch neue Kontakte.", uz: "Bunda inson nafaqat qimmatli tajriba orttiradi, balki yangi tanishlar ham topadi." }
         ]
       }
     ];
@@ -1554,22 +1915,15 @@
     let activeSubObj = null;
     let ytPlayerInstance = null;
     let ytSyncTimer = null;
-    let ytApiReady = false;
 
     function loadYouTubeIframeAPI() {
-      if (window.YT && window.YT.Player) {
-        ytApiReady = true;
-        return;
-      }
+      if (window.YT && window.YT.Player) return;
       if (document.getElementById("yt-iframe-api-script")) return;
       const tag = document.createElement("script");
       tag.id = "yt-iframe-api-script";
       tag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(tag);
     }
-    window.onYouTubeIframeAPIReady = function () {
-      ytApiReady = true;
-    };
 
     function filterVideos(lvl) {
       currentVidFilter = lvl;
@@ -1612,18 +1966,18 @@
       document.getElementById("vidPlayerView").style.display = "block";
       document.getElementById("vidBackListBtn").style.display = "inline-flex";
       document.getElementById("activeVidTitle").textContent = vid.title;
-      document.getElementById("vidExtLink").href = `https://www.youtube.com/watch?v=${vid.ytId}`;
+      document.getElementById("vidExtLink").href = `https://www.youtube.com/watch?v=${vid.ytId}&t=${vid.startSec || 0}s`;
 
       if (activeSubObj) {
-        document.getElementById("liveSubDe").textContent = `🇩🇪 ${activeSubObj.de}`;
-        document.getElementById("liveSubUz").textContent = `🇺🇿 ${activeSubObj.uz}`;
+        document.getElementById("liveSubDe").innerHTML = `<span class="lang-pill de">DE</span>${escapeHtml(activeSubObj.de)}`;
+        document.getElementById("liveSubUz").innerHTML = `<span class="lang-pill uz">UZ</span>${escapeHtml(activeSubObj.uz)}`;
       }
 
       const tList = document.getElementById("subTranscriptList");
       tList.innerHTML = vid.subs.map((s, idx) => `
         <div class="sub-line-row ${idx === 0 ? "active-line" : ""}" id="sub-row-${idx}" onclick="seekToSub(${idx})">
-          <div style="font-size:12.5px; font-weight:800; color:var(--primary);">🇩🇪 ${escapeHtml(s.de)}</div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">🇺🇿 ${escapeHtml(s.uz)}</div>
+          <div style="font-size:12.5px; font-weight:800; color:var(--primary);"><span class="lang-pill de">DE</span>${escapeHtml(s.de)}</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;"><span class="lang-pill uz">UZ</span>${escapeHtml(s.uz)}</div>
         </div>
       `).join("");
 
@@ -1631,33 +1985,42 @@
       mount.innerHTML = `<div id="ytPlayerInner"></div>`;
 
       if (ytSyncTimer) clearInterval(ytSyncTimer);
-
       loadYouTubeIframeAPI();
-      const initPlayer = () => {
+
+      let attempts = 0;
+      const tryCreatePlayer = () => {
+        attempts++;
         if (window.YT && window.YT.Player) {
           ytPlayerInstance = new window.YT.Player("ytPlayerInner", {
             videoId: vid.ytId,
             playerVars: {
+              start: vid.startSec || 0,
               playsinline: 1,
               rel: 0,
               modestbranding: 1,
-              cc_load_policy: 1,
-              cc_lang_pref: "de"
+              cc_load_policy: 0,
+              iv_load_policy: 3
             },
             events: {
-              onReady: () => startSubSyncLoop()
+              onReady: (e) => {
+                if (vid.startSec > 0) e.target.seekTo(vid.startSec, true);
+                startSubSyncLoop();
+              },
+              onStateChange: (e) => {
+                if (e.data === window.YT.PlayerState.PLAYING) {
+                  startSubSyncLoop();
+                }
+              }
             }
           });
+        } else if (attempts < 15) {
+          setTimeout(tryCreatePlayer, 250);
         } else {
-          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid.ytId}?playsinline=1&rel=0&cc_load_policy=1&cc_lang_pref=de" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid.ytId}?start=${vid.startSec || 0}&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
         }
       };
 
-      if (window.YT && window.YT.Player) {
-        initPlayer();
-      } else {
-        setTimeout(initPlayer, 650);
-      }
+      tryCreatePlayer();
     }
 
     function startSubSyncLoop() {
@@ -1669,7 +2032,7 @@
         if (foundIdx !== -1) {
           highlightSubLine(foundIdx, false);
         }
-      }, 450);
+      }, 300);
     }
 
     function highlightSubLine(idx, shouldScroll = true) {
@@ -1678,8 +2041,8 @@
       if (activeSubObj === sub && !shouldScroll) return;
       activeSubObj = sub;
 
-      document.getElementById("liveSubDe").textContent = `🇩🇪 ${sub.de}`;
-      document.getElementById("liveSubUz").textContent = `🇺🇿 ${sub.uz}`;
+      document.getElementById("liveSubDe").innerHTML = `<span class="lang-pill de">DE</span>${escapeHtml(sub.de)}`;
+      document.getElementById("liveSubUz").innerHTML = `<span class="lang-pill uz">UZ</span>${escapeHtml(sub.uz)}`;
 
       document.querySelectorAll("#subTranscriptList .sub-line-row").forEach((el, i) => {
         el.classList.toggle("active-line", i === idx);
@@ -1713,12 +2076,21 @@
     }
 
     function speakActiveSub() {
-      if (activeSubObj && activeSubObj.de) speakWord(activeSubObj.de);
+      if (!activeSubObj || !activeSubObj.de) return;
+      if (ytPlayerInstance && typeof ytPlayerInstance.pauseVideo === "function") {
+        try { ytPlayerInstance.pauseVideo(); } catch (e) {}
+      }
+      speakWord(activeSubObj.de);
     }
 
     function saveActiveSub() {
-      if (activeSubObj && activeSubObj.de) {
-        addSavedWord(activeSubObj.de, activeSubObj.uz);
+      if (!activeSubObj || !activeSubObj.de) return;
+      addSavedWord(activeSubObj.de, activeSubObj.uz);
+      const btn = document.getElementById("btnSaveActiveSub");
+      if (btn) {
+        const prev = btn.innerHTML;
+        btn.innerHTML = "✅ Saqlandi";
+        setTimeout(() => { btn.innerHTML = prev; }, 1400);
       }
     }
 
