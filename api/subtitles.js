@@ -4,217 +4,139 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Faqat POST so'rov qabul qilinadi" });
-  }
+  if (req.method !== "POST") return res.status(405).json({ error: "POST kerak" });
 
   try {
-    const { videoId } = req.body || {};
-    if (!videoId || typeof videoId !== "string") {
-      return res.status(400).json({ error: "videoId ko'rsatilmagan" });
-    }
+    const { videoId, rawSubtitles } = req.body || {};
+    let rawLines = Array.isArray(rawSubtitles) ? rawSubtitles : [];
 
-    const cleanId = videoId.trim();
-    let tracks = null;
+    // Agar brauzer tayyor subtitr yubormagan bo'lsa, serverdan TVHTML5/WEB orqali urinib ko'ramiz
+    if (rawLines.length === 0 && videoId) {
+      const cleanId = String(videoId).trim();
+      let tracks = null;
 
-    // 1-USUL: YouTube InnerTube Player API orqali subtitr treklarini olish (eng barqaror)
-    try {
-      const playerRes = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip"
+      // YouTube TVHTML5_SIMPLY_EMBEDDED_PLAYER klienti server IP bloklarini chetlab o'tadi
+      const clients = [
+        {
+          clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
+          clientVersion: "2.0",
+          hl: "de",
+          gl: "DE"
         },
-        body: JSON.stringify({
-          context: {
-            client: {
-              clientName: "ANDROID",
-              clientVersion: "19.09.37",
-              androidSdkVersion: 30,
-              hl: "de",
-              gl: "DE"
-            }
-          },
-          videoId: cleanId
-        })
-      });
-
-      if (playerRes.ok) {
-        const playerData = await playerRes.json();
-        tracks = playerData?.captions?.playerCaptionsTracklistRenderer?.captionTracks || null;
-      }
-    } catch (e) {
-      tracks = null;
-    }
-
-    // 2-USUL (Zaxira): YouTube watch sahifasidan captionTracks ajratib olish
-    if (!tracks || tracks.length === 0) {
-      const watchRes = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(cleanId)}&hl=de`, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          "Accept-Language": "de-DE,de;q=0.9,en;q=0.8"
+        {
+          clientName: "IOS",
+          clientVersion: "19.29.1",
+          deviceModel: "iPhone16,2",
+          hl: "de",
+          gl: "DE"
         }
-      });
-      const html = await watchRes.text();
-      const match = html.match(/"captionTracks":(\[.*?\])/);
-      if (match) {
+      ];
+
+      for (const client of clients) {
+        if (tracks && tracks.length > 0) break;
         try {
-          tracks = JSON.parse(match[1]);
-        } catch (e) {
-          tracks = null;
-        }
+          const pRes = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              context: {
+                client,
+                thirdParty: { embedUrl: "https://www.youtube.com/" }
+              },
+              videoId: cleanId
+            })
+          });
+          const pData = await pRes.json();
+          tracks = pData?.captions?.playerCaptionsTracklistRenderer?.captionTracks || null;
+        } catch (e) {}
       }
-    }
 
-    if (!tracks || tracks.length === 0) {
-      return res.status(404).json({ error: "Bu videoda nemischa subtitr (CC) topilmadi." });
-    }
+      if (!tracks || tracks.length === 0) {
+        return res.status(404).json({
+          error: "YouTube server so'rovini chekladi yoki videoda nemischa CC yo'q."
+        });
+      }
 
-    // Nemischa (de) subtitrni tanlash (avval qo'lda yozilgan rasmiy subtitr, bo'lmasa avtomatik)
-    const deTrack =
-      tracks.find(t => t.languageCode === "de" && t.kind !== "asr") ||
-      tracks.find(t => t.languageCode === "de") ||
-      tracks.find(t => t.languageCode && t.languageCode.startsWith("de")) ||
-      tracks[0];
+      const deTrack =
+        tracks.find(t => t.languageCode === "de" && t.kind !== "asr") ||
+        tracks.find(t => t.languageCode && t.languageCode.startsWith("de")) ||
+        tracks[0];
 
-    if (!deTrack || !deTrack.baseUrl) {
-      return res.status(404).json({ error: "Subtitr oqimi havolasi topilmadi." });
-    }
+      const subUrl = deTrack.baseUrl.includes("fmt=")
+        ? deTrack.baseUrl.replace(/fmt=[^&]+/, "fmt=json3")
+        : `${deTrack.baseUrl}&fmt=json3`;
 
-    // 3. Barcha vaqt tamg'alari va nemischa gaplarni JSON3 formatida yuklash
-    const subUrl = deTrack.baseUrl.includes("fmt=")
-      ? deTrack.baseUrl.replace(/fmt=[^&]+/, "fmt=json3")
-      : `${deTrack.baseUrl}&fmt=json3`;
+      const subRes = await fetch(subUrl);
+      const subJson = await subRes.json();
 
-    const subRes = await fetch(subUrl);
-    if (!subRes.ok) {
-      return res.status(502).json({ error: "YouTube subtitr faylini yuklab bo'lmadi." });
-    }
-
-    const subJson = await subRes.json();
-    const rawLines = [];
-
-    for (const ev of subJson.events || []) {
-      if (!ev.segs || typeof ev.tStartMs !== "number") continue;
-      const text = ev.segs
-        .map(s => s.utf8 || "")
-        .join("")
-        .replace(/[\r\n]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      if (!text || /^\[.*\]$/.test(text) || /^\(.*\)$/.test(text)) continue;
-
-      const start = Number((ev.tStartMs / 1000).toFixed(2));
-      const dur = Number(((ev.dDurationMs || 3500) / 1000).toFixed(2));
-      const end = Number((start + Math.max(dur, 1.2)).toFixed(2));
-
-      // Bir xil vaqtda takrorlangan qatorlarni birlashtirish
-      const prev = rawLines[rawLines.length - 1];
-      if (prev && Math.abs(prev.start - start) < 0.3) {
-        prev.de = `${prev.de} ${text}`.trim();
-        prev.end = Math.max(prev.end, end);
-      } else {
-        rawLines.push({ start, end, de: text });
+      for (const ev of subJson.events || []) {
+        if (!ev.segs || typeof ev.tStartMs !== "number") continue;
+        const text = ev.segs.map(s => s.utf8 || "").join("").replace(/\s+/g, " ").trim();
+        if (!text || /^\[.*\]$/.test(text)) continue;
+        const start = Number((ev.tStartMs / 1000).toFixed(2));
+        const dur = Number(((ev.dDurationMs || 3500) / 1000).toFixed(2));
+        rawLines.push({ start, end: Number((start + Math.max(dur, 1.2)).toFixed(2)), de: text });
       }
     }
 
     if (rawLines.length === 0) {
-      return res.status(404).json({ error: "Videoda o'qiladigan matnli subtitrlar topilmadi." });
+      return res.status(404).json({ error: "Subtitr matni topilmadi." });
     }
 
-    // Ketma-ket gaplar orasida qora quti bo'shab qolmasligi uchun vaqtlarni silliq ulash
+    // Vaqt oralig'ini silliq ulash
     for (let i = 0; i < rawLines.length - 1; i++) {
-      const nextStart = rawLines[i + 1].start;
-      if (rawLines[i].end > nextStart) {
-        rawLines[i].end = nextStart;
-      } else if (nextStart - rawLines[i].end < 2.5) {
-        rawLines[i].end = nextStart;
+      if (rawLines[i + 1].start - rawLines[i].end < 2.5) {
+        rawLines[i].end = rawLines[i + 1].start;
       }
     }
 
-    // 4. Gemini API orqali barcha gaplarni o'zbek tiliga parallel tarjima qilish
+    // Gemini API orqali o'zbek tiliga tarjima qilish (Vercel 10s timeout bo'lmasligi uchun max 180 ta gap birinchi oqimda)
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(200).json({
-        subtitles: rawLines.map(r => ({ ...r, uz: "Tarjima uchun GEMINI_API_KEY sozlanmagan" }))
+        subtitles: rawLines.map(r => ({ ...r, uz: "GEMINI_API_KEY topilmadi" }))
       });
     }
 
-    const chunkSize = 50;
+    const chunkSize = 60;
     const chunks = [];
     for (let i = 0; i < rawLines.length; i += chunkSize) {
       chunks.push(rawLines.slice(i, i + chunkSize));
     }
 
-    // Vercel timeout bo'lmasligi uchun parallel guruhlar bilan tarjima qilamiz
-    const batchLimit = 6;
-    const fullSubtitles = [];
-
-    for (let b = 0; b < chunks.length; b += batchLimit) {
-      const currentBatch = chunks.slice(b, b + batchLimit);
-
-      const batchResults = await Promise.all(
-        currentBatch.map(async (chunk) => {
-          const numbered = chunk.map((item, idx) => `${idx}: ${item.de}`).join("\n");
-          const prompt = `Sen professional nemis-o'zbek kino tarjimonisan. Quyidagi raqamlangan nemischa gaplarni kontekstga mos, tabiiy va tushunarli o'zbek tiliga tarjima qil.
-Faqat va faqat JSON massiv qaytar: [{"i": 0, "uz": "..."}, ...]. Hech qanday tushuntirish yoki markdown yozma.
+    const translatedChunks = await Promise.all(
+      chunks.map(async (chunk) => {
+        const numbered = chunk.map((item, idx) => `${idx}: ${item.de}`).join("\n");
+        const prompt = `Quyidagi nemischa kino/video gaplarini tabiiy o'zbek tiliga tarjima qil.
+Faqat JSON massiv qaytar: [{"i": 0, "uz": "..."}, ...].
 
 ${numbered}`;
 
-          try {
-            const gRes = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: {
-                    responseMimeType: "application/json",
-                    temperature: 0.2
-                  }
-                })
-              }
-            );
+        try {
+          const gRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+              })
+            }
+          );
+          const gData = await gRes.json();
+          const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+          const parsed = JSON.parse(rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
+          const uzMap = new Map(parsed.map(p => [Number(p.i), String(p.uz || "")]));
+          return chunk.map((line, idx) => ({ ...line, uz: uzMap.get(idx) || line.de }));
+        } catch (e) {
+          return chunk.map(line => ({ ...line, uz: line.de }));
+        }
+      })
+    );
 
-            const gData = await gRes.json();
-            const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-            const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-            const parsed = JSON.parse(cleanedJson);
-            const uzMap = new Map(
-              Array.isArray(parsed) ? parsed.map(p => [Number(p.i), String(p.uz || "")]) : []
-            );
-
-            return chunk.map((line, idx) => ({
-              start: line.start,
-              end: line.end,
-              de: line.de,
-              uz: uzMap.get(idx) || line.de
-            }));
-          } catch (err) {
-            return chunk.map(line => ({
-              start: line.start,
-              end: line.end,
-              de: line.de,
-              uz: line.de
-            }));
-          }
-        })
-      );
-
-      for (const resChunk of batchResults) {
-        fullSubtitles.push(...resChunk);
-      }
-    }
-
-    return res.status(200).json({
-      count: fullSubtitles.length,
-      subtitles: fullSubtitles
-    });
+    return res.status(200).json({ subtitles: translatedChunks.flat() });
   } catch (err) {
-    return res.status(500).json({
-      error: err.message || "Subtitrlarni qayta ishlashda server xatosi"
-    });
+    return res.status(500).json({ error: err.message || "Server xatosi" });
   }
 }
