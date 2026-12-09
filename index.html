@@ -306,7 +306,7 @@
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff;
       font-size: 13.5px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       margin-bottom: 8px;
     }
     .mic-btn.recording {
@@ -785,10 +785,14 @@
 
         <button type="button" id="sprMicBtn" class="btn mic-btn" onclick="toggleSprechenMic()">🎙️ Mikrofon bilan nemischa gapirish</button>
         <div id="sprMicStatus" style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-bottom:8px;">
-          Mikrofon ishlamasa, klaviaturadagi ovozli kiritishdan foydalaning yoki yozing.
+          Mikrofon tugmasini bosing va bemalol gapiring — siz to‘xtatmaguningizcha yozadi!
         </div>
 
-        <textarea id="sprInput" class="tr-textarea" style="min-height:110px;" placeholder="Nemis tilida og‘zaki javobingiz shu yerda ko‘rinadi (yoki qo‘lda yozing)..."></textarea>
+        <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin-bottom:7px; text-align:center;">
+          🎧 Ovoz yozib olindi! AI ustoz haqiqiy ovozingizni eshitib aniq tahlil qiladi.
+        </div>
+
+        <textarea id="sprInput" class="tr-textarea" style="min-height:110px;" placeholder="Gapirgan gaplaringiz shu yerda ko‘rinadi (yoki qo‘lda yozing)..."></textarea>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 10px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="speakMySprechen()">🔊 O‘z javobimni eshitish</button>
@@ -805,6 +809,11 @@
               <span id="sprResScore" style="font-size:13px; font-weight:800; color:var(--success);"></span>
             </div>
             <button class="btn btn-outline btn-sm" onclick="speakSprSample()">🔊 Namuna javobni eshitish</button>
+          </div>
+
+          <div class="sch-section" style="margin-top:0; margin-bottom:8px;">
+            <div class="sch-section-head">🎧 AI eshitgan sizning gaplaringiz</div>
+            <div id="sprRecognizedText" style="font-size:13px; font-weight:700; color:var(--primary); line-height:1.45;"></div>
           </div>
 
           <div id="sprOverallText" style="font-size:13px; line-height:1.45; margin-bottom:8px;"></div>
@@ -1415,7 +1424,7 @@
           words: "~45–60 so‘z",
           title: "Termin verschieben (Uchrashuvni ko‘chirish)",
           plainPrompt: "Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten. Schreiben Sie eine Nachricht: 1. Entschuldigen Sie sich. 2. Erklären Sie den Grund. 3. Machen Sie einen neuen Vorschlag für morgen.",
-          htmlPrompt: `Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten. <span class="sch-uz-hint">(Bugun tushdan keyin dugonangiz Anna bilan kinoga bormoqchi edingiz, lekin ko‘proq ishlashingizga to‘g‘ri kelyapti.)</span><br><br>Schreiben Sie eine Nachricht an Anna:<br>• 1. Entschuldigen Sie sich.<br>• 2. Erklären Sie den Grund.<br>• 3. Machen Sie einen neuen Vorschlag für morgen.`
+          htmlPrompt: `Sie wollen heute Nachmittag mit Ihrer Freundin Anna ins Kino gehen, aber Sie müssen länger arbeiten.<br><br>Schreiben Sie eine Nachricht an Anna:<br>• 1. Entschuldigen Sie sich.<br>• 2. Erklären Sie den Grund.<br>• 3. Machen Sie einen neuen Vorschlag für morgen.`
         },
         {
           exam: "Goethe A2 • Teil 2 (Tabrik va savol)",
@@ -1642,9 +1651,16 @@
       });
     }
 
+    // ==================== SPRECHEN AI (CONTINUOUS MIC + REAL AUDIO) ====================
     let lastSprSample = "";
     let recognition = null;
     let isRecording = false;
+    let userStoppedRecording = false;
+    let baseTranscript = "";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudioBase64 = "";
+    let recordedAudioMime = "audio/webm";
     const rewardedSprechen = new Set();
 
     function renderSprechenTask() {
@@ -1674,6 +1690,7 @@
     }
 
     function nextSprechenTask() {
+      stopAllRecording();
       idxMap.spr++;
       renderSprechenTask();
     }
@@ -1684,85 +1701,157 @@
     }
 
     function clearSprechen() {
+      stopAllRecording();
       document.getElementById("sprInput").value = "";
       document.getElementById("sprResultBox").style.display = "none";
       document.getElementById("sprErrorMsg").style.display = "none";
+      document.getElementById("sprAudioReadyBadge").style.display = "none";
+      recordedAudioBase64 = "";
       lastSprSample = "";
     }
 
-    function toggleSprechenMic() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function stopAllRecording() {
+      userStoppedRecording = true;
+      isRecording = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      const btn = document.getElementById("sprMicBtn");
+      btn.classList.remove("recording");
+      btn.textContent = "🎙️ Mikrofon bilan nemischa gapirish";
+    }
+
+    async function toggleSprechenMic() {
       const statusEl = document.getElementById("sprMicStatus");
       const btn = document.getElementById("sprMicBtn");
 
-      if (!SpeechRec) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Bu brauzerda to‘g‘ridan-to‘g‘ri mikrofon qo‘llab-quvvatlanmaydi — klaviaturadagi mikrofondan foydalaning yoki yozing.";
+      if (isRecording) {
+        stopAllRecording();
+        statusEl.style.color = "var(--text-muted)";
+        statusEl.textContent = "Yozish to‘xtatildi. Endi «AI Ustozga tekshirtirish» tugmasini bosing.";
         return;
       }
 
-      if (isRecording && recognition) {
-        recognition.stop();
-        return;
+      userStoppedRecording = false;
+      isRecording = true;
+      recordedAudioBase64 = "";
+      document.getElementById("sprAudioReadyBadge").style.display = "none";
+
+      btn.classList.add("recording");
+      btn.textContent = "⏹️ Gapirib bo‘ldim (To‘xtatish)";
+      statusEl.style.color = "var(--primary)";
+      statusEl.textContent = "Mikrofon yoqildi — bemalol gapiring, to‘xtab qolsangiz ham o‘chmaydi...";
+
+      // 1. Real ovozni yozib olish (AI aniq eshitishi uchun)
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          recordedAudioMime = mediaRecorder.mimeType || "audio/webm";
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(track => track.stop());
+            if (audioChunks.length > 0) {
+              const blob = new Blob(audioChunks, { type: recordedAudioMime });
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const res = reader.result || "";
+                const commaIdx = res.indexOf(",");
+                if (commaIdx !== -1) {
+                  recordedAudioBase64 = res.slice(commaIdx + 1);
+                  document.getElementById("sprAudioReadyBadge").style.display = "block";
+                }
+              };
+              reader.readAsDataURL(blob);
+            }
+          };
+
+          mediaRecorder.start();
+        } catch (err) {
+          console.log("MediaRecorder ruxsati yo'q:", err);
+        }
       }
 
-      try {
+      // 2.Jonli matnga aylantirish (uzluksiz rejimda)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        baseTranscript = document.getElementById("sprInput").value.trim();
         recognition = new SpeechRec();
         recognition.lang = "de-DE";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-          isRecording = true;
-          btn.classList.add("recording");
-          btn.textContent = "⏹️ Yozib olinmoqda... (To‘xtatish uchun bosing)";
-          statusEl.style.color = "var(--primary)";
-          statusEl.textContent = "Nemis tilida gapiring...";
-        };
+        recognition.continuous = true;
+        recognition.interimResults = true;
 
         recognition.onresult = (event) => {
-          const transcript = event.results[0][0].transcript;
-          const inp = document.getElementById("sprInput");
-          inp.value = (inp.value.trim() ? inp.value.trim() + " " : "") + transcript;
-        };
-
-        recognition.onerror = () => {
-          statusEl.style.color = "var(--danger)";
-          statusEl.textContent = "Mikrofon ruxsati berilmadi — javobingizni matn maydoniga yozing yoki klaviatura mikrofonidan foydalaning.";
+          let finalPart = "";
+          let interimPart = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalPart += t + " ";
+            } else {
+              interimPart += t;
+            }
+          }
+          const combined = [baseTranscript, finalPart.trim(), interimPart.trim()]
+            .filter(Boolean)
+            .join(" ")
+            .replace(/\*+/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          document.getElementById("sprInput").value = combined;
         };
 
         recognition.onend = () => {
-          isRecording = false;
-          btn.classList.remove("recording");
-          btn.textContent = "🎙️ Mikrofon bilan nemischa gapirish";
-          if (statusEl.style.color !== "var(--danger)") {
-            statusEl.style.color = "var(--text-muted)";
-            statusEl.textContent = "Matn tayyor! Endi «AI Ustozga tekshirtirish» tugmasini bosing.";
+          // Foydalanuvchi o'zi to'xtatmagan bo'lsa, mikrofonni avtomatik qayta ulash!
+          if (!userStoppedRecording && isRecording) {
+            baseTranscript = document.getElementById("sprInput").value.trim();
+            try { recognition.start(); } catch (e) {}
           }
         };
 
-        recognition.start();
-      } catch (e) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mikrofon ishga tushmadi — javobni matn maydoniga yozing.";
+        recognition.onerror = (e) => {
+          if (e.error === "not-allowed") {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "Mikrofonga ruxsat berilmadi — javobingizni matn maydoniga yozing.";
+            stopAllRecording();
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (e) {}
       }
     }
 
     async function runSprechenCheck() {
+      if (isRecording) {
+        stopAllRecording();
+        await new Promise(r => setTimeout(r, 350));
+      }
+
       const text = document.getElementById("sprInput").value.trim();
       const errBox = document.getElementById("sprErrorMsg");
       const resBox = document.getElementById("sprResultBox");
       const btn = document.getElementById("sprSubmitBtn");
 
-      if (!text || text.length < 3) {
-        errBox.textContent = "Iltimos, avval nemis tilida gapiring yoki kamida 1–2 ta gap yozing.";
+      if (!text && !recordedAudioBase64) {
+        errBox.textContent = "Iltimos, avval mikrofonga nemischa gapiring yoki javobingizni yozing.";
         errBox.style.display = "block";
         return;
       }
 
       errBox.style.display = "none";
       btn.disabled = true;
-      btn.textContent = "⏳ AI ustoz nutqingizni tahlil qilmoqda...";
+      btn.textContent = "⏳ AI ustoz ovozingizni eshitib tahlil qilmoqda...";
 
       const task = sprechenTasksByLevel[state.level][idxMap.spr % sprechenTasksByLevel[state.level].length];
 
@@ -1772,6 +1861,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text,
+            audioBase64: recordedAudioBase64,
+            audioMime: recordedAudioMime,
             level: state.level,
             examType: task.exam,
             taskTitle: task.title,
@@ -1782,6 +1873,13 @@
         const data = await response.json();
         if (!response.ok || data.error || !data.sample_answer) {
           throw new Error(data.error || "Tahlil olinmadi. Qayta urinib ko‘ring.");
+        }
+
+        if (data.recognized_speech) {
+          document.getElementById("sprRecognizedText").textContent = data.recognized_speech;
+          document.getElementById("sprInput").value = data.recognized_speech;
+        } else {
+          document.getElementById("sprRecognizedText").textContent = text;
         }
 
         document.getElementById("sprResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
@@ -1821,7 +1919,8 @@
         document.getElementById("sprSampleText").textContent = data.sample_answer;
         resBox.style.display = "block";
 
-        const rKey = `spr:${state.level}:${text.slice(0, 50).toLowerCase()}`;
+        const basis = (data.recognized_speech || text || "audio").slice(0, 50).toLowerCase();
+        const rKey = `spr:${state.level}:${basis}`;
         if (!rewardedSprechen.has(rKey)) {
           rewardedSprechen.add(rKey);
           state.sprechenDone = (state.sprechenDone || 0) + 1;
@@ -1841,6 +1940,7 @@
       if (lastSprSample) speakWord(lastSprSample);
     }
 
+    // ==================== TRENAJYOR LOGIC ====================
     let currentNoun = nounsByLevel.A1[0];
     function renderNoun() {
       const list = nounsByLevel[state.level];
@@ -1966,6 +2066,7 @@
     function nextVerb() { idxMap.verb++; renderVerb(); }
     function speakVerb() { speakWord(verbsByLevel[state.level][idxMap.verb % verbsByLevel[state.level].length].title); }
 
+    // ==================== SCHREIBEN AI LOGIC ====================
     let schMode = "guided";
     let lastSchImproved = "";
     const rewardedSchreiben = new Set();
@@ -2117,6 +2218,7 @@
       if (lastSchImproved) speakWord(lastSchImproved);
     }
 
+    // ==================== 30-QUESTION LEVEL TEST ====================
     const testQuestions = [
       { q: "1. Hallo! Wie ___ du?", opts: ["heiße", "heißt", "heißen"], ans: 1 },
       { q: "2. Ich ___ aus Usbekistan.", opts: ["komme", "kommst", "kommt"], ans: 0 },
@@ -2226,6 +2328,7 @@
       renderTest();
     }
 
+    // ==================== AI TRANSLATOR LOGIC ====================
     let transDir = "auto";
     let lastTransData = null;
     const rewardedTranslations = new Set();
