@@ -407,7 +407,6 @@
     .option-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--success); color: var(--success); }
     .option-btn.wrong { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: var(--danger); }
 
-    /* AI Translator & Schreiben Styles */
     .tr-textarea {
       width: 100%;
       min-height: 105px;
@@ -521,7 +520,6 @@
     }
     .mistake-card:last-child { margin-bottom: 0; }
 
-    /* Bottom Nav safely above any badge */
     .bottom-nav {
       position: fixed;
       bottom: 46px;
@@ -665,7 +663,7 @@
         </div>
       </div>
 
-      <!-- Existing Textbooks Direct In-WebApp Links -->
+      <!-- Textbooks -->
       <div class="card">
         <div class="section-title"><span>📚 Momente Darsliklar Bazasi</span></div>
         <a class="book-row" href="https://telc-imtihon-a1.netlify.app">
@@ -709,7 +707,6 @@
         <button class="seg-tab" id="tab-verbs" onclick="openTrainer('verbs')">🔄 Fe’llar</button>
       </div>
 
-      <!-- Sniper -->
       <div id="trainer-sniper" class="card sniper-card">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted);">
           <span>Daraja: <b class="dyn-lvl">A1</b> • To‘g‘ri artiklni tanlang</span>
@@ -726,7 +723,6 @@
         <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="saveNounToStar()">⭐ Lug‘atimga saqlash</button>
       </div>
 
-      <!-- Satzbau -->
       <div id="trainer-satzbau" class="card" style="display:none;">
         <div class="section-title">
           <span>🧩 Gapni to‘g‘ri tartibda tuzing (<span class="dyn-lvl">A1</span>)</span>
@@ -742,7 +738,6 @@
         <div class="feedback-msg" id="satzFeedback"></div>
       </div>
 
-      <!-- Irregular Verbs -->
       <div id="trainer-verbs" class="card" style="display:none;">
         <div class="section-title">
           <span>🔄 Noto‘g‘ri fe’llar (<span class="dyn-lvl">A1</span>)</span>
@@ -770,7 +765,6 @@
         <button class="seg-tab" id="ptab-test" onclick="openPracticeTab('test')">🎓 Test (30)</button>
       </div>
 
-      <!-- SCHREIBEN AI TAB -->
       <div id="practice-schreiben" class="card">
         <div class="section-title">
           <span>✍️ Schreiben AI Ustoz (<span class="dyn-lvl">A1</span>)</span>
@@ -782,7 +776,6 @@
           <button class="seg-tab" id="sch-mode-free" onclick="setSchreibenMode('free')">📝 O‘z matnimni tekshirish</button>
         </div>
 
-        <!-- Guided Exam Task Card -->
         <div id="schGuidedBox" class="sch-task-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
             <span id="schTaskBadge" class="sch-tag">telc / Goethe</span>
@@ -792,7 +785,6 @@
           <div id="schTaskBody" class="sch-body"></div>
         </div>
 
-        <!-- Free Mode Hint -->
         <div id="schFreeHint" class="sch-task-box" style="display:none;">
           <div class="sch-tag">Erkin rejim (E-Mail / Xat / Forum kommenti)</div>
           <div class="sch-body">
@@ -821,7 +813,6 @@
 
         <div id="schErrorMsg" class="feedback-msg" style="color:var(--danger); display:none;"></div>
 
-        <!-- AI Evaluation Output -->
         <div id="schResultBox" class="tr-result-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
             <div>
@@ -856,7 +847,6 @@
         </div>
       </div>
 
-      <!-- DIALOGS TAB -->
       <div id="practice-dialog" class="card" style="display:none;">
         <div class="section-title">
           <span id="dialogSceneTitle"></span>
@@ -868,7 +858,6 @@
         <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="nextDialog()">Keyingi vaziyat →</button>
       </div>
 
-      <!-- 30-QUESTION LEVEL TEST TAB -->
       <div id="practice-test" class="card" style="display:none;">
         <div class="section-title">
           <span>🎓 Rasmiy Daraja Testi (A1–B2)</span>
@@ -883,7 +872,7 @@
       </div>
     </div>
 
-    <!-- PAGE 4: AI TRANSLATOR (DE <-> UZ) -->
+    <!-- PAGE 4: AI TRANSLATOR -->
     <div id="page-translator" class="page">
       <div class="card">
         <div class="section-title">
@@ -913,7 +902,6 @@
 
         <div id="trErrorMsg" class="feedback-msg" style="color:var(--danger); display:none;"></div>
 
-        <!-- Result Box -->
         <div id="trResultBox" class="tr-result-box">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
             <div>
@@ -971,10 +959,8 @@
     </div>
   </div>
 
-  <!-- Hidden reusable audio player for Telegram WebView -->
   <audio id="ttsPlayer" preload="none" referrerpolicy="no-referrer"></audio>
 
-  <!-- BOTTOM NAVIGATION -->
   <div class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="switchPage('home')">
       <span class="ico">🏠</span><span>Asosiy</span>
@@ -1019,7 +1005,6 @@
       }
     }
 
-    // Navigation history stack + Global Back & Exit Buttons
     let pageHistory = ["home"];
     let currentPage = "home";
 
@@ -1085,7 +1070,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Unlock WebView audio on first user tap
     let audioUnlocked = false;
     function unlockWebViewAudio() {
       if (audioUnlocked) return;
@@ -1101,7 +1085,6 @@
     document.addEventListener("touchstart", unlockWebViewAudio, { passive: true });
     document.addEventListener("click", unlockWebViewAudio, { passive: true });
 
-    // Telegram WebView & Desktop compatible German TTS player
     function speakWord(text) {
       if (!text) return;
       unlockWebViewAudio();
@@ -1145,7 +1128,6 @@
       } catch (e) {}
     }
 
-    // Real Date Streak & Daily Reset Logic
     const todayStr = new Date().toISOString().slice(0, 10);
     const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
@@ -1197,7 +1179,6 @@
       B2: "B2 Yuqori"
     };
 
-    // ==================== SCHREIBEN TASKS BY LEVEL (A1 - B2) ====================
     const schreibenTasksByLevel = {
       A1: [
         {
@@ -1592,7 +1573,7 @@
       });
     }
 
-    // ==================== SCHREIBEN AI LOGIC ====================
+    // ==================== SCHREIBEN AI LOGIC (/api/schreiben) ====================
     let schMode = "guided";
     let lastSchImproved = "";
     const rewardedSchreiben = new Set();
@@ -1672,7 +1653,7 @@
       const currentTask = list[idxMap.sch % list.length];
 
       try {
-        const response = await fetch("/.netlify/functions/schreiben", {
+        const response = await fetch("/api/schreiben", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1933,7 +1914,7 @@
       renderTest();
     }
 
-    // ==================== AI TRANSLATOR LOGIC ====================
+    // ==================== AI TRANSLATOR LOGIC (/api/translate) ====================
     let transDir = "auto";
     let lastTransData = null;
     const rewardedTranslations = new Set();
@@ -1976,7 +1957,7 @@
       btn.textContent = "⏳ Tarjima qilinmoqda...";
 
       try {
-        const response = await fetch("/.netlify/functions/translate", {
+        const response = await fetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, direction: transDir })
