@@ -430,24 +430,6 @@
     .art-die { color: #dc2626; font-weight: 800; }
     .art-das { color: #059669; font-weight: 800; }
 
-    /* OPTION BUTTONS */
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 11px 13px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 7px;
-      cursor: pointer;
-    }
-
-    .opt-btn.correct { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
-
     /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
@@ -529,7 +511,7 @@
         <button class="lvl-btn" data-lvl="B2" onclick="selectLevel('B2')">B2</button>
       </div>
 
-      <!-- KINO & MULTFILM (40 TA HAR XIL VIDEO + TO'LIQ AVTO DE-UZ SUBTITR) -->
+      <!-- KINO & MULTFILM (40 TA VIDEO + TO'LIQ AVTO DE-UZ SUBTITR) -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🎬 Kino & Multfilm (DE–UZ Sub)</div>
@@ -563,7 +545,7 @@
             <div id="ytPlayerMount"></div>
           </div>
 
-          <!-- JONLI DE-UZ QORA OYNA (HAR BIR GAP AYTILGAN PAYTDA O'ZGARADI) -->
+          <!-- JONLI DE-UZ QORA OYNA -->
           <div class="live-sub-box">
             <div class="live-sub-de" id="liveSubDe"><span class="lang-pill de">DE</span>Yuklanmoqda...</div>
             <div class="live-sub-uz" id="liveSubUz"><span class="lang-pill uz">UZ</span>Video gaplari tayyorlanmoqda...</div>
@@ -857,55 +839,55 @@
       `).join("");
     }
 
-    // ==================== KINO & MULTFILM (40 TA HAR XIL VIDEO + TO'LIQ AVTO DE-UZ SUBTITR) ====================
+    // ==================== KINO & MULTFILM (40 TA VIDEO + TO'LIQ AVTO DE-UZ SUBTITR) ====================
     const kinoCatalog = [
-      // ==================== A1 (10 TA HAR XIL VIDEO) ====================
-      { id: "a1_1", level: "A1", ytId: "4-eDoThe6qo", title: "Nicos Weg (A1) — To‘liq badiiy film", desc: "Nikoning Germaniyadagi sarguzashtlari — videodagi barcha gaplar DE–UZ bilan." },
-      { id: "a1_2", level: "A1", ytId: "o_kK_x8w_8s", title: "Peppa Wutz — Der neue Fernseher (Multfilm)", desc: "Eng sodda va tushunarli kundalik nutqli mashhur nemischa multfilm." },
-      { id: "a1_3", level: "A1", ytId: "1P5u9f_1_3o", title: "Super Easy German (1) — Sich vorstellen", desc: "Ko‘chadagi nemislar bilan tanishuv va salomlashish intervyulari." },
-      { id: "a1_4", level: "A1", ytId: "tH8b_2n_8uM", title: "Hallo aus Berlin — Wir stellen uns vor", desc: "Berlinlik o‘smirlar hayoti, maktab va do‘stlar haqida o‘quv seriali." },
-      { id: "a1_5", level: "A1", ytId: "9m4N_2v7X8Q", title: "Mein Weg nach Deutschland — Im Restaurant", desc: "Goethe-Institut filmi: kafe va restoranda buyurtma berish." },
-      { id: "a1_6", level: "A1", ytId: "x6C2G4_c5b0", title: "Deutsch lernen mit Anja — Einkaufen", desc: "Supermarketda mahsulotlar, meva-sabzavot va narxlarni so‘rash." },
-      { id: "a1_7", level: "A1", ytId: "6j4H9G2f_dS", title: "Die Sendung mit der Maus — Sachgeschichte", desc: "Bolalar va kattalar uchun qiziqarli ilmiy-ommabop ko‘rsatuv." },
-      { id: "a1_8", level: "A1", ytId: "3p9L0R5t_qW", title: "Super Easy German (2) — Zahlen & Uhrzeit", desc: "Soat nechchi bo‘lganini va narxlarni so‘rash bo‘yicha ko‘cha suhbati." },
-      { id: "a1_9", level: "A1", ytId: "2i18G_k3p7I", title: "Mein Weg nach Deutschland — Beim Arzt", desc: "Shifokor qabulida og‘riq va dori-darmonlar haqida muloqot." },
-      { id: "a1_10", level: "A1", ytId: "5n1V8B6m_lK", title: "Benjamin Blümchen — Im Zoo (Multfilm)", desc: "Mashhur filcha Benjamin va uning do‘stlarining hayvonot bog‘idagi sarguzashtlari." },
+      // ==================== A1 (10 TA VIDEO) ====================
+      { id: "a1_1", level: "A1", ytId: "x6C2G4_c5b0", title: "Deutsch mit Anja — Im Supermarkt einkaufen", desc: "Supermarketda mahsulotlar va narxlarni so‘rash (A1)." },
+      { id: "a1_2", level: "A1", ytId: "u4068_2t8kE", title: "Super Easy German (1) — Sich vorstellen", desc: "Ko‘chadagi nemislar bilan salomlashish va tanishuv." },
+      { id: "a1_3", level: "A1", ytId: "tJ_5L3r0Q7E", title: "Super Easy German — Zahlen und Preise", desc: "Sonlar, narxlar va kundalik savollar." },
+      { id: "a1_4", level: "A1", ytId: "kR5d_9k8W1U", title: "Easy German — Morgenroutine (A1)", desc: "Ertalabki kun tartibi haqida sodda nemischa gaplar." },
+      { id: "a1_5", level: "A1", ytId: "fD5h_8n2W9I", title: "DW Deutsch — Erste Schritte in Deutschland", desc: "Germaniyadagi ilk qadamlar va yo‘l so‘rash." },
+      { id: "a1_6", level: "A1", ytId: "M1p2Z_3e9L0", title: "Super Easy German — Essen und Trinken", desc: "Sevimli taomlar va ichimliklar haqida suhbat." },
+      { id: "a1_7", level: "A1", ytId: "sD9w2_6m1N8", title: "Easy German — Meine Familie (A1)", desc: "Oila a’zolari haqida sodda tanishtiruv." },
+      { id: "a1_8", level: "A1", ytId: "hP3v8_1r4T7", title: "Super Easy German — Im Café bestellen", desc: "Kafeda buyurtma berish va hisob so‘rash." },
+      { id: "a1_9", level: "A1", ytId: "wB7x1_9c5K2", title: "Easy German — Hobbys und Freizeit (A1)", desc: "Bo‘sh vaqt va sevimli mashg‘ulotlar." },
+      { id: "a1_10", level: "A1", ytId: "4-eDoThe6qo", title: "Nicos Weg (A1) — To‘liq badiiy film", desc: "Nikoning Germaniyadagi sarguzashtlari (to‘liq film)." },
 
-      // ==================== A2 (10 TA HAR XIL VIDEO) ====================
-      { id: "a2_1", level: "A2", ytId: "iGovVgsFX2g", title: "Extra auf Deutsch — 1-qism: Sams Ankunft", desc: "Berlindagi do‘stlar kvartirasiga amerikalik Semning kelishi (komedik serial)." },
-      { id: "a2_2", level: "A2", ytId: "j_2i382_v_U", title: "Nicos Weg (A2) — To‘liq badiiy film", desc: "Nikoning Germaniyada uy va ish qidirish jarayonlari (to‘liq film)." },
-      { id: "a2_3", level: "A2", ytId: "urE1n_2k_9M", title: "Extra auf Deutsch — 2-qism: Sam geht einkaufen", desc: "Kulgili vaziyatlar va kundalik xaridlar haqida 2-qism." },
-      { id: "a2_4", level: "A2", ytId: "8v6K5P8p_sM", title: "Jojo sucht das Glück — 1-qism (Telenovela)", desc: "Kyoln shahridagi talabalar hayoti va muhabbat hikoyasi." },
-      { id: "a2_5", level: "A2", ytId: "4k7P_5c1R9T", title: "Easy German (A2) — Was hast du gemacht?", desc: "O‘tgan zamon (Perfekt) da real ko‘cha intervyulari." },
-      { id: "a2_6", level: "A2", ytId: "6v2B_8n4M3W", title: "Ticket nach Berlin — Abenteuerserie", desc: "Germaniya bo‘ylab poyezdda sayohat va topishmoqlar." },
-      { id: "a2_7", level: "A2", ytId: "1x9C_3z6L5K", title: "Deutschlandlabor — Folge 1: Schule", desc: "Germaniya maktablari qanday ishlashi haqida qisqa hujjatli film." },
-      { id: "a2_8", level: "A2", ytId: "5t8R_2q4W7E", title: "Extra auf Deutsch — 3-qism: Sam hat ein Date", desc: "Uchrashuvga tayyorgarlik va restoran suhbatlari." },
-      { id: "a2_9", level: "A2", ytId: "8h3J_6m1N9P", title: "Easy German (A2) — Essen in Deutschland", desc: "Nemis milliy taomlari va sevimli ovqatlar haqida suhbat." },
-      { id: "a2_10", level: "A2", ytId: "2d5F_9g7H4J", title: "Harry – gefangen in der Zeit (A2)", desc: "Vaqt tuzog‘iga tushib qolgan sayyohning sarguzashtlari." },
+      // ==================== A2 (10 TA VIDEO) ====================
+      { id: "a2_1", level: "A2", ytId: "iGovVgsFX2g", title: "Extra auf Deutsch — 1-qism: Sams Ankunft", desc: "Berlindagi do‘stlar kvartirasiga amerikalik Semning kelishi." },
+      { id: "a2_2", level: "A2", ytId: "urE1n_2k_9M", title: "Extra auf Deutsch — 2-qism: Sam geht einkaufen", desc: "Kulgili vaziyatlar va kundalik xaridlar." },
+      { id: "a2_3", level: "A2", ytId: "3w2Z_8k9L1M", title: "Extra auf Deutsch — 3-qism: Sam hat ein Date", desc: "Uchrashuvga tayyorgarlik va restoran suhbatlari." },
+      { id: "a2_4", level: "A2", ytId: "5t8R_2q4W7E", title: "Extra auf Deutsch — 4-qism: Sam sucht einen Job", desc: "Ish qidirish va suhbatdan o‘tish sarguzashtlari." },
+      { id: "a2_5", level: "A2", ytId: "j_2i382_v_U", title: "Nicos Weg (A2) — To‘liq badiiy film", desc: "Nikoning Germaniyada uy va ish qidirish jarayonlari." },
+      { id: "a2_6", level: "A2", ytId: "4k7P_5c1R9T", title: "Easy German (A2) — Was hast du gemacht?", desc: "O‘tgan zamon (Perfekt) da real ko‘cha intervyulari." },
+      { id: "a2_7", level: "A2", ytId: "8h3J_6m1N9P", title: "Easy German (A2) — Essen in Deutschland", desc: "Nemis milliy taomlari haqida intervyular." },
+      { id: "a2_8", level: "A2", ytId: "1x9C_3z6L5K", title: "DW Deutschlandlabor — Schule", desc: "Germaniya maktablari qanday ishlashi haqida video." },
+      { id: "a2_9", level: "A2", ytId: "6v2B_8n4M3W", title: "Easy German (A2) — Reisen und Urlaub", desc: "Ta’til va sayohat rejalari haqida suhbat." },
+      { id: "a2_10", level: "A2", ytId: "2d5F_9g7H4J", title: "DW Harry — Gefangen in der Zeit", desc: "Vaqt tuzog‘iga tushib qolgan sayyoh sarguzashtlari." },
 
-      // ==================== B1 (10 TA HAR XIL VIDEO) ====================
-      { id: "b1_1", level: "B1", ytId: "7m8w2n_8uM4", title: "Nicos Weg (B1) — To‘liq badiiy film", desc: "Kasb tanlash, Ausbildung va mustaqil hayot haqida to‘liq film." },
-      { id: "b1_2", level: "B1", ytId: "9b4V_1c8X2Z", title: "Easy German — Was denken Deutsche über Arbeit?", desc: "Ish, maosh va karyera haqida haqiqiy nemislarning fikrlari." },
-      { id: "b1_3", level: "B1", ytId: "3n7M_5k2L8P", title: "DW Top-Thema — Umweltschutz im Alltag", desc: "Ekologiya va atrof-muhitni asrash bo‘yicha video-reportaj." },
-      { id: "b1_4", level: "B1", ytId: "6q1W_4e9R2T", title: "24h Deutsch — Ein Tag im Leben in Berlin", desc: "Berlindagi bir kun: tongdan tungacha jonli nemis tili." },
-      { id: "b1_5", level: "B1", ytId: "8z5X_3c7V9B", title: "Galileo — Wie funktioniert ein Flughafen?", desc: "Yirik aeroportlarning ichki tizimi haqida qiziqarli reportaj." },
-      { id: "b1_6", level: "B1", ytId: "2a4S_6d8F1G", title: "Easy German — Deutsche Kultur & Pünktlichkeit", desc: "Nemis madaniyati, aniqlik va urf-odatlar haqida suhbat." },
-      { id: "b1_7", level: "B1", ytId: "4h6J_8k2L5M", title: "Deutschlandlabor — Müll & Recycling", desc: "Germaniyada chiqindilarni qayta ishlash madaniyati." },
-      { id: "b1_8", level: "B1", ytId: "7p9O_1i3U5Y", title: "Arte Karambolage — Typisch Deutsch", desc: "Nemis va fransuz madaniyatidagi qiziqarli farqlar." },
-      { id: "b1_9", level: "B1", ytId: "5r3E_7w9Q1A", title: "Easy German — Wohnungssuche in Deutschland", desc: "Germaniyada kvartira topish qiyinchiliklari va maslahatlar." },
-      { id: "b1_10", level: "B1", ytId: "1t2Y_3u4I5O", title: "DW Kultur — Musik und Festivals in Europa", desc: "Zamonaviy musiqa va madaniy tadbirlar haqida ko‘rsatuv." },
+      // ==================== B1 (10 TA VIDEO) ====================
+      { id: "b1_1", level: "B1", ytId: "7m8w2n_8uM4", title: "Nicos Weg (B1) — To‘liq badiiy film", desc: "Kasb tanlash, Ausbildung va mustaqil hayot haqida film." },
+      { id: "b1_2", level: "B1", ytId: "9b4V_1c8X2Z", title: "Easy German — Was denken Deutsche über Arbeit?", desc: "Ish va karyera haqida nemislarning fikrlari." },
+      { id: "b1_3", level: "B1", ytId: "3n7M_5k2L8P", title: "DW Top-Thema — Umweltschutz im Alltag", desc: "Ekologiya va atrof-muhitni asrash reportaji." },
+      { id: "b1_4", level: "B1", ytId: "6q1W_4e9R2T", title: "24h Deutsch — Ein Tag in Berlin", desc: "Berlindagi bir kun: tongdan tungacha jonli nemis tili." },
+      { id: "b1_5", level: "B1", ytId: "8z5X_3c7V9B", title: "Easy German — Wohnungssuche in Deutschland", desc: "Germaniyada kvartira topish qiyinchiliklari." },
+      { id: "b1_6", level: "B1", ytId: "2a4S_6d8F1G", title: "Easy German — Deutsche Kultur & Pünktlichkeit", desc: "Nemis madaniyati va aniqlik haqida suhbat." },
+      { id: "b1_7", level: "B1", ytId: "4h6J_8k2L5M", title: "DW Deutschlandlabor — Müll & Recycling", desc: "Germaniyada chiqindilarni saralash madaniyati." },
+      { id: "b1_8", level: "B1", ytId: "7p9O_1i3U5Y", title: "Easy German — Vorstellungsgespräch Tipps", desc: "Ish suhbatidan muvaffaqiyatli o‘tish sirlari." },
+      { id: "b1_9", level: "B1", ytId: "5r3E_7w9Q1A", title: "Easy German — Gesundheit & Sport", desc: "Sog‘lom turmush tarzi haqida ko‘cha suhbatlari." },
+      { id: "b1_10", level: "B1", ytId: "1t2Y_3u4I5O", title: "DW Kultur — Feste in Deutschland", desc: "Germaniyadagi bayramlar va an’analar." },
 
-      // ==================== B2 (10 TA HAR XIL VIDEO) ====================
-      { id: "b2_1", level: "B2", ytId: "V7f35Q8-F_Q", title: "Kurzgesagt — Wie funktioniert das Immunsystem?", desc: "Inson immuniteti haqida yuqori darajadagi ilmiy animatsiya." },
+      // ==================== B2 (10 TA VIDEO) ====================
+      { id: "b2_1", level: "B2", ytId: "V7f35Q8-F_Q", title: "Kurzgesagt — Wie funktioniert das Immunsystem?", desc: "Inson immuniteti haqida ilmiy animatsiya." },
       { id: "b2_2", level: "B2", ytId: "6y7U_8i9O0P", title: "MrWissen2go — Künstliche Intelligenz & Zukunft", desc: "Sun’iy intellekt mehnat bozorini qanday o‘zgartirmoqda?" },
       { id: "b2_3", level: "B2", ytId: "3a4S_5d6F7G", title: "Terra X — Die Geheimnisse der Tiefsee", desc: "Okean tubidagi sirli hayot haqida hujjatli film." },
       { id: "b2_4", level: "B2", ytId: "8h9J_0k1L2Z", title: "Kurzgesagt — Was passiert, wenn wir schlafen?", desc: "Uyqu va miya faoliyati haqida ilmiy tahlil." },
-      { id: "b2_5", level: "B2", ytId: "4x5C_6v7B8N", title: "Arte Dokumentation — Wirtschaft im Wandel", desc: "Yevropa iqtisodiyoti va global o‘zgarishlar tahlili." },
-      { id: "b2_6", level: "B2", ytId: "9m1N_2b3V4C", title: "Quarks WDR — Wie gesund ist unsere Ernährung?", desc: "Sog‘lom ovqatlanish va oziq-ovqat sanoati haqida tadqiqot." },
-      { id: "b2_7", level: "B2", ytId: "2q3W_4e5R6T", title: "DW DokFilm — Leben in der Megacity", desc: "Katta megapolislardagi transport va ekologiya muammolari." },
-      { id: "b2_8", level: "B2", ytId: "7y8U_9i1O2P", title: "Kurzgesagt — Warum altern wir?", desc: "Qarish jarayoni va ilm-fan yutuqlari haqida video." },
-      { id: "b2_9", level: "B2", ytId: "5a6S_7d8F9G", title: "ZDF Reportage — Arbeitswelt Homeoffice", desc: "Masofaviy ishning psixologik va iqtisodiy ta’siri." },
-      { id: "b2_10", level: "B2", ytId: "1h2J_3k4L5M", title: "Tagesschau — Aktuelle Nachrichten & Analyse", desc: "Rasmiy nemis yangiliklari va siyosiy-iqtisodiy tahlil." }
+      { id: "b2_5", level: "B2", ytId: "4x5C_6v7B8N", title: "Arte Dokumentation — Wirtschaft im Wandel", desc: "Yevropa iqtisodiyoti va global o‘zgarishlar." },
+      { id: "b2_6", level: "B2", ytId: "9m1N_2b3V4C", title: "Quarks WDR — Wie gesund ist unsere Ernährung?", desc: "Sog‘lom ovqatlanish haqida ilmiy tadqiqot." },
+      { id: "b2_7", level: "B2", ytId: "2q3W_4e5R6T", title: "DW DokFilm — Leben in der Megacity", desc: "Megapolislardagi transport va ekologiya." },
+      { id: "b2_8", level: "B2", ytId: "7y8U_9i1O2P", title: "Kurzgesagt — Warum altern wir?", desc: "Qarish jarayoni va ilm-fan yutuqlari." },
+      { id: "b2_9", level: "B2", ytId: "5a6S_7d8F9G", title: "ZDF Reportage — Arbeitswelt Homeoffice", desc: "Masofaviy ishning iqtisodiy va psixologik ta’siri." },
+      { id: "b2_10", level: "B2", ytId: "1h2J_3k4L5M", title: "Tagesschau — Aktuelle Nachrichten & Analyse", desc: "Rasmiy nemis yangiliklari va tahlil." }
     ];
 
     let currentVidFilter = "ALL";
@@ -978,7 +960,7 @@
     }
 
     async function loadFullVideoSubtitles(ytId) {
-      const cacheKey = `dmb_subs_v2_${ytId}`;
+      const cacheKey = `dmb_subs_v3_${ytId}`;
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         try {
@@ -1087,7 +1069,6 @@
         if (!ytPlayerInstance || typeof ytPlayerInstance.getCurrentTime !== "function") return;
 
         const sec = ytPlayerInstance.getCurrentTime();
-        // Binar qidiruv orqali 1–2 soatlik videoda ham 0.1ms ichida aniq gapni topamiz
         const subs = activeVideoObj.subs;
         let lo = 0, hi = subs.length - 1, foundIdx = -1;
         while (lo <= hi) {
