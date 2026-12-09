@@ -31,7 +31,7 @@ Imtihon savoli: ${taskPrompt}
 ${text ? `Brauzer taxminiy yozib olgan matn: """${text}"""` : ""}
 
 MUHIM QOIDALAR:
-1. Agar audio yuborilgan bo'lsa, birinchi navbatda AUDIONI DIQQAT BILAN ESHITING (chunki brauzer matni ba'zan noto'g'ri yozishi yoki "***" qo'yishi mumkin). O'quvchi aynan nima deganini "recognized_speech" maydoniga to'g'ri nemischa yozuvda yozing.
+1. Agar audio yuborilgan bo'lsa, birinchi navbatda AUDIONI DIQQAT BILAN ESHITING. O'quvchi aynan nima deganini "recognized_speech" maydoniga to'g'ri nemischa yozuvda yozing.
 2. Javobni aynan ${level} darajasi talablari bo'yicha baholang (A1 bo'lsa sodda gaplar yetarli, B2 bo'lsa murakkab argumentatsiya kutiladi).
 3. Barcha izoh va tushuntirishlarni o'zbek tilida (lotin alifbosida) yozing.
 4. Quyidagi aniq JSON formatida javob qaytaring (boshqa matn qo'shmang):
@@ -67,7 +67,12 @@ MUHIM QOIDALAR:
       });
     }
 
-    const models = ["gemini-2.5-flash", "gemini-3.0-flash", "gemini-2.5-flash-lite"];
+    const models = [
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-3.1-flash-lite-preview"
+    ];
     let resultJson = null;
     let lastError = "AI javob bermadi";
 
