@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TELC Deutsch B1 Studio — VIP Akademiya</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .de-strip {
+      height: 4px;
+      background: linear-gradient(90deg, #111827 0%, #111827 33.3%, #dc2626 33.3%, #dc2626 66.6%, #eab308 66.6%, #eab308 100%);
+    }
+    .tab-btn.active { background-color: #0f172a; color: #ffffff; }
+    .subtab-btn.active { background-color: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .mic-pulse { animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <div class="de-strip w-full"></div>
+
+  <!-- ==================== VIP PAYWALL OVERLAY ==================== -->
+  <div id="vip-paywall" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm overflow-y-auto px-4 py-6 flex items-center justify-center">
+    <div class="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">👑 VIP BO‘LIM</span>
+        <a href="index.html" class="text-xs font-bold text-slate-500 hover:text-slate-900">← Ilovaga qaytish</a>
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 class="text-xl font-extrabold text-slate-900">TELC Deutsch B1 Studio</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Imtihonga 100% tayyorgarlik uchun barcha 6 ta interaktiv bo‘lim bir joyda jamlangan:
+        </p>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs text-slate-700">
+        <div>✅ <b>Lesen (Teil 1–3):</b> 6 ta to‘plam + tushuntirishlar</div>
+        <div>✅ <b>Sprachbausteine:</b> 60 ta bo‘shliq + o‘zbekcha izohlar</div>
+        <div>✅ <b>Hören (TELC 1:1):</b> Toza nemischa audio + transkript</div>
+        <div>✅ <b>Schreiben:</b> 10 ta real xat mavzusi + namuna javoblar</div>
+        <div>✅ <b>Sprechen:</b> Jonli mikrofon + 22 ta imtihon mavzusi</div>
+        <div>✅ <b>Grammatika:</b> To‘liq A2.1–B1.2 dasturi + xatolar testi</div>
+      </div>
+
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs opacity-90">Obuna narxi:</div>
+          <div class="text-2xl font-extrabold">49 900 so‘m</div>
+        </div>
+        <div class="text-right text-xs opacity-90">
+          To‘lov turi:<br /><b>Kartaga o‘tkazma</b>
+        </div>
+      </div>
+
+      <!-- User Telegram ID Box -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+        <div class="text-xs font-bold text-amber-900">Sizning Telegram ID raqamingiz:</div>
+        <div class="flex items-center justify-between gap-2 bg-white border border-amber-300 rounded-xl px-3 py-2">
+          <code id="paywall-user-id" class="text-sm font-extrabold text-slate-900">Aniqlanmoqda...</code>
+          <button id="copy-id-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Nusxalash</button>
+        </div>
+        <p class="text-[11px] text-amber-800 leading-snug">
+          1. Karta raqamini olish uchun <b>@telc_baxtiyor</b> ga yozing.<br />
+          2. <b>49 900 so‘m</b> to‘lov cheki bilan birga yuqoridagi <b>ID raqamingizni</b> yuboring — darhol ochib beriladi!
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <a id="tg-contact-link" href="https://t.me/telc_baxtiyor" target="_blank" class="block w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-center text-sm font-extrabold shadow-md transition">
+          ✈️ @telc_baxtiyor ga yozish (To‘lov qilish)
+        </a>
+        <a href="index.html" class="block w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-center text-xs font-bold transition">
+          ← Asosiy sahifaga qaytish
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN VIP APP ==================== -->
+  <div id="vip-app-wrapper" class="hidden flex-1 flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">← Orqaga</a>
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+              B1
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">TELC Deutsch B1 Studio 👑</h1>
+              <p class="text-[11px] text-slate-500">A2.1–B1.2 • VIP Akademiya</p>
+            </div>
+          </div>
+          <div class="lg:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Progress: <span id="mobile-progress-pct">0%</span>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" aria-label="Asosiy bo'limlar">
+          <button data-tab="dashboard" class="tab-btn active whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Bosh sahifa</button>
+          <button data-tab="lesen" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Lesen</button>
+          <button data-tab="sprachbausteine" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Sprachbausteine</button>
+          <button data-tab="horen" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Hören</button>
+          <button data-tab="schreiben" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Schreiben</button>
+          <button data-tab="sprechen" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Sprechen</button>
+          <button data-tab="grammatika" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Grammatika</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <!-- ==================== DASHBOARD ==================== -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              TELC B1 To'liq Imtihon Tizimi
+            </span>
+            <h2 class="text-2xl font-bold">Barcha materiallar 6 ta mukammal bo'limga ajratildi.</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Sprechen (mikrofon + Redemittel bilan), Hören (TELC 3-qismli audio tizim), 10 ta Schreiben mavzusi, 6 ta Sprachbausteine testi, kengaytirilgan Lesen va to'liq A2.1–B1.2 Grammatika dasturi.
+            </p>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-4 min-w-[240px] space-y-2">
+            <div class="flex justify-between text-xs text-slate-300">
+              <span>Umumiy tayyorgarlik</span>
+              <span id="dash-progress-pct" class="font-bold text-emerald-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+              <div id="dash-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+              <div class="bg-slate-900/70 rounded-lg p-2">
+                <div class="text-slate-400">Yozma (Schriftlich)</div>
+                <div class="font-bold text-white">225 ball <span class="text-emerald-400">(135+)</span></div>
+              </div>
+              <div class="bg-slate-900/70 rounded-lg p-2">
+                <div class="text-slate-400">Og'zaki (Mündlich)</div>
+                <div class="font-bold text-white">75 ball <span class="text-emerald-400">(45+)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold">1. Lesen</span>
+                <span id="status-lesen" class="text-xs text-slate-500">0/6 to'plam</span>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">O'qish (Teil 1–3)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">Har bir qismda 2 tadan to'plam: sarlavha moslash, Richtig/Falsch va e'lonlar (Anzeigen).</p>
+            </div>
+            <button data-goto="lesen" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Lesen bo'limiga o'tish →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">2. Sprachbausteine</span>
+                <span id="status-sprachbausteine" class="text-xs text-slate-500">0/6 test</span>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">Teil 1 &amp; Teil 2 (60 ta bo'shliq)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">4 ta Teil 1 va 2 ta Teil 2 testi. Har bir javob uchun o'zbekcha grammatik izoh.</p>
+            </div>
+            <button data-goto="sprachbausteine" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Sprachbausteinega o'tish →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold">3. Hören</span>
+                <span id="status-horen" class="text-xs text-slate-500">0/3 qism</span>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">Eshitish (TELC 1:1 Format)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">Toza nemischa audio, Teil 1–3 Richtig/Falsch testlari va transkript.</p>
+            </div>
+            <button data-goto="horen" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Hören bo'limiga o'tish →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">4. Schreiben</span>
+                <span id="status-schreiben" class="text-xs text-slate-500">0/10 xat</span>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">10 ta Real Xat Mavzusi</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">Einladung, Reklamation, Bewerbung, Beschwerde, Kursanmeldung — so'z sanagich va namuna javoblar.</p>
+            </div>
+            <button data-goto="schreiben" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Schreiben bo'limiga o'tish →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">5. Sprechen</span>
+                <span id="status-sprechen" class="text-xs text-slate-500">0/3 qism</span>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">Mikrofon + 22 ta Mavzu</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">Jonli mikrofon, Redemittel paneli, 12 ta Teil 2 va 10 ta Teil 3.</p>
+            </div>
+            <button data-goto="sprechen" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Sprechen bo'limiga o'tish →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">6. Grammatika</span>
+                <span id="status-grammatika" class="text-xs text-slate-500">Quiz tayyor</span>
+              </div>
+              <h3 class="font-bold text-slate-900 mb-1">To'liq A2.1–B1.2 Dastur</h3>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">Weder...noch, Je...desto, indem, Plusquamperfekt, Passiv, als ob, wegen/trotz + Quiz.</p>
+            </div>
+            <button data-goto="grammatika" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Grammatikaga o'tish →</button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 rounded-2xl border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs text-amber-900 leading-relaxed">
+            <b>⚠️ Ustoz eslatmasi:</b> Barcha testlar faqat <b>TELC B1</b> standartida va grammatik xatolarsiz tuzilgan.
+          </div>
+          <button id="reset-progress-btn" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-amber-900 hover:bg-amber-100">Progressni tozalash</button>
+        </div>
+      </section>
+
+      <!-- ==================== LESEN ==================== -->
+      <section id="view-lesen" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Lesen — TELC B1 O'qish (6 ta to'plam)</h2>
+              <p class="text-xs text-slate-500">Globalverstehen (Teil 1), Detailverstehen (Teil 2), Selektives Verstehen (Teil 3).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-ls-tab="0" class="ls-tab-btn subtab-btn active px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 1 (A)</button>
+              <button data-ls-tab="1" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 1 (B)</button>
+              <button data-ls-tab="2" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 2 (A)</button>
+              <button data-ls-tab="3" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 2 (B)</button>
+              <button data-ls-tab="4" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 3 (A)</button>
+              <button data-ls-tab="5" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 3 (B)</button>
+            </div>
+          </div>
+
+          <div id="ls-container" class="space-y-4"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button id="ls-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Javoblarni tekshirish</button>
+            <div id="ls-score-box" class="text-sm font-bold text-slate-900"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SPRACHBAUSTEINE ==================== -->
+      <section id="view-sprachbausteine" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Sprachbausteine — 6 ta To'liq Test (60 ta bo'shliq)</h2>
+              <p class="text-xs text-slate-500">Har bir bo'shliqni tanlang va tekshiring — o'zbekcha grammatik izoh chiqadi.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-sb-id="0" class="sb-switch-btn subtab-btn active px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 1</button>
+              <button data-sb-id="1" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 2</button>
+              <button data-sb-id="2" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 3</button>
+              <button data-sb-id="3" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 4</button>
+              <button data-sb-id="4" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T2: Test 1</button>
+              <button data-sb-id="5" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T2: Test 2</button>
+            </div>
+          </div>
+
+          <div id="sb-container" class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-sm leading-loose"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button id="sb-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Tekshirish</button>
+              <button id="sb-reset-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">Qayta boshlash</button>
+            </div>
+            <div id="sb-score-box" class="text-sm font-bold text-slate-900"></div>
+          </div>
+
+          <div id="sb-explanations" class="hidden grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== HÖREN ==================== -->
+      <section id="view-horen" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Hören — TELC B1 Eshitish (30 daqiqa, 75 ball)</h2>
+              <p class="text-xs text-slate-500">Haqiqiy TELC B1 formati: Teil 1 (Global), Teil 2 (Radio-Interview), Teil 3 (E'lonlar). Nemischa aniq talaffuz.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-hr-tab="0" class="hr-tab-btn subtab-btn active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 1 (5 ta xabar)</button>
+              <button data-hr-tab="1" class="hr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 2 (Intervyu)</button>
+              <button data-hr-tab="2" class="hr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 3 (E'lonlar)</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button id="hr-play-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                <span>▶ Eshitishni boshlash</span>
+              </button>
+              <button id="hr-stop-btn" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs transition">
+                ■ To'xtatish
+              </button>
+              <span id="hr-status-text" class="text-xs text-slate-300">Tayyor</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="hr-transcript-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium hover:bg-slate-700">
+                📄 Transkriptni ko'rish
+              </button>
+            </div>
+          </div>
+
+          <div id="hr-transcript-box" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line"></div>
+          <div id="hr-questions-box" class="space-y-3"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button id="hr-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Javoblarni tekshirish</button>
+            <div id="hr-score-box" class="text-sm font-bold text-slate-900"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCHREIBEN ==================== -->
+      <section id="view-schreiben" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Schreiben — 10 ta TELC B1 Xat Mavzusi</h2>
+              <p class="text-xs text-slate-500">Barcha 4 ta Leitpunktga javob yozing. Tavsiya etilgan hajm: <b>100–130 so'z</b>.</p>
+            </div>
+            <select id="schreiben-prompt-select" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold"></select>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 space-y-4">
+              <div id="schreiben-prompt-card" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3"></div>
+              <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">TELC Baholash Mezoni (Self-Check)</h4>
+                <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                  <span><b>1. Aufgabenbewältigung:</b> Barcha 4 ta punktni yoritdimmi?</span>
+                </label>
+                <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                  <span><b>2. Kommunikative Gestaltung:</b> Anrede va Grußformel uslubga mosmi (Du/Sie)?</span>
+                </label>
+                <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                  <span><b>3. Formale Richtigkeit:</b> <i>weil / dass / obwohl</i> da fe'l oxirida turibdimi?</span>
+                </label>
+                <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                  <span><b>4. Wortschatz:</b> B1 bog'lovchilar (<i>deshalb, außerdem, leider</i>) ishlatildimi?</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button id="insert-informal-btn" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100">+ Du-shablon</button>
+                  <button id="insert-formal-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">+ Sie-shablon</button>
+                </div>
+                <div id="word-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                  0 so'z (Maqsad: 100–130)
+                </div>
+              </div>
+
+              <textarea id="schreiben-editor" rows="12" placeholder="Bu yerga nemischa xatingizni yozing..." class="w-full rounded-xl border border-slate-300 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex gap-2">
+                  <button id="schreiben-save-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Saqlash &amp; Tekshirish</button>
+                  <button id="schreiben-sample-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Namuna javobni ko'rish</button>
+                </div>
+                <span id="schreiben-feedback" class="text-xs font-medium text-emerald-700"></span>
+              </div>
+
+              <div id="schreiben-sample-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SPRECHEN ==================== -->
+      <section id="view-sprechen" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Sprechen — Mikrofon Studiyasi &amp; 22 ta Mavzu</h2>
+            <p class="text-xs text-slate-500">Mikrofonni yoqib nemischa gapiring — Redemittel yordamchi oynasi har doim yoningizda!</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl">
+            <span class="text-xs font-semibold text-slate-600">Taymer:</span>
+            <span id="sprechen-timer-display" class="font-mono font-bold text-sm text-slate-900 w-12 text-center">03:00</span>
+            <button id="timer-start-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-medium">Boshlash</button>
+            <button id="timer-reset-btn" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs font-medium">↺</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="relative flex items-center justify-center">
+                  <span id="mic-pulse-ring" class="hidden absolute w-9 h-9 rounded-full bg-rose-500 mic-pulse"></span>
+                  <button id="mic-toggle-btn" class="relative px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                    🎙️ Mikrofonni yoqish (DE)
+                  </button>
+                </div>
+                <button id="mic-clear-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Tozalash</button>
+              </div>
+              <span id="mic-status-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">O'chiq</span>
+            </div>
+
+            <div id="mic-transcript-area" class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 min-h-[100px] text-xs sm:text-sm text-slate-100 leading-relaxed">
+              <span class="text-slate-400">Mikrofonni yoqing va nemischa gapiring — aytgan gaplaringiz shu yerda matn bo'lib chiqadi...</span>
+            </div>
+
+            <div id="mic-audio-playback" class="hidden flex items-center gap-3 pt-1">
+              <span class="text-xs text-emerald-400 font-semibold">Yozilgan ovozingiz:</span>
+              <audio id="mic-audio-el" controls class="h-8 flex-1"></audio>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">💡 Tayyor Redemittel (Hozirgi qism uchun)</h3>
+              <span id="redemittel-part-label" class="text-xs font-semibold text-indigo-700">Teil 1</span>
+            </div>
+            <div id="live-redemittel-list" class="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 text-xs text-slate-800"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button data-sp-tab="teil1" class="subtab-btn active px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold">Teil 1: Kontaktaufnahme (8 ta)</button>
+          <button data-sp-tab="teil2" class="subtab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold">Teil 2: Mavzular (12 ta)</button>
+          <button data-sp-tab="teil3" class="subtab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold">Teil 3: Gemeinsam planen (10 ta)</button>
+        </div>
+
+        <div id="sp-panel-teil1" class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">Teil 1: Tanishuv (Einander kennenlernen — ~3 daqiqa)</h3>
+              <button data-mark-sp="teil1" class="mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ O'zlashtirdim</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="sp-teil1-cards"></div>
+          </div>
+        </div>
+
+        <div id="sp-panel-teil2" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <h3 class="font-bold text-slate-900">Teil 2: 12 ta Real TELC B1 Mavzu</h3>
+              <button data-mark-sp="teil2" class="mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ O'zlashtirdim</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="sp2-topic-select" class="text-xs font-semibold text-slate-600">Mavzuni tanlang:</label>
+              <select id="sp2-topic-select" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-medium"></select>
+            </div>
+            <div id="sp2-topic-body" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 space-y-3">
+            <h4 class="font-bold text-indigo-950 text-sm">🚀 B2–C1 Kuchli Qoliplar (Sprechen Teil 2 uchun)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="sp2-boosters"></div>
+          </div>
+        </div>
+
+        <div id="sp-panel-teil3" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <h3 class="font-bold text-slate-900">Teil 3: 10 ta Gemeinsam etwas planen vaziyati</h3>
+              <button data-mark-sp="teil3" class="mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ O'zlashtirdim</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="sp3-topic-select" class="text-xs font-semibold text-slate-600">Vaziyatni tanlang:</label>
+              <select id="sp3-topic-select" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-medium"></select>
+            </div>
+            <div id="sp3-topic-body" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GRAMMATIKA ==================== -->
+      <section id="view-grammatika" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Grammatika — To'liq A2.1, A2.2, B1.1, B1.2 Dasturi</h2>
+            <p class="text-xs text-slate-500">Barcha grammatik mavzular darajalar bo'yicha tartiblangan va xatolari tuzatilgan.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button data-gr-tab="a2" class="gr-tab-btn subtab-btn active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">A2.1 &amp; A2.2 Baza</button>
+            <button data-gr-tab="b11" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">B1.1 (1–12)</button>
+            <button data-gr-tab="b12" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">B1.2 (13–22)</button>
+            <button data-gr-tab="kasus" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Zamonlar &amp; Kasus</button>
+            <button data-gr-tab="fehler" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold">⚠️ Xatolar Tahlili (Quiz)</button>
+          </div>
+
+          <div id="gr-content" class="pt-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <audio id="horenTtsPlayer" preload="none" referrerpolicy="no-referrer"></audio>
+
+  <script>
+    // ==================== VIP ACCESS CONTROL ====================
+    // To'lov qilgan o'quvchilarning Telegram ID raqamlarini shu ro'yxatga qo'shing:
+    const VIP_USERS = [
+      // Masalan: 123456789, 987654321
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => {
+          window.location.href = 'index.html';
+        });
+      }
+    }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const currentUserId = tgUser ? Number(tgUser.id) : null;
+
+    function checkVipAccess() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isOwnerPreview = urlParams.get('vip') === 'baxtiyor2026';
+
+      if (isOwnerPreview || (currentUserId && VIP_USERS.includes(currentUserId))) {
+        document.getElementById('vip-app-wrapper').classList.remove('hidden');
+        document.getElementById('vip-paywall').classList.add('hidden');
+        return true;
+      } else {
+        document.getElementById('vip-paywall').classList.remove('hidden');
+        document.getElementById('vip-app-wrapper').classList.add('hidden');
+        const idText = currentUserId ? String(currentUserId) : 'Telegram orqali kiring';
+        document.getElementById('paywall-user-id').textContent = idText;
+        if (currentUserId) {
+          const msg = encodeURIComponent(`Assalomu alaykum! TELC Deutsch B1 Studio (49 900 so'm) uchun to'lov qilmoqchiman.\nMening Telegram ID: ${currentUserId}`);
+          document.getElementById('tg-contact-link').href = `https://t.me/telc_baxtiyor?text=${msg}`;
+        }
+        return false;
+      }
+    }
+
+    document.getElementById('copy-id-btn').addEventListener('click', () => {
+      const txt = document.getElementById('paywall-user-id').textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => {
+          document.getElementById('copy-id-btn').textContent = 'Nusxalandi ✓';
+          setTimeout(() => { document.getElementById('copy-id-btn').textContent = 'Nusxalash'; }, 1800);
+        });
+      }
+    });
+
+    const hasAccess = checkVipAccess();
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'telc_b1_studio_v2';
+    const defaultState = {
+      spDone: { teil1: false, teil2: false, teil3: false },
+      schreibenDone: {},
+      schreibenDrafts: {},
+      sbScores: {},
+      lsScores: {},
+      hrScores: {},
+      fehlerScore: null
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...defaultState, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateDashboardProgress();
+    }
+
+    // ==================== SPRECHEN DATA ====================
+    const spTeil1Data = [
+      { title: "Name & Herkunft", de: "Ich heiße ..., und ich komme ursprünglich aus Usbekistan, genauer gesagt aus Karschi.", uz: "Ismim ..., aslim O'zbekistondan, aniqrog'i Qarshidanman.", q: "Woher kommst du genau?" },
+      { title: "Wohnort", de: "Zurzeit wohne ich mit meiner Familie in einer gemütlichen Wohnung im Zentrum.", uz: "Hozir oilam bilan markazdagi shinam kvartirada yashayman.", q: "Wohnst du allein oder mit deiner Familie?" },
+      { title: "Beruf / Studium", de: "Ich lerne gerade intensiv Deutsch, weil ich bald in Deutschland arbeiten oder eine Ausbildung machen möchte.", uz: "Hozir nemis tilini intensiv o'rganyapman, chunki tez orada Germaniyada ishlashni xohlayman.", q: "Was machst du beruflich?" },
+      { title: "Sprachen", de: "Meine Muttersprache ist Usbekisch. Außerdem spreche ich Russisch und ein bisschen Englisch.", uz: "Ona tilim o'zbek tili. Bundan tashqari ruscha va biroz inglizcha gapiraman.", q: "Welche Sprachen sprichst du noch?" },
+      { title: "Hobbys & Freizeit", de: "In meiner Freizeit lese ich gern Bücher, höre Podcasts und treibe regelmäßig Sport.", uz: "Bo'sh vaqtimda kitob o'qiyman, podkast eshitaman va muntazam sport qilaman.", q: "Was machst du gern am Wochenende?" },
+      { title: "Familie", de: "Ich habe zwei Geschwister. Meine Eltern leben ebenfalls in Usbekistan und unterstützen mich sehr.", uz: "Ikkita aka-ukam/opa-singlim bor. Ota-onam ham O'zbekistonda yashashadi.", q: "Hast du Geschwister?" },
+      { title: "Reisen", de: "Ich reise sehr gern. Besonders beeindruckend fand ich meine Reise nach Samarkand und Buchara.", uz: "Sayohat qilishni yaxshi ko'raman. Samarqand va Buxoro safari menga juda yoqqan.", q: "Wohin bist du zuletzt gereist?" },
+      { title: "Warum Deutsch / TELC?", de: "Ich brauche das TELC-B1-Zertifikat für meine berufliche Anerkennung und den Alltag.", uz: "TELC B1 sertifikati menga kasbimni tasdiqlash va kundalik hayot uchun kerak.", q: "Seit wann lernst du schon Deutsch?" }
+    ];
+
+    const spTeil2Topics = [
+      { title: "1. Urlaub am Meer oder in den Bergen?", partnerA: "Person A: Ich fahre lieber ans Meer, weil ich mich am Strand gut entspannen kann.", partnerB: "Person B: Ich bevorzuge die Berge, da die Luft frisch ist und man wandern kann.", steps: ["Einleitung: Mein Thema ist Urlaub — Meer oder Berge.", "Erfahrung: Letzten Sommer war ich in den Bergen.", "Heimatland: In Usbekistan fahren viele im Sommer nach Chimgan.", "Vor-/Nachteile: Meer bietet Erholung, aber es ist oft sehr heiß.", "Meinung: Meiner Meinung nach sind die Berge im Sommer angenehmer.", "Rückfrage: Wohin fährst du am liebsten?"] },
+      { title: "2. Einkaufen im Internet (Online-Shopping)", partnerA: "Person A: Online spart man viel Zeit und kann Preise vergleichen.", partnerB: "Person B: Im Geschäft kann man Kleidung direkt anprobieren.", steps: ["Einleitung: Es geht um Online-Shopping vs. Einkaufen im Laden.", "Erfahrung: Ich bestelle oft Bücher und Elektronik online.", "Heimatland: In Usbekistan nutzen viele Menschen Uzum Market.", "Vor-/Nachteile: Bequem, aber man muss manchmal auf die Lieferung warten.", "Meinung: Für Elektronik ist Online-Shopping super, für Kleidung gehe ich ins Geschäft.", "Rückfrage: Was kaufst du lieber im Internet?"] },
+      { title: "3. Öffentliche Verkehrsmittel oder eigenes Auto?", partnerA: "Person A: Bus und Bahn sind umweltfreundlich und günstig.", partnerB: "Person B: Mit dem Auto ist man flexibel und unabhängig.", steps: ["Einleitung: Heute sprechen wir über Verkehrsmittel in der Stadt.", "Erfahrung: Ich fahre meistens mit dem Bus zum Kurs.", "Heimatland: In Taschkent gibt es eine moderne Metro und viele Busse.", "Vor-/Nachteile: Das Auto kostet viel Benzin und man steht oft im Stau.", "Meinung: In Großstädten sind öffentliche Verkehrsmittel praktischer.", "Rückfrage: Wie kommst du jeden Tag zur Arbeit?"] },
+      { title: "4. Fremdsprachen lernen (Kurs vs. App)", partnerA: "Person A: Im Sprachkurs korrigiert der Lehrer sofort meine Fehler.", partnerB: "Person B: Mit Apps kann man flexibel zu Hause lernen.", steps: ["Einleitung: Mein Text handelt davon, wie man Fremdsprachen lernt.", "Erfahrung: Ich besuche einen Deutschkurs und nutze täglich Apps.", "Heimatland: In Usbekistan lernen viele Jugendliche Deutsch und Englisch.", "Vor-/Nachteile: Apps sind kostenlos, aber im Kurs spricht man mehr.", "Meinung: Eine Kombination aus Kurs und App ist am besten.", "Rückfrage: Wie lernst du neue Wörter am liebsten?"] },
+      { title: "5. Gesunde Ernährung vs. Fast Food", partnerA: "Person A: Selbst kochen ist gesünder und man weiß, was drin ist.", partnerB: "Person B: Fast Food spart Zeit, wenn man viel arbeitet.", steps: ["Einleitung: Das Thema ist gesunde Ernährung im Alltag.", "Erfahrung: Ich versuche, jeden Tag frisches Gemüse und Obst zu essen.", "Heimatland: In Usbekistan kochen die Familien meistens frisch zu Hause.", "Vor-/Nachteile: Fast Food schmeckt gut, macht aber auf Dauer krank.", "Meinung: Man sollte nur selten Fast Food essen.", "Rückfrage: Kochst du gern selbst?"] },
+      { title: "6. Wohnen auf dem Land oder in der Stadt?", partnerA: "Person A: In der Stadt gibt es bessere Arbeit, Schulen und Kultur.", partnerB: "Person B: Auf dem Land ist es ruhig, grün und die Miete ist billiger.", steps: ["Einleitung: Es geht um die Frage: Stadt oder Land?", "Erfahrung: Ich wohne in der Stadt, besuche aber oft Verwandte auf dem Land.", "Heimatland: Viele junge Leute ziehen wegen der Arbeit in die Stadt.", "Vor-/Nachteile: Auf dem Land hat man Ruhe, aber schlechte Verkehrsverbindungen.", "Meinung: Für junge Menschen ist die Stadt besser geeignet.", "Rückfrage: Wo würdest du lieber wohnen?"] },
+      { title: "7. Berufstätige Eltern & Kinderbetreuung", partnerA: "Person A: Beide Eltern sollten arbeiten, Kinder gehen in den Kindergarten.", partnerB: "Person B: Ein Elternteil sollte in den ersten Jahren zu Hause bleiben.", steps: ["Einleitung: Mein Thema ist Familie und Beruf.", "Erfahrung: In meiner Familie arbeiten beide Eltern.", "Heimatland: In Usbekistan helfen oft auch die Großeltern bei der Betreuung.", "Vor-/Nachteile: Im Kindergarten lernen Kinder schnell soziale Kontakte.", "Meinung: Wenn beide arbeiten, brauchen Familien gute Kindergärten.", "Rückfrage: Wie war das bei dir in der Kindheit?"] },
+      { title: "8. Fernsehen oder Bücher lesen?", partnerA: "Person A: Bücher fördern die Fantasie und man lernt viele neue Wörter.", partnerB: "Person B: Nach der Arbeit entspanne ich lieber vor dem Fernseher.", steps: ["Einleitung: Heute geht es um Lesen vs. Fernsehen.", "Erfahrung: Ich lese abends vor dem Schlafen gern deutsche Kurzgeschichten.", "Heimatland: Viele Jugendliche nutzen heute eher Smartphones statt Fernseher.", "Vor-/Nachteile: Fernsehen ist passiv, Lesen hält den Kopf aktiv.", "Meinung: Lesen ist wertvoller, besonders beim Sprachenlernen.", "Rückfrage: Welches Buch hast du zuletzt gelesen?"] },
+      { title: "9. Sport im Verein oder allein?", partnerA: "Person A: Im Team macht Sport mehr Spaß und man bleibt motiviert.", partnerB: "Person B: Allein joggen kann man zu jeder Uhrzeit.", steps: ["Einleitung: Das Thema ist Sport in der Freizeit.", "Erfahrung: Ich gehe zweimal pro Woche ins Fitnessstudio.", "Heimatland: Fußball ist in Usbekistan die beliebteste Sportart.", "Vor-/Nachteile: Im Verein hat man feste Zeiten, allein ist man flexibel.", "Meinung: Hauptsache ist, dass man sich überhaupt regelmäßig bewegt.", "Rückfrage: Welchen Sport treibst du?"] },
+      { title: "10. Haustiere in der Wohnung", partnerA: "Person A: Ein Hund oder eine Katze macht glücklich und reduziert Stress.", partnerB: "Person B: In einer kleinen Wohnung hat ein Tier zu wenig Platz.", steps: ["Einleitung: Es geht um Haustiere in der Stadtwohnung.", "Erfahrung: Wir hatten früher eine Katze zu Hause.", "Heimatland: Auf dem Land haben viele Familien Tiere im Hof.", "Vor-/Nachteile: Ein Tier kostet Zeit und Geld für den Tierarzt.", "Meinung: Eine kleine Katze passt gut, aber große Hunde brauchen einen Garten.", "Rückfrage: Hast du ein Haustier?"] },
+      { title: "11. Arbeit im Homeoffice", partnerA: "Person A: Zu Hause arbeitet man ruhig und spart den Arbeitsweg.", partnerB: "Person B: Im Büro hat man besseren Kontakt zu den Kollegen.", steps: ["Einleitung: Mein Artikel handelt vom Arbeiten im Homeoffice.", "Erfahrung: Ich habe schon online von zu Hause aus gearbeitet.", "Heimatland: Seit einigen Jahren wird Homeoffice auch bei uns beliebter.", "Vor-/Nachteile: Man braucht viel Selbstdisziplin zu Hause.", "Meinung: Zwei Tage Homeoffice und drei Tage Büro sind ideal.", "Rückfrage: Möchtest du lieber im Büro oder zu Hause arbeiten?"] },
+      { title: "12. Umweltschutz im Alltag", partnerA: "Person A: Jeder kann Müll trennen und weniger Plastik benutzen.", partnerB: "Person B: Große Firmen müssen zuerst etwas für die Umwelt tun.", steps: ["Einleitung: Es geht um das wichtige Thema Umweltschutz.", "Erfahrung: Ich nehme beim Einkaufen immer eine Stofftasche mit.", "Heimatland: In Usbekistan werden viele neue Bäume gepflanzt.", "Vor-/Nachteile: Umweltfreundliche Produkte sind manchmal etwas teurer.", "Meinung: Sowohl Bürger als auch der Staat tragen Verantwortung.", "Rückfrage: Was tust du im Alltag für die Umwelt?"] }
+    ];
+
+    const sp2Boosters = [
+      { de: "Meiner Meinung nach ist es sehr wichtig, dass …", uz: "Mening fikrimcha, ... juda muhim." },
+      { de: "Ein großer Vorteil dieser Entwicklung ist, dass …", uz: "Bu rivojlanishning katta afzalligi shundaki, ..." },
+      { de: "Ein möglicher Nachteil besteht darin, dass …", uz: "Mumkin bo'lgan kamchilik shundaki, ..." },
+      { de: "Darüber hinaus sollte man berücksichtigen, dass …", uz: "Bundan tashqari, ... ni ham hisobga olish kerak." },
+      { de: "Aus diesem Grund bin ich der Meinung, dass …", uz: "Shu sababdan mening fikrimcha, ..." },
+      { de: "Ein gutes Beispiel dafür ist, dass …", uz: "Bunga yaxshi misol shundaki, ..." },
+      { de: "In der heutigen Zeit wird es immer wichtiger, dass …", uz: "Bugungi kunda ... tobora muhim bo'lib bormoqda." },
+      { de: "Zusammenfassend lässt sich sagen, dass …", uz: "Xulosa qilib aytganda, ..." }
+    ];
+
+    const sp3Topics = [
+      { title: "1. Abschiedsparty für eine Freundin planen", points: ["Wann und wo? (Samstag, 18:00 Uhr, bei mir)", "Essen & Getränke (Pizza, Salat, Saft)", "Geschenk (Fotoalbum)", "Musik & Spiele (Playlist)"], phrases: [{ cat: "Vorschlag", de: "Ich schlage vor, dass wir die Party am Samstag um 18 Uhr machen." }, { cat: "Zustimmung", de: "Das ist eine ausgezeichnete Idee!" }, { cat: "Gegenvorschlag", de: "Samstag passt mir leider nicht. Wie wäre es mit Sonntag?" }, { cat: "Aufgaben", de: "Ich kaufe die Getränke, wenn du die Musik organisierst." }] },
+      { title: "2. Kranken Freund im Krankenhaus besuchen", points: ["Wann? (Morgen um 16:30 Uhr nach dem Kurs)", "Wie hinfahren? (Zusammen mit dem Bus)", "Was mitbringen? (Frisches Obst, Buch)", "Wie lange bleiben? (Maximal 30 Minuten)"], phrases: [{ cat: "Vorschlag", de: "Wollen wir ihn morgen nach dem Kurs besuchen?" }, { cat: "Zustimmung", de: "Ja, gern! Treffen wir uns vor der Schule." }, { cat: "Gegenvorschlag", de: "Süßigkeiten sind nicht gut. Bringen wir lieber Obst mit!" }, { cat: "Einigung", de: "Abgemacht! Dann bis morgen." }] },
+      { title: "3. Gemeinsames Deutsch-Lernwochenende", points: ["Wo lernen? (In der ruhigen Wohnung)", "Welche Themen? (Sprachbausteine & Sprechen)", "Pausen (Kaffee & Snacks)", "Uhrzeit (10:00–14:00 Uhr)"], phrases: [{ cat: "Vorschlag", de: "Lass uns am Samstag zusammen für die Prüfung lernen." }, { cat: "Zustimmung", de: "Super Idee, allein ist es manchmal langweilig." }, { cat: "Gegenvorschlag", de: "In der Bibliothek dürfen wir nicht laut sprechen. Gehen wir zu mir!" }, { cat: "Einigung", de: "Perfekt, ich bringe meine B1-Bücher mit." }] },
+      { title: "4. Ausflug nach Samarkand am Wochenende", points: ["Verkehrsmittel (Schnellzug Afrosiyob)", "Übernachtung (Kleines Hotel im Zentrum)", "Sehenswürdigkeiten (Registan, Schohi Zinda)", "Kosten teilen"], phrases: [{ cat: "Vorschlag", de: "Wie wäre es, wenn wir mit dem Schnellzug fahren?" }, { cat: "Zustimmung", de: "Einverstanden, das ist schnell und bequem." }, { cat: "Aufgaben", de: "Ich buche heute Abend die Zugtickets online." }] },
+      { title: "5. Einem Freund beim Umzug helfen", points: ["Treffpunkt & Uhrzeit (Samstag, 9:00 Uhr)", "Transporter mieten", "Kisten packen", "Essen für die Helfer (Pizza)"], phrases: [{ cat: "Vorschlag", de: "Ich könnte meinen Bruder fragen, ob er ein großes Auto hat." }, { cat: "Zustimmung", de: "Das wäre eine riesige Hilfe!" }, { cat: "Aufgaben", de: "Nach der Arbeit bestellen wir für alle Pizza." }] },
+      { title: "6. Geschenk für die Deutschlehrerin kaufen", points: ["Was kaufen? (Blumen + Buch / Gutschein)", "Wie viel Geld sammeln? (5 Euro pro Person)", "Wer kauft es? (Zwei Personen nach dem Kurs)", "Karte schreiben (Alle unterschreiben)"], phrases: [{ cat: "Vorschlag", de: "Sollen wir zusammen ein schönes Buch und Blumen kaufen?" }, { cat: "Gegenvorschlag", de: "Ein Buch hat sie vielleicht schon. Ein Café-Gutschein ist besser!" }, { cat: "Einigung", de: "Stimmt, über einen Gutschein freut sie sich sicher." }] },
+      { title: "7. Gemeinsames Grillfest im Park", points: ["Welcher Park & Tag?", "Wer bringt Fleisch/Gemüse mit?", "Grill & Kohle organisieren", "Was bei schlechtem Wetter tun?"], phrases: [{ cat: "Vorschlag", de: "Wenn es regnet, können wir einfach bei mir kochen." }, { cat: "Aufgaben", de: "Ich bringe Würstchen und Salat mit, und du die Getränke." }] },
+      { title: "8. Sprachkurs-Abschlussfest organisieren", points: ["Raum dekorieren", "Internationales Buffet (jeder kocht etwas)", "Musik & Fotos", "Einladungen verschicken"], phrases: [{ cat: "Vorschlag", de: "Jeder könnte ein typisches Gericht aus seinem Heimatland mitbringen." }, { cat: "Zustimmung", de: "Toll! Ich mache usbekischen Plow." }] },
+      { title: "9. Kino- oder Theaterabend planen", points: ["Welcher Film / welches Stück?", "Wann und welches Kino?", "Karten reservieren", "Vorher etwas trinken gehen"], phrases: [{ cat: "Vorschlag", de: "Wollen wir um 19 Uhr zuerst einen Kaffee trinken und dann ins Kino gehen?" }, { cat: "Einigung", de: "Ja, ich reserviere gleich zwei Plätze in der Mitte." }] },
+      { title: "10. Sporttag mit Freunden organisieren", points: ["Welche Sportart? (Fußball oder Volleyball)", "Wo spielen? (Sportplatz im Zentrum)", "Wann? (Sonntagvormittag)", "Wasser & Snacks mitbringen"], phrases: [{ cat: "Vorschlag", de: "Lass uns am Sonntag um 10 Uhr Volleyball spielen, bevor es zu heiß wird." }, { cat: "Zustimmung", de: "Sehr gute Idee! Ich bringe den Ball und viel Wasser mit." }] }
+    ];
+
+    const redemittelByPart = {
+      teil1: [
+        "Ich heiße ... und komme aus Usbekistan.",
+        "Zurzeit wohne ich in ...",
+        "In meiner Freizeit mache ich gern ...",
+        "Und du? Woher kommst du genau?",
+        "Welche Sprachen sprichst du noch?"
+      ],
+      teil2: [
+        "Mein Thema ist heute ...",
+        "Meiner Meinung nach ist es wichtig, dass ...",
+        "Ein großer Vorteil ist, dass ...",
+        "Ein möglicher Nachteil besteht darin, dass ...",
+        "In meinem Heimatland Usbekistan ist es so, dass ...",
+        "Wie siehst du das?"
+      ],
+      teil3: [
+        "Ich schlage vor, dass wir ...",
+        "Wie wäre es, wenn wir ...?",
+        "Das ist eine super Idee! Ich bin einverstanden.",
+        "Das passt mir leider nicht so gut.",
+        "Ich kümmere mich um ..., und du übernimmst ..."
+      ]
+    };
+
+    // ==================== SCHREIBEN DATA ====================
+    const schreibenPrompts = [
+      { id: "wohnung", title: "1. Neue Wohnung — Einladung (Du)", type: "informal", context: "Sie sind umgezogen und laden Ihren Freund / Ihre Freundin ein.", points: ["Wie ist die neue Wohnung?", "Warum sind Sie umgezogen?", "Wann soll er/sie kommen?", "Wie kommt man zu Ihnen?"], sample: "Lieber Tim,\n\nwie geht es dir? Ich schreibe dir, weil ich letzte Woche endlich in meine neue Wohnung umgezogen bin.\n\nMeine alte Wohnung war leider zu klein und zu laut. Deshalb habe ich eine größere Wohnung im Zentrum gesucht. Sie hat zwei helle Zimmer, eine moderne Küche und einen schönen Balkon.\n\nIch möchte dich herzlich einladen, mich am kommenden Samstag um 17 Uhr zu besuchen. Du kannst einfach den Bus Nummer 12 bis zur Haltestelle „Zentrum“ nehmen, von dort sind es nur drei Minuten zu Fuß.\n\nSag mir bitte Bescheid, ob du Zeit hast. Ich freue mich auf dich!\n\nViele Grüße\nAziz" },
+      { id: "kurs", title: "2. Deutschkurs-Anmeldung (Sie)", type: "formal", context: "Sie möchten im Sommer einen B2-Deutschkurs in München besuchen.", points: ["Warum schreiben Sie?", "Welche Deutschkenntnisse haben Sie?", "Fragen nach Terminen und Preisen", "Frage nach einer Unterkunft"], sample: "Sehr geehrte Damen und Herren,\n\nich habe Ihre Anzeige im Internet gelesen und interessiere mich sehr für einen B2-Deutschkurs im Juli an Ihrer Sprachschule.\n\nZurzeit besuche ich einen B1-Kurs in Usbekistan und werde bald die TELC-B1-Prüfung ablegen. Da ich später in Deutschland arbeiten möchte, brauche ich das B2-Zertifikat.\n\nKönnten Sie mir bitte mitteilen, wann genau der nächste Kurs beginnt und wie hoch die Kursgebühren sind? Außerdem möchte ich fragen, ob Ihre Schule auch bei der Suche nach einem Zimmer hilft.\n\nÜber eine schnelle Rückmeldung würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "reklamation", title: "3. Reklamation: Kaputter Laptop (Sie)", type: "formal", context: "Sie haben online einen Laptop gekauft, aber der Bildschirm funktioniert nicht.", points: ["Was und wann gekauft?", "Welches Problem gibt es?", "Was haben Sie schon versucht?", "Was erwarten Sie?"], sample: "Sehr geehrte Damen und Herren,\n\nam 25. November habe ich in Ihrem Online-Shop einen neuen Laptop (Bestellnummer: 45892) gekauft. Leider bin ich mit dem Gerät nicht zufrieden.\n\nSeit gestern flackert der Bildschirm stark und schaltet sich nach zehn Minuten einfach aus. Ich habe das Ladekabel überprüft und den Laptop neu gestartet, aber das Problem besteht weiterhin.\n\nDa das Gerät noch Garantie hat, bitte ich Sie um einen schnellen Umtausch oder eine kostenlose Reparatur. Bitte teilen Sie mir mit, wohin ich den Laptop zurücksenden soll.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "party", title: "4. Absage: Geburtstagsparty (Du)", type: "informal", context: "Ihre Freundin Anna hat Sie eingeladen, aber Sie können nicht kommen.", points: ["Für Einladung bedanken", "Warum können Sie nicht?", "Wann stattdessen treffen?", "Was mitbringen?"], sample: "Liebe Anna,\n\nvielen Dank für deine nette Einladung zu deiner Geburtstagsparty am Samstag! Ich habe mich sehr gefreut.\n\nLeider muss ich dir absagen, weil meine Großeltern genau an diesem Wochenende zu Besuch kommen. Das tut mir wirklich sehr leid, denn ich wäre gern dabei gewesen.\n\nHättest du nächste Woche am Mittwoch Zeit? Dann könnten wir zusammen ins Café gehen und nachfeiern. Natürlich bringe ich dir dann auch dein Geschenk mit!\n\nLiebe Grüße\nAziz" },
+      { id: "urlaub", title: "5. Urlaubsbericht an Freund (Du)", type: "informal", context: "Sie waren eine Woche im Urlaub und berichten Ihrem Freund Lukas.", points: ["Wo und mit wem?", "Wetter und Hotel?", "Was gemacht?", "Einladung zum Fotos zeigen"], sample: "Lieber Lukas,\n\nich bin gestern aus meinem Urlaub zurückgekommen und möchte dir kurz erzählen, wie es war.\n\nIch war eine Woche lang mit meinem Bruder in den Bergen in Samarkand. Das Wetter war fantastisch: jeden Tag schien die Sonne. Unser Hotel lag direkt im Zentrum und das Frühstück war super lecker.\n\nWir haben viele Sehenswürdigkeiten besichtigt und sind gewandert. Hast du am Freitag Zeit? Komm doch zu mir, dann zeige ich dir alle Fotos!\n\nBis bald\nAziz" },
+      { id: "larm", title: "6. Beschwerde: Lärm im Wohnhaus (Sie)", type: "formal", context: "Ihre neuen Nachbarn machen jede Nacht laute Musik. Sie schreiben an die Hausverwaltung.", points: ["Wer Sie sind / Adresse", "Was ist das Problem?", "Was haben Sie schon getan?", "Was soll die Hausverwaltung tun?"], sample: "Sehr geehrte Damen und Herren,\n\nich wohne seit zwei Jahren in der Gartenstraße 14, Wohnung 5. Leider muss ich mich über meine neuen Nachbarn in Wohnung 6 beschweren.\n\nSeit zwei Wochen spielen sie fast jede Nacht nach 23 Uhr sehr laute Musik. Ich kann nicht schlafen und muss morgens früh zur Arbeit gehen. Ich habe schon zweimal freundlich mit ihnen gesprochen, aber es hat sich leider nichts geändert.\n\nDeshalb bitte ich Sie, mit den Mietern zu sprechen und auf die Hausordnung hinzuweisen.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "praktikum", title: "7. Bewerbung um ein Praktikum (Sie)", type: "formal", context: "Sie möchten ein vierwöchiges Praktikum in einer Firma machen.", points: ["Für welche Stelle?", "Warum interessieren Sie sich?", "Ihre Erfahrungen/Sprachen", "Bitte um Vorstellungsgespräch"], sample: "Sehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich auf Ihrer Webseite gelesen, dass Sie Praktikanten suchen. Hiermit bewerbe ich mich um ein vierwöchiges Praktikum im August.\n\nIch lerne intensiv Deutsch (Niveau B1) und interessiere mich sehr für die Arbeit in Ihrem Unternehmen, weil ich praktische Erfahrungen sammeln möchte. Ich bin zuverlässig, lerne schnell und arbeite gern im Team.\n\nÜber eine Einladung zu einem persönlichen Gespräch würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "entschuldigung", title: "8. Entschuldigung an Lehrerin (Sie)", type: "formal", context: "Sie sind krank und können drei Tage nicht zum Deutschkurs kommen.", points: ["Warum schreiben Sie?", "Wie lange fehlen Sie?", "Bitte um Hausaufgaben", "Wann wieder im Kurs?"], sample: "Sehr geehrte Frau Weber,\n\nleider bin ich seit gestern stark erkältet und habe Fieber. Der Arzt hat mir gesagt, dass ich drei Tage im Bett bleiben muss. Deshalb kann ich bis Donnerstag leider nicht zum Deutschkurs kommen.\n\nKönnten Sie mir bitte die Hausaufgaben und die neuen Arbeitsblätter per E-Mail schicken? So kann ich zu Hause weiterlernen.\n\nAm Freitag bin ich hoffentlich wieder gesund und komme zurück in den Kurs.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "abschied", title: "9. Einladung zur Abschiedsparty (Du)", type: "informal", context: "Sie ziehen in eine andere Stadt und machen eine Abschiedsparty.", points: ["Warum Party?", "Wann und wo?", "Essen/Trinken (was mitbringen?)", "Bitte um Antwort"], sample: "Liebe Freunde,\n\nwie ihr wisst, ziehe ich nächsten Monat nach Berlin. Bevor ich fahre, möchte ich mit euch allen noch einmal richtig feiern!\n\nMeine Abschiedsparty findet am nächsten Samstag um 19 Uhr bei mir zu Hause statt. Für Musik, Pizza und Getränke ist gesorgt. Wenn ihr möchtet, könnt ihr gern noch einen kleinen Salat oder Nachtisch mitbringen.\n\nBitte gebt mir bis Donnerstag Bescheid, ob ihr kommt.\n\nBis Samstag!\nEuer Aziz" },
+      { id: "ferienwohnung", title: "10. Ferienwohnung mieten (Sie)", type: "formal", context: "Sie möchten im August eine Ferienwohnung an der Ostsee mieten.", points: ["Wann und wie viele Personen?", "Wie soll die Wohnung sein?", "Frage nach Preis", "Frage nach Parkplatz/WLAN"], sample: "Sehr geehrte Damen und Herren,\n\nich plane im August einen Urlaub an der Ostsee und habe Ihre Ferienwohnung im Internet gesehen.\n\nWir sind eine Familie mit drei Personen und möchten die Wohnung vom 10. bis 17. August mieten. Ist sie in diesem Zeitraum noch frei? Könnten Sie mir bitte den genauen Gesamtpreis nennen?\n\nAußerdem würde ich gern wissen, ob es kostenloses WLAN und einen Parkplatz vor dem Haus gibt.\n\nMit freundlichen Grüßen\nAziz Karimov" }
+    ];
+
+    // ==================== SPRACHBAUSTEINE DATA ====================
+    const sbTests = [
+      {
+        title: "Teil 1 — Test 1 (Brief an eine Freundin)",
+        parts: [
+          "Liebe Maria, vielen Dank für deinen Brief, ",
+          { id: 1, opts: ["den", "der", "dem"], ans: "den", exp: "Relativpronomen Akkusativ (der Brief -> den)." },
+          " ich gestern bekommen habe. Es tut mir leid, dass ich dir so lange ",
+          { id: 2, opts: ["nicht", "kein", "nichts"], ans: "nicht", exp: "Fe'l inkori: nicht geschrieben habe." },
+          " geschrieben habe, ",
+          { id: 3, opts: ["aber", "denn", "weil"], ans: "aber", exp: "'lekin' = aber (ADUSO)." },
+          " ich hatte viel Stress. ",
+          { id: 4, opts: ["Am", "Im", "Um"], ans: "Am", exp: "Wochenende bilan 'am' keladi." },
+          " kommenden Wochenende möchte ich ",
+          { id: 5, opts: ["ans", "ins", "aufs"], ans: "ans", exp: "Wohin? an das Meer = ans Meer." },
+          " Meer fahren, ",
+          { id: 6, opts: ["um", "damit", "für"], ans: "um", exp: "um ... zu + Infinitiv (maqsad)." },
+          " mich zu erholen. Hättest du Lust, ",
+          { id: 7, opts: ["mitzukommen", "mitkommen", "mitgekommen"], ans: "mitzukommen", exp: "Lust haben + zu + Infinitiv: mitzukommen." },
+          "? Wir fahren mit ",
+          { id: 8, opts: ["meinem", "meinen", "mein"], ans: "meinem", exp: "mit + Dativ: das Auto -> meinem Auto." },
+          " Auto. Ruf mich an, ",
+          { id: 9, opts: ["wenn", "als", "ob"], ans: "wenn", exp: "Shart ('agar') = wenn." },
+          " du Zeit hast! Ich warte auf ",
+          { id: 10, opts: ["deine", "deiner", "deinen"], ans: "deine", exp: "warten auf + Akkusativ: deine Antwort." },
+          " Antwort. Alles Liebe, Timur."
+        ]
+      },
+      {
+        title: "Teil 1 — Test 2 (Formelle Wohnungsanfrage)",
+        parts: [
+          "Sehr geehrte Frau Müller, ich schreibe Ihnen, ",
+          { id: 1, opts: ["weil", "deshalb", "trotzdem"], ans: "weil", exp: "Fe'l oxirga ketdi -> weil." },
+          " ich mich für die Wohnung ",
+          { id: 2, opts: ["interessiere", "interessiert", "interessieren"], ans: "interessiere", exp: "ich -> interessiere." },
+          ". Ich habe Ihre Anzeige ",
+          { id: 3, opts: ["in der", "im", "auf der"], ans: "in der", exp: "die Zeitung (Dativ) -> in der Zeitung." },
+          " Zeitung gelesen. Ich arbeite ",
+          { id: 4, opts: ["seit", "vor", "für"], ans: "seit", exp: "Davom etayotgan muddat -> seit." },
+          " zwei Jahren als Ingenieur. ",
+          { id: 5, opts: ["Könnten", "Konnten", "Kann"], ans: "Könnten", exp: "Xushmuomala iltimos: Könnten Sie..." },
+          " Sie mir sagen, ",
+          { id: 6, opts: ["ob", "dass", "wenn"], ans: "ob", exp: "Ha/yo'q bilvosita savoli: ob." },
+          " die Wohnung noch frei ist? Außerdem ",
+          { id: 7, opts: ["würde", "werde", "wurde"], ans: "würde", exp: "Istak: Ich würde gern..." },
+          " ich sie gern besichtigen. ",
+          { id: 8, opts: ["Passt", "Passen", "Gefällt"], ans: "Passt", exp: "Passt es Ihnen? (To'g'ri keladimi?)." },
+          " es Ihnen am Freitag? Ich danke Ihnen ",
+          { id: 9, opts: ["im", "am", "zum"], ans: "im", exp: "im Voraus (oldindan)." },
+          " Voraus für ",
+          { id: 10, opts: ["Ihre", "Ihren", "Ihrem"], ans: "Ihre", exp: "für + Akk: Ihre Mühe." },
+          " Mühe. Mit freundlichen Grüßen, Jasur."
+        ]
+      },
+      {
+        title: "Teil 1 — Test 3 (Sprachkurs-Anmeldung)",
+        parts: [
+          "Sehr geehrte Damen und Herren, ich möchte ",
+          { id: 1, opts: ["einen", "ein", "einem"], ans: "einen", exp: "möchte + Akkusativ: der Kurs -> einen Kurs." },
+          " Deutschkurs in Ihrer Schule besuchen. ",
+          { id: 2, opts: ["Deshalb", "Obwohl", "Weil"], ans: "Deshalb", exp: "Fe'l 2-o'rinda (möchte ich) -> Deshalb." },
+          " möchte ich Sie um Informationen bitten. Ich lerne ",
+          { id: 3, opts: ["schon", "noch", "erst"], ans: "schon", exp: "'allaqachon' = schon." },
+          " seit einem Jahr Deutsch, ",
+          { id: 4, opts: ["obwohl", "weil", "denn"], ans: "obwohl", exp: "'garchi ... bo'lsa ham' = obwohl." },
+          " ich wenig Zeit habe. Der Kurs soll ",
+          { id: 5, opts: ["am", "im", "um"], ans: "am", exp: "Aniq kun bilan 'am': am 15. Mai." },
+          " 15. Mai beginnen. ",
+          { id: 6, opts: ["Wissen", "Kennen", "Können"], ans: "Wissen", exp: "Fakt haqida bilish = wissen." },
+          " Sie, wie viele Teilnehmer in ",
+          { id: 7, opts: ["einer", "eine", "einen"], ans: "einer", exp: "in + Dativ (die Gruppe) -> in einer Gruppe." },
+          " Gruppe sind? Ich würde ",
+          { id: 8, opts: ["auch", "noch", "nur"], ans: "auch", exp: "'shuningdek' = auch." },
+          " gern wissen, ",
+          { id: 9, opts: ["wann", "wenn", "als"], ans: "wann", exp: "So'roq so'zi ('qachon?') = wann." },
+          " ich mich anmelden muss. Vielen Dank ",
+          { id: 10, opts: ["für", "über", "auf"], ans: "für", exp: "Danke für + Akkusativ." },
+          " Ihre Antwort."
+        ]
+      },
+      {
+        title: "Teil 1 — Test 4 (Umzug & Hilfe)",
+        parts: [
+          "Lieber Stefan, nächste Woche ziehe ich ",
+          { id: 1, opts: ["in", "an", "auf"], ans: "in", exp: "Ichari kirish (Kvartiraga) -> in eine Wohnung." },
+          " eine neue Wohnung um. Leider habe ich kein ",
+          { id: 2, opts: ["großes", "große", "großen"], ans: "großes", exp: "das Auto -> kein großes Auto." },
+          " Auto, ",
+          { id: 3, opts: ["mit dem", "mit der", "mit den"], ans: "mit dem", exp: "Relativpronomen Dativ (mit + das Auto) -> mit dem." },
+          " ich die Möbel transportieren kann. ",
+          { id: 4, opts: ["Hättest", "Wärst", "Würdest"], ans: "Hättest", exp: "Hättest du Zeit? (Konjunktiv II)." },
+          " du am Samstag Zeit, ",
+          { id: 5, opts: ["mir", "mich", "ich"], ans: "mir", exp: "helfen + Dativ -> mir helfen." },
+          " zu helfen? Mein Bruder hilft ",
+          { id: 6, opts: ["uns", "wir", "unser"], ans: "uns", exp: "helfen + Dativ (wir -> uns)." },
+          " auch. Danach können wir ",
+          { id: 7, opts: ["zusammen", "beide", "alle"], ans: "zusammen", exp: "'birgalikda' = zusammen." },
+          " etwas essen gehen. Ich lade dich ",
+          { id: 8, opts: ["ein", "an", "auf"], ans: "ein", exp: "einladen (ajraladigan fe'l) -> lade ... ein." },
+          "! Bitte ruf mich ",
+          { id: 9, opts: ["an", "auf", "mit"], ans: "an", exp: "anrufen -> ruf ... an." },
+          ", sobald du das ",
+          { id: 10, opts: ["gelesen", "lesen", "liest"], ans: "gelesen", exp: "Perfekt: hast gelesen." },
+          " hast. Dein Bekzod."
+        ]
+      },
+      {
+        title: "Teil 2 — Test 1 (Homeoffice)",
+        parts: [
+          "Immer mehr Menschen arbeiten im Homeoffice. ",
+          { id: 1, opts: ["Obwohl", "Trotzdem", "Deshalb"], ans: "Obwohl", exp: "Fe'l oxirida ('hat') -> Obwohl." },
+          " das viele Vorteile hat, gibt es auch Probleme. Man spart ",
+          { id: 2, opts: ["Zeit", "Uhr", "Stunde"], ans: "Zeit", exp: "Zeit sparen (vaqt tejamoq)." },
+          ", weil man nicht im Stau steht. ",
+          { id: 3, opts: ["Andererseits", "Außerdem", "Danach"], ans: "Andererseits", exp: "Boshqa tomondan = Andererseits." },
+          " fehlt der Kontakt zu Kollegen. Man muss ",
+          { id: 4, opts: ["darauf", "daran", "dafür"], ans: "darauf", exp: "achten auf -> darauf achten." },
+          " achten, dass man nach der Arbeit abschaltet. Experten empfehlen einen festen ",
+          { id: 5, opts: ["Arbeitsplatz", "Arbeitstag", "Arbeitszeit"], ans: "Arbeitsplatz", exp: "Ish joyi = Arbeitsplatz." },
+          " zu Hause. ",
+          { id: 6, opts: ["Sonst", "Denn", "Oder"], ans: "Sonst", exp: "'Aks holda' = Sonst." },
+          " vermischen sich Arbeit und Freizeit. Es ist ",
+          { id: 7, opts: ["wichtig", "schwer", "möglich"], ans: "wichtig", exp: "Pauza qilish muhim = wichtig." },
+          ", Pausen zu machen. ",
+          { id: 8, opts: ["Statt", "Ohne", "Um"], ans: "Statt", exp: "Statt ... zu sitzen (o'tirish o'rniga)." },
+          " den ganzen Tag zu sitzen, sollte man spazieren gehen. ",
+          { id: 9, opts: ["So", "Weil", "Dass"], ans: "So", exp: "'Shunday qilib' = So." },
+          " bleibt man gesund und ",
+          { id: 10, opts: ["produktiv", "nervös", "müde"], ans: "produktiv", exp: "Ijobiy sifat: produktiv." },
+          "."
+        ]
+      },
+      {
+        title: "Teil 2 — Test 2 (Verkehr & Umwelt)",
+        parts: [
+          "In vielen Großstädten wird der Verkehr ",
+          { id: 1, opts: ["immer", "sehr", "viel"], ans: "immer", exp: "immer größer (tobora kattaroq)." },
+          " größer. Viele Bürger nutzen ",
+          { id: 2, opts: ["lieber", "gern", "mehr"], ans: "lieber", exp: "'afzal ko'rmoq' = lieber nutzen." },
+          " das Fahrrad als das Auto. ",
+          { id: 3, opts: ["Dadurch", "Obwohl", "Während"], ans: "Dadurch", exp: "'Shu orqali' = Dadurch wird die Luft sauberer." },
+          " wird die Luft sauberer. Die Stadt baut ",
+          { id: 4, opts: ["deshalb", "weil", "denn"], ans: "deshalb", exp: "Fe'l 2-o'rinda -> deshalb." },
+          " neue Fahrradwege. ",
+          { id: 5, opts: ["Außerdem", "Sondern", "Aber"], ans: "Außerdem", exp: "'Bundan tashqari' = Außerdem." },
+          " fahren die Busse jetzt alle fünf Minuten. ",
+          { id: 6, opts: ["Je", "Wenn", "Als"], ans: "Je", exp: "Je ... desto konstruksiyasi." },
+          " besser das Angebot ist, ",
+          { id: 7, opts: ["desto", "als", "wie"], ans: "desto", exp: "Je ... desto." },
+          " mehr Menschen lassen ihr Auto stehen. Es ist jedoch ",
+          { id: 8, opts: ["notwendig", "falsch", "egal"], ans: "notwendig", exp: "'zarur' = notwendig." },
+          ", dass auch die Preise ",
+          { id: 9, opts: ["günstig", "teuer", "schlecht"], ans: "günstig", exp: "Narxlar arzon/qulay = günstig." },
+          " bleiben. Nur so ",
+          { id: 10, opts: ["kann", "muss", "darf"], ans: "kann", exp: "Faqat shunday qilib o'zgartirish mumkin = kann." },
+          " man die Umwelt schützen."
+        ]
+      }
+    ];
+
+    // ==================== HÖREN DATA ====================
+    const horenData = [
+      {
+        title: "Hören Teil 1 — Globalverstehen (5 ta qisqa xabar)",
+        instruction: "Siz 5 ta qisqa matn eshitasiz. Har bir gap Richtig yoki Falsch ekanini belgilang.",
+        segments: [
+          "Nachricht 1: Liebe Fahrgäste, wegen Bauarbeiten fährt die S-Bahn-Linie 3 am Wochenende nur bis zum Hauptbahnhof. Für die Weiterfahrt zum Flughafen nutzen Sie bitte die Busse.",
+          "Nachricht 2: Achtung, eine Durchsage im Kaufhaus! Unsere Sportabteilung im dritten Stock schließt heute schon um 18 Uhr. Alle anderen Abteilungen bleiben bis 20 Uhr geöffnet.",
+          "Nachricht 3: Hallo Tim, hier ist Sara. Ich stehe leider noch im Stau und komme etwa zwanzig Minuten später ins Café. Bestell dir bitte schon einen Kaffee!",
+          "Nachricht 4: Das Wetter am Wochenende: Am Samstag scheint den ganzen Tag die Sonne bei 24 Grad. Erst am Sonntagabend kommen Wolken und leichter Regen.",
+          "Nachricht 5: Liebe Kursteilnehmer, der Deutschkurs am Dienstag findet nicht in Raum 12, sondern in Raum 24 im zweiten Stock statt. Das Buch bringen Sie bitte wie immer mit."
+        ],
+        questions: [
+          { id: 1, q: "1. Die S-Bahn fährt am Wochenende direkt bis zum Flughafen.", ans: "Falsch", exp: "S-Bahn faqat Hauptbahnhofgacha boradi, aeroportga avtobusda borish kerak." },
+          { id: 2, q: "2. Im Kaufhaus kann man heute bis 20 Uhr Kleidung kaufen, aber keine Sportsachen nach 18 Uhr.", ans: "Richtig", exp: "Sport bo'limi 18:00 da yopiladi, qolganlari 20:00 gacha ochiq." },
+          { id: 3, q: "3. Sara möchte, dass Tim vor dem Café auf sie wartet.", ans: "Falsch", exp: "Sara: 'Bestell dir bitte schon einen Kaffee!' (Kafe ichida kofe buyurtma qilib tur)." },
+          { id: 4, q: "4. Am Samstag wird das Wetter schön und sonnig.", ans: "Richtig", exp: "Shanba kuni quyoshli va 24 daraja bo'ladi." },
+          { id: 5, q: "5. Der Deutschkurs am Dienstag ist in einem anderen Raum als sonst.", ans: "Richtig", exp: "12-xona emas, 24-xonada bo'ladi." }
+        ]
+      },
+      {
+        title: "Hören Teil 2 — Detailverstehen (Radio-Interview: Homeoffice)",
+        instruction: "Radio intervyuni eshiting va 5 ta gapga Richtig yoki Falsch deb javob bering.",
+        segments: [
+          "Moderator: Guten Tag! Heute sprechen wir mit Frau Dr. Weber über das Arbeiten im Homeoffice. Frau Weber, arbeiten heute wirklich mehr Menschen von zu Hause?",
+          "Frau Weber: Ja, absolut. Vor fünf Jahren arbeiteten nur zehn Prozent regelmäßig zu Hause, heute sind es fast dreißig Prozent.",
+          "Moderator: Was ist der größte Vorteil für die Mitarbeiter?",
+          "Frau Weber: Viele sparen jeden Tag ein bis zwei Stunden Fahrtzeit. Diese Zeit nutzen sie für ihre Familie oder für Sport.",
+          "Moderator: Gibt es auch Nachteile?",
+          "Frau Weber: Natürlich. Manche Menschen fühlen sich allein, weil sie ihre Kollegen nicht sehen. Außerdem fällt es einigen schwer, abends wirklich Feierabend zu machen.",
+          "Moderator: Was empfehlen Sie diesen Personen?",
+          "Frau Weber: Man sollte einen festen Arbeitsplatz haben, nicht auf dem Sofa arbeiten, und um 17 oder 18 Uhr den Laptop einfach ausschalten."
+        ],
+        questions: [
+          { id: 1, q: "1. Heute arbeiten fast dreißig Prozent der Menschen regelmäßig im Homeoffice.", ans: "Richtig", exp: "Matnda: 'heute sind es fast dreißig Prozent'." },
+          { id: 2, q: "2. Im Homeoffice verliert man viel Zeit durch den Arbeitsweg.", ans: "Falsch", exp: "Aksincha, kuniga 1–2 soat yo'l vaqtini tejashadi." },
+          { id: 3, q: "3. Alle Mitarbeiter finden es super, dass sie ihre Kollegen nicht sehen.", ans: "Falsch", exp: "Ba'zilar o'zini yolg'iz his qiladi (fühlen sich allein)." },
+          { id: 4, q: "4. Frau Weber empfiehlt, abends auf dem Sofa weiterzuarbeiten.", ans: "Falsch", exp: "U divanda ishlamaslikni va qat'iy ish joyi bo'lishini tavsiya qiladi." },
+          { id: 5, q: "5. Man sollte zu einer festen Uhrzeit den Laptop ausschalten.", ans: "Richtig", exp: "Soat 17 yoki 18 da noutbukni o'chirish kerak." }
+        ]
+      },
+      {
+        title: "Hören Teil 3 — Selektives Verstehen (5 ta qisqa e'lon)",
+        instruction: "5 ta qisqa audio xabarni eshiting va Richtig / Falsch ni tanlang.",
+        segments: [
+          "Ansage 1: Praxis Dr. Klein. Unsere Praxis ist wegen Urlaub vom 10. bis 20. August geschlossen. In dringenden Fällen rufen Sie bitte Dr. Lang unter 456789 an.",
+          "Ansage 2: Hallo Mama, hier ist Lukas. Ich habe meinen Zug verpasst und komme erst um 21 Uhr an. Du musst mich nicht abholen, ich nehme ein Taxi.",
+          "Ansage 3: Achtung auf Gleis 4! Der ICE nach Frankfurt hat heute circa fünfzehn Minuten Verspätung. Grund ist eine Störung.",
+          "Ansage 4: Willkommen im Fitnessstudio Aktiv. Heute Abend fällt der Yogakurs um 19 Uhr leider aus, weil die Trainerin krank ist.",
+          "Ansage 5: Stadtbibliothek Mitte. Ihr bestelltes Buch ist angekommen und liegt bis Freitag für Sie bereit. Bitte bringen Sie Ihren Ausweis mit."
+        ],
+        questions: [
+          { id: 1, q: "1. Die Praxis von Dr. Klein hat am 15. August geöffnet.", ans: "Falsch", exp: "10-dan 20-avgustgacha ta'til sabab yopiq." },
+          { id: 2, q: "2. Lukas bittet seine Mutter, ihn vom Bahnhof abzuholen.", ans: "Falsch", exp: "Olib ketishing shart emas, taksi olaman deydi." },
+          { id: 3, q: "3. Der Zug nach Frankfurt fährt heute nicht pünktlich ab.", ans: "Richtig", exp: "15 daqiqa kechikishi bor (Verspätung)." },
+          { id: 4, q: "4. Der Yogakurs findet heute Abend wie geplant statt.", ans: "Falsch", exp: "Murabbiy kasal bo'lgani uchun bekor qilingan (fällt aus)." },
+          { id: 5, q: "5. Man braucht einen Ausweis, um das Buch in der Bibliothek abzuholen.", ans: "Richtig", exp: "Hujjat (Ausweis) olib kelish so'ralgan." }
+        ]
+      }
+    ];
+
+    // ==================== LESEN DATA ====================
+    const lesenData = [
+      {
+        type: "teil1",
+        headlines: ["A) Mit dem Fahrrad sicher durch die Stadt", "B) Neue Öffnungszeiten der Stadtbibliothek", "C) Gesunde Ernährung am Arbeitsplatz", "D) Sprachkurse für Berufstätige", "E) Urlaub auf dem Bauernhof"],
+        texts: [
+          { id: 1, text: "Immer mehr Menschen fahren mit dem Rad zur Arbeit. Experten raten dazu, einen Helm zu tragen und das Licht zu prüfen.", ans: "A", exp: "Velosipedda xavfsizlik -> A." },
+          { id: 2, text: "Ab dem 1. Dezember können Besucher Bücher auch am Sonntag von 10 bis 16 Uhr ausleihen. Montags bleibt geschlossen.", ans: "B", exp: "Kutubxona ish vaqti -> B." },
+          { id: 3, text: "Wer den ganzen Tag am Schreibtisch sitzt, isst oft ungesund. Frisches Obst und viel Wasser helfen der Konzentration.", ans: "C", exp: "Sog'lom ovqatlanish -> C." }
+        ]
+      },
+      {
+        type: "teil1",
+        headlines: ["A) Günstige Wohnungen für Studenten", "B) Tipps für guten Schlaf", "C) Digitales Ticket im Nahverkehr", "D) Ehrenamtliche Hilfe im Tierheim", "E) Kochen lernen im Internet"],
+        texts: [
+          { id: 1, text: "Wer abends schlecht einschläft, sollte eine Stunde vor dem Schlafengehen kein Handy mehr benutzen und das Zimmer lüften.", ans: "B", exp: "Yaxshi uxlash bo'yicha maslahatlar -> B." },
+          { id: 2, text: "Ab sofort braucht man keine Papierfahrkarte mehr: Mit der neuen Stadt-App kauft man das Busticket direkt auf dem Smartphone.", ans: "C", exp: "Raqamli chipta -> C." },
+          { id: 3, text: "Unser Tierheim sucht freundliche Menschen, die am Wochenende mit den Hunden spazieren gehen möchten.", ans: "D", exp: "Hayvonlar boshpanasida ko'ngilli yordam -> D." }
+        ]
+      },
+      {
+        type: "teil2",
+        passage: "Viele Sprachschüler fragen sich, ob man eine Fremdsprache besser im Kurs oder allein mit einer App lernt. Eine Studie zeigt, dass Apps praktisch sind, um täglich zehn Minuten Vokabeln zu wiederholen. Beim freien Sprechen machen Lernende ohne Lehrer jedoch Fehler, die niemand korrigiert. Deshalb empfehlen Experten eine Kombination aus Kurs und App.",
+        questions: [
+          { id: 1, q: "1. Mit Lern-Apps kann man gut täglich kurze Zeit Wörter wiederholen.", ans: "Richtig", exp: "Matnda: 'täglich zehn Minuten Vokabeln zu wiederholen'." },
+          { id: 2, q: "2. Ohne Lehrer lernt man das freie Sprechen völlig fehlerfrei.", ans: "Falsch", exp: "O'qituvchisiz xatolarni hech kim tuzatmaydi." },
+          { id: 3, q: "3. Experten raten, sowohl Kurs als auch App zu nutzen.", ans: "Richtig", exp: "Kombinatsiyani tavsiya qiladilar." }
+        ]
+      },
+      {
+        type: "teil2",
+        passage: "Immer mehr Familien in Deutschland machen ihren Urlaub im eigenen Land statt weit weg zu fliegen. Besonders beliebt sind die Ostsee und die Alpen. Gründe dafür sind die hohen Flugpreise und der Wunsch, die Umwelt zu schützen. Außerdem ist die Anreise mit dem Zug für Kinder oft entspannter als ein langer Flug.",
+        questions: [
+          { id: 1, q: "1. Viele Familien fliegen heute lieber weit weg in den Urlaub.", ans: "Falsch", exp: "Aksincha, o'z mamlakatida dam olishni afzal ko'rishmoqda." },
+          { id: 2, q: "2. Die hohen Preise für Flüge sind ein Grund für Urlaub im Inland.", ans: "Richtig", exp: "Matnda: 'hohen Flugpreise'." },
+          { id: 3, q: "3. Für Kinder ist eine Zugreise oft angenehmer als langes Fliegen.", ans: "Richtig", exp: "Matnda: 'mit dem Zug für Kinder oft entspannter'." }
+        ]
+      },
+      {
+        type: "teil3",
+        ads: [
+          { id: "A", title: "Café Sonnenschein", desc: "Kaffee & Kuchen. Ruhige Leseecke mit kostenlosem WLAN." },
+          { id: "B", title: "Sportclub Aktiv", desc: "Fitness & Yoga bis 22 Uhr. Sonderrabatt für Studenten." },
+          { id: "C", title: "Deutsch-Treff Zentrum", desc: "Kostenloser Konversationsabend jeden Donnerstag um 19 Uhr." },
+          { id: "D", title: "Fahrrad-Werkstatt", desc: "Schnelle Reparatur & gebrauchte Fahrräder günstig zu verkaufen." }
+        ],
+        situations: [
+          { id: 1, text: "1. Sardor möchte kostenlos Deutsch sprechen üben.", ans: "C", exp: "Kostenloser Konversationsabend -> C." },
+          { id: 2, text: "2. Madina sucht einen ruhigen Ort mit Internet für ihren Laptop.", ans: "A", exp: "Ruhige Leseecke + WLAN -> A." },
+          { id: 3, text: "3. Bekzod braucht ein günstiges gebrauchtes Fahrrad.", ans: "D", exp: "Gebrauchte Fahrräder -> D." }
+        ]
+      },
+      {
+        type: "teil3",
+        ads: [
+          { id: "A", title: "Musikschule Harmonie", desc: "Gitarren- und Klavierunterricht für Erwachsene am Abend." },
+          { id: "B", title: "Umzugsservice Blitz", desc: "Wir transportieren Ihre Möbel sicher und günstig am Wochenende." },
+          { id: "C", title: "Nachhilfe-Studio Plus", desc: "Mathematik und Deutsch für Schüler. Einzelunterricht." },
+          { id: "D", title: "Sprachreisen Süd", desc: "Lernen Sie Spanisch direkt in Madrid — inkl. Gastfamilie." }
+        ],
+        situations: [
+          { id: 1, text: "1. Timur zieht um und braucht Hilfe beim Möbeltransport.", ans: "B", exp: "Umzugsservice Blitz -> B." },
+          { id: 2, text: "2. Dilnoza möchte nach der Arbeit Klavier spielen lernen.", ans: "A", exp: "Klavierunterricht am Abend -> A." },
+          { id: 3, text: "3. Amir sucht Mathe-Nachhilfe für seinen Sohn.", ans: "C", exp: "Nachhilfe-Studio Plus -> C." }
+        ]
+      }
+    ];
+
+    // ==================== GRAMMATIKA DATA ====================
+    const grammarTopics = {
+      a2: [
+        { title: "Perfekt", rule: "haben / sein + Partizip II (gap oxirida)", ex: "Ich habe gestern Deutsch gelernt. / Ich bin nach Berlin gefahren." },
+        { title: "weil & dass", rule: "Ergash gap (Nebensatz) — fe'l oxiriga ketadi!", ex: "Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte." },
+        { title: "deshalb", rule: "Inversion — fe'l darhol 2-o'rinda turadi!", ex: "Ich bin müde, deshalb gehe ich früh schlafen." },
+        { title: "wenn (shart / takroriy)", rule: "'Agar / qachonki' — fe'l oxirida.", ex: "Wenn ich Zeit habe, besuche ich dich." },
+        { title: "Konjunktiv II (hätten, wären, würden)", rule: "Orzu, istak va xushmuomalalik uchun.", ex: "Ich hätte gern ein Zimmer. / Ich würde gern helfen." },
+        { title: "Predlogli fe'llar (Verben mit Präpositionen)", rule: "warten auf (+Akk), sich interessieren für (+Akk), träumen von (+Dat).", ex: "Ich freue mich auf die Prüfung!" },
+        { title: "trotzdem", rule: "'Shunga qaramay' — Inversion (fe'l 2-o'rinda).", ex: "Es regnet. Trotzdem gehe ich spazieren." },
+        { title: "lassen", rule: "1) Ruxsat bermoq / qoldirmoq; 2) Boshqaga qildirmoq.", ex: "Ich lasse mein Auto reparieren." },
+        { title: "Relativsätze (Nom & Akk)", rule: "der, die, das / den, die, das — fe'l oxirida.", ex: "Das ist der Mann, den ich gestern gesehen habe." },
+        { title: "Passiv (Präsens)", rule: "werden + Partizip II (ish-harakat muhim).", ex: "Hier wird Deutsch gesprochen." }
+      ],
+      b11: [
+        { title: "1. als (vs. wenn)", rule: "O'tgan zamondagi BIR MARTALIK voqea uchun faqat 'als'!", ex: "Als ich ein Kind war, wohnte ich in Karschi." },
+        { title: "2. darum / daher / deswegen", rule: "'Shu sababli' — barchasi fe'lni 2-o'ringa qo'yadi (Inversion).", ex: "Der Zug hatte Verspätung, daher kam ich zu spät." },
+        { title: "3. Komparativ & Superlativ", rule: "gut -> besser -> am besten; viel -> mehr -> am meisten; gern -> lieber -> am liebsten.", ex: "Dieser Kurs ist besser als der alte." },
+        { title: "4. damit / um ... zu", rule: "Maqsad: ega har xil bo'lsa 'damit', bir xil bo'lsa 'um ... zu'.", ex: "Ich lerne viel, um die Prüfung zu bestehen. / Ich erkläre es, damit du es verstehst." },
+        { title: "5. Konjunktiv II (wenn + Gegenwart)", rule: "Hozirgi zamonda noreal shart.", ex: "Wenn ich mehr Zeit hätte, würde ich mehr lesen." },
+        { title: "6. obwohl", rule: "'Garchi ... bo'lsa ham' — fe'l oxirida.", ex: "Obwohl er müde ist, lernt er weiter." },
+        { title: "7. Infinitiv mit zu", rule: "es ist wichtig / ich habe Lust / ich versuche + zu + Infinitiv.", ex: "Ich habe vor, morgen früh aufzustehen." },
+        { title: "8. wegen / trotz + Genitiv", rule: "wegen (sababli), trotz (qaramasdan) + Genitiv (des/der).", ex: "Wegen des Regens bleiben wir zu Hause. / Trotz der Kälte geht er raus." },
+        { title: "9. bis, seit, bevor, während", rule: "Vaqt bog'lovchilari — ergash gapda fe'l oxirida.", ex: "Während ich koche, hört er Musik. / Bevor ich schlafe, lese ich." },
+        { title: "10. Relativsatz (Dativ & Präposition)", rule: "dem, der, denen! Predlog relativ olmoshdan oldin keladi.", ex: "Die Freundin, mit der ich spreche, kommt aus Taschkent." },
+        { title: "11. sodass / so ..., dass", rule: "Natija ergash gapi ('shunchalik ...-ki, natijada').", ex: "Er spricht so schnell, dass ich ihn nicht verstehe." }
+      ],
+      b12: [
+        { title: "12. Doppelkonjunktionen", rule: "weder ... noch (na ... na), nicht nur ... sondern auch (nafaqat ... balki), sowohl ... als auch (ham ... ham).", ex: "Er spricht sowohl Deutsch als auch Englisch." },
+        { title: "13. was / wo Relativsatz", rule: "alles/nichts/etwas -> was; joylar (shahar/davlat) -> wo.", ex: "Das ist alles, was ich weiß. / Die Stadt, wo ich wohne, ist schön." },
+        { title: "14. je ... desto/umso | entweder ... oder | zwar ... aber", rule: "Je (+Komparativ, fe'l oxirida), desto (+Komparativ, fe'l 2-o'rinda).", ex: "Je mehr ich lerne, desto besser spreche ich." },
+        { title: "15. indem", rule: "'... qilish orqali / ... bilan' (usul).", ex: "Man lernt eine Sprache, indem man viel spricht." },
+        { title: "16. Plusquamperfekt + nachdem", rule: "Oldin bo'lgan ish: hatte/war + Partizip II.", ex: "Nachdem ich gefrühstückt hatte, ging ich zur Arbeit." },
+        { title: "17. Passiv (Präteritum & Perfekt)", rule: "Prät: wurde + Partizip II | Perf: ist + Partizip II + worden.", ex: "Das Haus wurde 2020 gebaut. / Der Brief ist geschickt worden." },
+        { title: "18. brauchen + nicht/kein/nur + zu", rule: "'Shart emas / faqat kerak' (müssen o'rniga).", ex: "Du brauchst heute nicht zu kochen." },
+        { title: "19. ohne ... zu / ohne dass | (an)statt ... zu / dass", rule: "Ega bir xil bo'lsa '... zu', har xil bo'lsa '... dass'.", ex: "Er ging weg, ohne sich zu verabschieden." },
+        { title: "20. als ob (+ Konjunktiv II)", rule: "'Go'yoki' — fe'l oxirida.", ex: "Er tut so, als ob er alles wüsste." }
+      ]
+    };
+
+    const fehlerQuizData = [
+      { q: "Jadvalda 'Wenn? - kimni?' deb yozilgan. To'g'risi qaysi?", opts: ["Wen?", "Wem?", "Wer?"], ans: "Wen?", exp: "Akkusativ so'roq so'zi 'kimni?' = Wen? ('Wenn' esa 'agar' bog'lovchisi)." },
+      { q: "'am Strand' birikmasining to'g'ri tarjimasi qaysi?", opts: ["plyajda (Wo?)", "plyajdan (Woher?)", "plyajga (Wohin?)"], ans: "plyajda (Wo?)", exp: "'am' = an dem (Dativ -> plyajda). 'Plyajdan' = vom Strand." },
+      { q: "'um' predlogi qaysi kelishik bilan ishlatiladi?", opts: ["Faqat Akkusativ", "Wechselpräposition", "Faqat Dativ"], ans: "Faqat Akkusativ", exp: "bis, durch, für, ohne, gegen, um — faqat Akkusativ!" },
+      { q: "Possessivpronomen 'ihr' (sizlarning) so'zining to'g'ri shakli?", opts: ["eure Wohnung", "euere Wohnung", "eueres Wohnung"], ans: "eure Wohnung", exp: "'euer' ga qo'shimcha qo'shilganda o'rtadagi 'e' tushadi: eure." },
+      { q: "Xatoni toping: 'In der heutigen Zeit wird immer wichtiger, dass...'", opts: ["wird es immer wichtiger", "wird sich immer wichtiger", "Xato yo'q"], ans: "wird es immer wichtiger", exp: "Ega 'es' tushib qolmasligi shart." },
+      { q: "'Adashib qolmoq' fe'li qanday to'g'ri ishlatiladi?", opts: ["sich verlaufen", "verlaufen", "verlaufen zu"], ans: "sich verlaufen", exp: "Refleksiv olmosh 'sich' shart." },
+      { q: "Qaysi biri to'g'ri?", opts: ["mit meinen Eltern", "mit meiner Eltern", "mit meine Eltern"], ans: "mit meinen Eltern", exp: "Dativ Pluralda '-n' qo'shiladi: mit meinen Eltern." },
+      { q: "O'tgan zamondagi BIR MARTALIK voqea uchun qaysi bog'lovchi ishlatiladi?", opts: ["als", "wenn", "wann"], ans: "als", exp: "Masalan: Als ich 10 Jahre alt war..." },
+      { q: "'Wegen' predlogidan keyin qaysi kelishik keladi?", opts: ["Genitiv (wegen des Regens)", "Akkusativ", "Nominativ"], ans: "Genitiv (wegen des Regens)", exp: "wegen va trotz Genitiv talab qiladi." },
+      { q: "Ikki gapda ham EGA BIR XIL bo'lsa maqsad qanday aytiladi?", opts: ["um ... zu + Infinitiv", "damit", "sodass"], ans: "um ... zu + Infinitiv", exp: "Ega bir xil -> um ... zu; har xil -> damit." }
+    ];
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('view-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
+
+    // ==================== SPRECHEN + MICROPHONE ====================
+    function updateRedemittelDrawer(part) {
+      const labels = { teil1: 'Teil 1', teil2: 'Teil 2', teil3: 'Teil 3' };
+      document.getElementById('redemittel-part-label').textContent = labels[part];
+      document.getElementById('live-redemittel-list').innerHTML = redemittelByPart[part].map(r =>
+        `<div class="bg-white/90 border border-indigo-100 rounded-lg px-2.5 py-1.5 font-medium">${r}</div>`
+      ).join('');
+    }
+
+    function renderSprechen() {
+      document.getElementById('sp-teil1-cards').innerHTML = spTeil1Data.map(item => `
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-1">
+          <div class="text-xs font-bold text-indigo-700">${item.title}</div>
+          <div class="text-sm font-medium text-slate-900">${item.de}</div>
+          <div class="text-xs text-slate-500">${item.uz}</div>
+          <div class="text-xs font-semibold text-emerald-700 pt-1">💬 Sherikka: <i>${item.q}</i></div>
+        </div>
+      `).join('');
+
+      const sp2Sel = document.getElementById('sp2-topic-select');
+      sp2Sel.innerHTML = spTeil2Topics.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+      renderSp2Topic(0);
+      sp2Sel.addEventListener('change', (e) => renderSp2Topic(Number(e.target.value)));
+
+      document.getElementById('sp2-boosters').innerHTML = sp2Boosters.map(b => `
+        <div class="bg-white border border-indigo-100 rounded-xl p-3">
+          <div class="font-semibold text-slate-900">${b.de}</div>
+          <div class="text-slate-500 mt-0.5">${b.uz}</div>
+        </div>
+      `).join('');
+
+      const sp3Sel = document.getElementById('sp3-topic-select');
+      sp3Sel.innerHTML = sp3Topics.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+      renderSp3Topic(0);
+      sp3Sel.addEventListener('change', (e) => renderSp3Topic(Number(e.target.value)));
+
+      updateRedemittelDrawer('teil1');
+      updateSprechenMarks();
+    }
+
+    function renderSp2Topic(idx) {
+      const t = spTeil2Topics[idx];
+      document.getElementById('sp2-topic-body').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2">
+          <div class="font-bold text-slate-700">A/B Fikrlar:</div>
+          <p>${t.partnerA}</p>
+          <p>${t.partnerB}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1 text-xs sm:text-sm">
+          <div class="font-bold text-indigo-900 mb-1">6 bosqichli javob rejasi:</div>
+          ${t.steps.map((s, i) => `<div><b>${i + 1}.</b> ${s}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderSp3Topic(idx) {
+      const t = sp3Topics[idx];
+      document.getElementById('sp3-topic-body').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-xs font-bold uppercase text-slate-500">4 ta muhokama nuqtasi:</div>
+            <ul class="text-xs sm:text-sm space-y-1 list-disc pl-4">${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
+            <div class="text-xs font-bold uppercase text-emerald-800">Tayyor dialog iboralari:</div>
+            ${t.phrases.map(p => `<div class="text-xs sm:text-sm"><span class="font-bold text-emerald-700">[${p.cat}]</span> ${p.de}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('[data-sp-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-sp-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['teil1', 'teil2', 'teil3'].forEach(p => document.getElementById('sp-panel-' + p).classList.toggle('hidden', p !== btn.dataset.spTab));
+        updateRedemittelDrawer(btn.dataset.spTab);
+      });
+    });
+
+    document.querySelectorAll('.mark-sp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.spDone[btn.dataset.markSp] = !state.spDone[btn.dataset.markSp];
+        saveState();
+        updateSprechenMarks();
+      });
+    });
+
+    function updateSprechenMarks() {
+      document.querySelectorAll('.mark-sp-btn').forEach(btn => {
+        const done = state.spDone[btn.dataset.markSp];
+        btn.textContent = done ? '✓ O\'zlashtirildi' : '✓ O\'zlashtirdim';
+        btn.className = done
+          ? 'mark-sp-btn px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold'
+          : 'mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold';
+      });
+    }
+
+    let timerSeconds = 180, timerInterval = null;
+    function updateTimerUI() {
+      document.getElementById('sprechen-timer-display').textContent =
+        `${String(Math.floor(timerSeconds / 60)).padStart(2, '0')}:${String(timerSeconds % 60).padStart(2, '0')}`;
+    }
+    document.getElementById('timer-start-btn').addEventListener('click', () => {
+      const btn = document.getElementById('timer-start-btn');
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Davom etish'; }
+      else {
+        btn.textContent = 'Pauza';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Tugadi!'; }
+        }, 1000);
+      }
+    });
+    document.getElementById('timer-reset-btn').addEventListener('click', () => {
+      clearInterval(timerInterval); timerInterval = null; timerSeconds = 180; updateTimerUI();
+      document.getElementById('timer-start-btn').textContent = 'Boshlash';
+    });
+
+    let isMicActive = false, recognition = null, mediaRecorder = null, audioChunks = [], finalTranscript = '';
+    const micBtn = document.getElementById('mic-toggle-btn');
+    const micStatus = document.getElementById('mic-status-badge');
+    const micPulse = document.getElementById('mic-pulse-ring');
+    const micArea = document.getElementById('mic-transcript-area');
+
+    micBtn.addEventListener('click', async () => {
+      if (isMicActive) stopMic();
+      else await startMic();
+    });
+
+    async function startMic() {
+      isMicActive = true;
+      micBtn.textContent = '⏹ To\'xtatish';
+      micStatus.textContent = 'Eshitilmoqda (de-DE)...';
+      micStatus.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 font-semibold';
+      micPulse.classList.remove('hidden');
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'de-DE';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.onresult = (e) => {
+            let interim = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+              if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript + ' ';
+              else interim += e.results[i][0].transcript;
+            }
+            micArea.innerHTML = `<span>${finalTranscript}</span><span class="text-amber-300">${interim}</span>`;
+          };
+          recognition.onerror = () => {};
+          recognition.start();
+        } catch (err) {}
+      } else {
+        micArea.innerHTML = '<span class="text-amber-300">Ovozingiz yozib olinmoqda...</span>';
+      }
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('mic-audio-el').src = url;
+            document.getElementById('mic-audio-playback').classList.remove('hidden');
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+        }
+      } catch (err) {
+        micStatus.textContent = 'Mikrofon ruxsati kerak';
+      }
+    }
+
+    function stopMic() {
+      isMicActive = false;
+      micBtn.textContent = '🎙️ Mikrofonni yoqish (DE)';
+      micStatus.textContent = 'To\'xtatildi';
+      micStatus.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
+      micPulse.classList.add('hidden');
+      try { if (recognition) recognition.stop(); } catch (e) {}
+      try { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (e) {}
+    }
+
+    document.getElementById('mic-clear-btn').addEventListener('click', () => {
+      finalTranscript = '';
+      micArea.innerHTML = '<span class="text-slate-400">Mikrofonni yoqing va nemischa gapiring — aytgan gaplaringiz shu yerda matn bo\'lib chiqadi...</span>';
+      document.getElementById('mic-audio-playback').classList.add('hidden');
+    });
+
+    // ==================== HÖREN (API TTS + FALLBACK) ====================
+    let currentHrTab = 0;
+    let horenQueueId = 0;
+
+    function renderHoren(idx) {
+      currentHrTab = idx;
+      stopHorenAudio();
+      const part = horenData[idx];
+      document.getElementById('hr-transcript-box').classList.add('hidden');
+      document.getElementById('hr-transcript-box').textContent = part.segments.join('\n\n');
+      document.getElementById('hr-score-box').textContent = '';
+      document.getElementById('hr-questions-box').innerHTML = `
+        <div class="text-xs font-semibold text-slate-600 mb-2">${part.instruction}</div>
+        ${part.questions.map(q => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <div class="text-xs sm:text-sm font-medium text-slate-900">${q.q}</div>
+              <div id="hr-exp-${q.id}" class="hidden text-xs mt-1 font-medium"></div>
+            </div>
+            <select data-hr-q="${q.id}" class="hr-ans border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white shrink-0">
+              <option value="">Tanlang...</option>
+              <option value="Richtig">Richtig</option>
+              <option value="Falsch">Falsch</option>
+            </select>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function stopHorenAudio() {
+      horenQueueId++;
+      const player = document.getElementById('horenTtsPlayer');
+      if (player) player.pause();
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById('hr-status-text').textContent = 'Tayyor';
+    }
+
+    document.getElementById('hr-play-btn').addEventListener('click', () => {
+      stopHorenAudio();
+      const myJob = ++horenQueueId;
+      const part = horenData[currentHrTab];
+      const player = document.getElementById('horenTtsPlayer');
+
+      const chunks = [];
+      part.segments.forEach(seg => {
+        const clean = seg.replace(/^[A-Za-z0-9\s]+:\s*/, '').trim();
+        const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+        sentences.forEach(s => {
+          const t = s.trim();
+          if (t) chunks.push(t.slice(0, 175));
+        });
+      });
+
+      let idx = 0;
+      document.getElementById('hr-status-text').textContent = 'Audio ijro etilmoqda...';
+
+      function playNext() {
+        if (myJob !== horenQueueId) return;
+        if (idx >= chunks.length) {
+          document.getElementById('hr-status-text').textContent = 'Tugadi ✓';
+          return;
+        }
+        const phrase = chunks[idx++];
+        const urls = [
+          `/api/tts?text=${encodeURIComponent(phrase)}`,
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(phrase)}`
+        ];
+        let uIdx = 0;
+        function tryUrl() {
+          if (myJob !== horenQueueId) return;
+          if (uIdx >= urls.length) {
+            playNext();
+            return;
+          }
+          player.src = urls[uIdx++];
+          player.onended = () => setTimeout(playNext, 350);
+          player.onerror = () => tryUrl();
+          const p = player.play();
+          if (p !== undefined) p.catch(() => tryUrl());
+        }
+        tryUrl();
+      }
+
+      playNext();
+    });
+
+    document.getElementById('hr-stop-btn').addEventListener('click', stopHorenAudio);
+    document.getElementById('hr-transcript-btn').addEventListener('click', () => {
+      document.getElementById('hr-transcript-box').classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.hr-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hr-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHoren(Number(btn.dataset.hrTab));
+      });
+    });
+
+    document.getElementById('hr-check-btn').addEventListener('click', () => {
+      const part = horenData[currentHrTab];
+      let ok = 0;
+      part.questions.forEach(q => {
+        const sel = document.querySelector(`.hr-ans[data-hr-q="${q.id}"]`);
+        const exp = document.getElementById(`hr-exp-${q.id}`);
+        const isOk = sel.value === q.ans;
+        if (isOk) ok++;
+        exp.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+        exp.classList.add(isOk ? 'text-emerald-700' : 'text-rose-700');
+        exp.textContent = `${isOk ? '✓ To\'g\'ri!' : '✗ To\'g\'ri javob: ' + q.ans + '.'} ${q.exp}`;
+      });
+      document.getElementById('hr-score-box').textContent = `Natija: ${ok} / ${part.questions.length}`;
+      state.hrScores[currentHrTab] = ok;
+      saveState();
+    });
+
+    // ==================== SCHREIBEN ====================
+    let currentSchIndex = 0;
+    function renderSchreibenInit() {
+      const sel = document.getElementById('schreiben-prompt-select');
+      sel.innerHTML = schreibenPrompts.map((p, i) => `<option value="${i}">${p.title}</option>`).join('');
+      sel.addEventListener('change', (e) => loadSchreibenPrompt(Number(e.target.value)));
+      loadSchreibenPrompt(0);
+    }
+
+    function loadSchreibenPrompt(idx) {
+      currentSchIndex = idx;
+      const p = schreibenPrompts[idx];
+      document.getElementById('schreiben-prompt-card').innerHTML = `
+        <span class="text-xs font-bold px-2 py-0.5 rounded ${p.type === 'formal' ? 'bg-slate-200 text-slate-800' : 'bg-indigo-100 text-indigo-800'}">
+          ${p.type === 'formal' ? 'Formell (Sie)' : 'Informell (Du)'}
+        </span>
+        <p class="text-xs sm:text-sm font-medium text-slate-800">${p.context}</p>
+        <ul class="text-xs space-y-1 list-disc pl-4 text-slate-700">${p.points.map(pt => `<li>${pt}</li>`).join('')}</ul>
+      `;
+      document.getElementById('schreiben-editor').value = state.schreibenDrafts[p.id] || '';
+      document.getElementById('schreiben-sample-box').classList.add('hidden');
+      document.getElementById('schreiben-sample-box').textContent = p.sample;
+      document.getElementById('schreiben-feedback').textContent = '';
+      updateWordCount();
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('schreiben-editor').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const badge = document.getElementById('word-count-badge');
+      badge.textContent = `${words} so'z (Maqsad: 100–130)`;
+      badge.className = words === 0 ? 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700'
+        : words < 80 ? 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700'
+        : (words < 100 || words > 150) ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+    }
+
+    document.getElementById('schreiben-editor').addEventListener('input', () => {
+      updateWordCount();
+      state.schreibenDrafts[schreibenPrompts[currentSchIndex].id] = document.getElementById('schreiben-editor').value;
+      saveState();
+    });
+    document.getElementById('insert-informal-btn').addEventListener('click', () => {
+      const ed = document.getElementById('schreiben-editor');
+      if (!ed.value.trim()) { ed.value = "Liebe(r) ...,\n\nvielen Dank für deine Nachricht! ...\n\n\n\nViele Grüße\n..."; ed.dispatchEvent(new Event('input')); }
+    });
+    document.getElementById('insert-formal-btn').addEventListener('click', () => {
+      const ed = document.getElementById('schreiben-editor');
+      if (!ed.value.trim()) { ed.value = "Sehr geehrte Damen und Herren,\n\nich schreibe Ihnen, weil ...\n\n\n\nMit freundlichen Grüßen\n..."; ed.dispatchEvent(new Event('input')); }
+    });
+    document.getElementById('schreiben-sample-btn').addEventListener('click', () => document.getElementById('schreiben-sample-box').classList.toggle('hidden'));
+    document.getElementById('schreiben-save-btn').addEventListener('click', () => {
+      const words = document.getElementById('schreiben-editor').value.trim().split(/\s+/).filter(Boolean).length;
+      if (words >= 80) {
+        state.schreibenDone[schreibenPrompts[currentSchIndex].id] = true;
+        saveState();
+        document.getElementById('schreiben-feedback').textContent = `✓ Saqlandi (${words} so'z). Ajoyib!`;
+      } else {
+        document.getElementById('schreiben-feedback').textContent = `Hozircha ${words} so'z — kamida 80–100 so'z yozing.`;
+      }
+    });
+
+    // ==================== SPRACHBAUSTEINE ====================
+    let currentSbId = 0;
+    function renderSprachbausteine(id) {
+      currentSbId = id;
+      const test = sbTests[id];
+      document.getElementById('sb-container').innerHTML = `<div class="font-bold text-slate-900 mb-3">${test.title}</div><div>` +
+        test.parts.map(p => typeof p === 'string' ? p :
+          `<select data-gap-id="${p.id}" class="sb-gap mx-1 px-2 py-0.5 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900 text-xs sm:text-sm">
+            <option value="">(${p.id}) ---</option>${p.opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>`
+        ).join('') + `</div>`;
+      document.getElementById('sb-score-box').textContent = '';
+      document.getElementById('sb-explanations').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.sb-switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sb-switch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSprachbausteine(Number(btn.dataset.sbId));
+      });
+    });
+
+    document.getElementById('sb-check-btn').addEventListener('click', () => {
+      const gaps = sbTests[currentSbId].parts.filter(p => typeof p !== 'string');
+      let ok = 0;
+      const expHtml = gaps.map(g => {
+        const sel = document.querySelector(`.sb-gap[data-gap-id="${g.id}"]`);
+        const isOk = sel.value === g.ans;
+        if (isOk) ok++;
+        sel.classList.remove('border-indigo-300', 'border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        sel.classList.add(isOk ? 'border-emerald-500' : 'border-rose-500', isOk ? 'bg-emerald-50' : 'bg-rose-50');
+        return `<div class="p-3 rounded-xl border ${isOk ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} text-xs">
+          <div class="font-bold ${isOk ? 'text-emerald-800' : 'text-rose-800'}">Bo'shliq ${g.id}: "${g.ans}" ${isOk ? '✓' : '✗'}</div>
+          <div class="text-slate-700 mt-0.5">${g.exp}</div>
+        </div>`;
+      });
+      document.getElementById('sb-score-box').textContent = `Natija: ${ok} / ${gaps.length}`;
+      const eb = document.getElementById('sb-explanations');
+      eb.innerHTML = expHtml.join('');
+      eb.classList.remove('hidden');
+      state.sbScores[currentSbId] = ok;
+      saveState();
+    });
+    document.getElementById('sb-reset-btn').addEventListener('click', () => renderSprachbausteine(currentSbId));
+
+    // ==================== GRAMMATIKA ====================
+    function renderGrammatika(tab) {
+      const box = document.getElementById('gr-content');
+      if (tab === 'a2' || tab === 'b11' || tab === 'b12') {
+        box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">` +
+          grammarTopics[tab].map(t => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">${t.title}</div>
+              <div class="text-indigo-700 font-medium">${t.rule}</div>
+              <div class="italic text-slate-700 pt-0.5">Misol: ${t.ex}</div>
+            </div>
+          `).join('') + `</div>`;
+      } else if (tab === 'kasus') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-rose-50/50 border border-rose-200 space-y-1.5">
+              <h4 class="font-bold text-rose-900">Akkusativ (Wen? Was?)</h4>
+              <p><b>bis, durch, für, ohne, gegen, um</b></p>
+              <p class="text-slate-700"><b>um</b> faqat Akkusativ!</p>
+            </div>
+            <div class="p-4 rounded-xl bg-sky-50/50 border border-sky-200 space-y-1.5">
+              <h4 class="font-bold text-sky-900">Dativ (Wem?)</h4>
+              <p><b>aus, bei, mit, nach, seit, von, zu, gegenüber</b></p>
+              <p class="text-slate-700"><i>am Strand</i> = plyajda | <i>vom Strand</i> = plyajdan.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5">
+              <h4 class="font-bold text-indigo-900">Wechselpräpositionen</h4>
+              <p><b>in, an, auf, neben, hinter, über, unter, vor, zwischen</b></p>
+              <p class="text-slate-700">Wo? → Dativ | Wohin? → Akkusativ</p>
+            </div>
+          </div>`;
+      } else if (tab === 'fehler') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            ${fehlerQuizData.map((item, idx) => `
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                <div class="text-xs sm:text-sm font-semibold text-slate-900">${idx + 1}. ${item.q}</div>
+                <div class="flex flex-wrap gap-2">
+                  ${item.opts.map(opt => `
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs cursor-pointer hover:bg-slate-100">
+                      <input type="radio" name="fq-${idx}" value="${opt}" /><span>${opt}</span>
+                    </label>`).join('')}
+                </div>
+                <div id="fq-exp-${idx}" class="hidden text-xs p-2 rounded-lg"></div>
+              </div>`).join('')}
+            <div class="flex items-center justify-between pt-2">
+              <button id="fq-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Testni tekshirish</button>
+              <span id="fq-score" class="text-sm font-bold text-slate-900"></span>
+            </div>
+          </div>`;
+        document.getElementById('fq-check-btn').addEventListener('click', () => {
+          let ok = 0;
+          fehlerQuizData.forEach((item, idx) => {
+            const checked = document.querySelector(`input[name="fq-${idx}"]:checked`);
+            const exp = document.getElementById(`fq-exp-${idx}`);
+            const isOk = checked && checked.value === item.ans;
+            if (isOk) ok++;
+            exp.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+            exp.classList.add(isOk ? 'bg-emerald-100' : 'bg-rose-100', isOk ? 'text-emerald-900' : 'text-rose-900');
+            exp.textContent = `${isOk ? '✓ To\'g\'ri!' : '✗ To\'g\'risi: ' + item.ans + '.'} ${item.exp}`;
+          });
+          document.getElementById('fq-score').textContent = `Natija: ${ok} / ${fehlerQuizData.length}`;
+          state.fehlerScore = ok;
+          saveState();
+        });
+      }
+    }
+
+    document.querySelectorAll('.gr-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gr-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGrammatika(btn.dataset.grTab);
+      });
+    });
+
+    // ==================== LESEN ====================
+    let currentLsId = 0;
+    function renderLesen(idx) {
+      currentLsId = idx;
+      const part = lesenData[idx];
+      const box = document.getElementById('ls-container');
+      document.getElementById('ls-score-box').textContent = '';
+
+      if (part.type === 'teil1') {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1 text-xs sm:text-sm">
+            <div class="font-bold text-sky-950 mb-1">Sarlavhalar:</div>
+            ${part.headlines.map(h => `<div>${h}</div>`).join('')}
+          </div>
+          <div class="space-y-3">
+            ${part.texts.map(t => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-xs sm:text-sm text-slate-800"><b>Matn ${t.id}:</b> ${t.text}</div>
+                <select data-ls-q="${t.id}" class="ls-ans border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white">
+                  <option value="">Sarlavhani tanlang...</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option>
+                </select>
+                <div id="ls-exp-${t.id}" class="hidden text-xs font-medium"></div>
+              </div>`).join('')}
+          </div>`;
+      } else if (part.type === 'teil2') {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed text-slate-800"><b>Matn:</b> ${part.passage}</div>
+          <div class="space-y-3">
+            ${part.questions.map(q => `
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="text-xs sm:text-sm font-medium">${q.q}</div>
+                <select data-ls-q="${q.id}" class="ls-ans border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white">
+                  <option value="">Tanlang...</option><option value="Richtig">Richtig</option><option value="Falsch">Falsch</option>
+                </select>
+                <div id="ls-exp-${q.id}" class="hidden text-xs font-medium"></div>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${part.ads.map(a => `<div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 text-xs"><div class="font-bold text-amber-950">${a.id}) ${a.title}</div><div class="text-slate-700 mt-0.5">${a.desc}</div></div>`).join('')}
+          </div>
+          <div class="space-y-3">
+            ${part.situations.map(s => `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-xs sm:text-sm font-medium">${s.text}</div>
+                <select data-ls-q="${s.id}" class="ls-ans border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white">
+                  <option value="">E'lonni tanlang...</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                </select>
+                <div id="ls-exp-${s.id}" class="hidden text-xs font-medium"></div>
+              </div>`).join('')}
+          </div>`;
+      }
+    }
+
+    document.querySelectorAll('.ls-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ls-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLesen(Number(btn.dataset.lsTab));
+      });
+    });
+
+    document.getElementById('ls-check-btn').addEventListener('click', () => {
+      const part = lesenData[currentLsId];
+      const items = part.texts || part.questions || part.situations;
+      let ok = 0;
+      items.forEach(item => {
+        const sel = document.querySelector(`.ls-ans[data-ls-q="${item.id}"]`);
+        const exp = document.getElementById(`ls-exp-${item.id}`);
+        const isOk = sel.value === item.ans;
+        if (isOk) ok++;
+        exp.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+        exp.classList.add(isOk ? 'text-emerald-700' : 'text-rose-700');
+        exp.textContent = `${isOk ? '✓ To\'g\'ri!' : '✗ To\'g\'ri javob: ' + item.ans + '.'} ${item.exp}`;
+      });
+      document.getElementById('ls-score-box').textContent = `Natija: ${ok} / ${items.length}`;
+      state.lsScores[currentLsId] = ok;
+      saveState();
+    });
+
+    // ==================== PROGRESS ====================
+    function updateDashboardProgress() {
+      const spCount = Object.values(state.spDone).filter(Boolean).length;
+      const schCount = Object.keys(state.schreibenDone).length;
+      const sbCount = Object.keys(state.sbScores).length;
+      const lsCount = Object.keys(state.lsScores).length;
+      const hrCount = Object.keys(state.hrScores).length;
+      const grDone = state.fehlerScore !== null ? 1 : 0;
+
+      document.getElementById('status-sprechen').textContent = `${spCount}/3 qism`;
+      document.getElementById('status-schreiben').textContent = `${schCount}/10 xat`;
+      document.getElementById('status-sprachbausteine').textContent = `${sbCount}/6 test`;
+      document.getElementById('status-lesen').textContent = `${lsCount}/6 to'plam`;
+      document.getElementById('status-horen').textContent = `${hrCount}/3 qism`;
+      document.getElementById('status-grammatika').textContent = grDone ? `Quiz: ${state.fehlerScore}/${fehlerQuizData.length}` : 'Quiz tayyor';
+
+      const total = spCount + schCount + sbCount + lsCount + hrCount + grDone;
+      const pct = Math.min(100, Math.round((total / 29) * 100));
+      document.getElementById('dash-progress-pct').textContent = `${pct}%`;
+      document.getElementById('mobile-progress-pct').textContent = `${pct}%`;
+      document.getElementById('dash-progress-bar').style.width = `${pct}%`;
+    }
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      updateSprechenMarks();
+      loadSchreibenPrompt(currentSchIndex);
+    });
+
+    if (hasAccess) {
+      renderSprechen();
+      renderHoren(0);
+      renderSchreibenInit();
+      renderSprachbausteine(0);
+      renderGrammatika('a2');
+      renderLesen(0);
+      updateDashboardProgress();
+    }
+  </script>
+</body>
+</html>
