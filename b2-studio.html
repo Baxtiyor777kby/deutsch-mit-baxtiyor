@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TELC Deutsch B2 Studio — To'liq Interaktiv Akademiya</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .de-strip {
+      height: 4px;
+      background: linear-gradient(90deg, #111827 0%, #111827 33.3%, #dc2626 33.3%, #dc2626 66.6%, #eab308 66.6%, #eab308 100%);
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .subtab-btn.active {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      border-color: #a5b4fc;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .mic-pulse { animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <div class="de-strip w-full"></div>
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            ← Menyu
+          </a>
+          <div class="w-9 h-9 rounded-xl bg-indigo-900 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+            B2
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900 leading-tight">TELC Deutsch B2 Studio</h1>
+            <p class="text-xs text-slate-500">TELC B2 Imtihon Standarti • Barcha 6 bo'lim jamlangan</p>
+          </div>
+        </div>
+        <div class="lg:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          Progress: <span id="mobile-progress-pct">0%</span>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5" aria-label="Asosiy bo'limlar">
+        <button data-tab="dashboard" class="tab-btn active whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition">Bosh sahifa</button>
+        <button data-tab="lesen" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Lesen</button>
+        <button data-tab="sprachbausteine" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Sprachbausteine</button>
+        <button data-tab="horen" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Hören</button>
+        <button data-tab="schreiben" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Schreiben</button>
+        <button data-tab="sprechen" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Sprechen</button>
+        <button data-tab="grammatika" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Grammatika</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- ==================== DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-400/20 text-indigo-300 border border-indigo-400/30">
+            TELC B2 To'liq Imtihon Tizimi
+          </span>
+          <h2 class="text-2xl font-bold">TELC Deutsch B2 — 6 ta mukammal bo'lim.</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            B2 darajasidagi murakkab matnlar (Lesen Teil 1–3), 6 ta Sprachbausteine testi, 3 qismli Hören audio tizimi, 10 ta rasmiy B2 Schreiben mavzusi (Beschwerde &amp; Bitte um Information), Mikrofonli Sprechen (Präsentation, Diskussion, Problemlösung) va to'liq B2 Grammatika.
+          </p>
+        </div>
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-4 min-w-[240px] space-y-2">
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>Umumiy tayyorgarlik</span>
+            <span id="dash-progress-pct" class="font-bold text-emerald-400">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="dash-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+            <div class="bg-slate-900/70 rounded-lg p-2">
+              <div class="text-slate-400">Yozma (Schriftlich)</div>
+              <div class="font-bold text-white">225 ball <span class="text-emerald-400">(135+)</span></div>
+            </div>
+            <div class="bg-slate-900/70 rounded-lg p-2">
+              <div class="text-slate-400">Og'zaki (Mündlich)</div>
+              <div class="font-bold text-white">75 ball <span class="text-emerald-400">(45+)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Module Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold">1. Lesen (B2)</span>
+              <span id="status-lesen" class="text-xs text-slate-500">0/6 to'plam</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">O'qish (Teil 1–3)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">B2 format: Teil 1 sarlavha moslash, Teil 2 (A/B/C test), Teil 3 vaziyat va e'lonlar (X = yo'q).</p>
+          </div>
+          <button data-goto="lesen" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Lesen bo'limiga o'tish →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">2. Sprachbausteine (B2)</span>
+              <span id="status-sprachbausteine" class="text-xs text-slate-500">0/6 test</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">Teil 1 &amp; Teil 2 (60 ta bo'shliq)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">B2 konnektorlar, Partizipialattribute, Passiversatz va Nomen-Verb-Verbindungen. O'zbekcha izohlar bilan.</p>
+          </div>
+          <button data-goto="sprachbausteine" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Sprachbausteinega o'tish →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold">3. Hören (B2)</span>
+              <span id="status-horen" class="text-xs text-slate-500">0/3 qism</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">Eshitish (TELC B2 Format)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">Toza nemischa audio (0.85x / 1.0x), Teil 1–3 Richtig/Falsch testlari, transkript va izohlar.</p>
+          </div>
+          <button data-goto="horen" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Hören bo'limiga o'tish →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">4. Schreiben (B2)</span>
+              <span id="status-schreiben" class="text-xs text-slate-500">0/10 xat</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">10 ta Rasmiy B2 Xat Mavzusi</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">Beschwerde (shikoyat) va Bitte um Information — 150–180 so'zlik maqsad, shablonlar va namuna javoblar.</p>
+          </div>
+          <button data-goto="schreiben" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Schreiben bo'limiga o'tish →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">5. Sprechen (B2)</span>
+              <span id="status-sprechen" class="text-xs text-slate-500">0/3 qism</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">Mikrofon + 30 ta B2 Mavzu</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">Teil 1: Präsentation (8), Teil 2: Diskussion (12), Teil 3: Problemlösung (10) + jonli mikrofon va Redemittel.</p>
+          </div>
+          <button data-goto="sprechen" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Sprechen bo'limiga o'tish →</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">6. Grammatika (B2)</span>
+              <span id="status-grammatika" class="text-xs text-slate-500">Quiz tayyor</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">To'liq B2 Grammatika Dasturi</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">Konnektoren, Passiversatz, Konjunktiv I/II, Nomen-Verb-Verbindungen, Partizipialattribute + B2 Quiz.</p>
+          </div>
+          <button data-goto="grammatika" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Grammatikaga o'tish →</button>
+        </div>
+      </div>
+
+      <div class="bg-indigo-50 rounded-2xl border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs text-indigo-950 leading-relaxed">
+          <b>🎓 TELC B2 Eslatma:</b> B2 darajasida Lesen Teil 2 endi <i>A/B/C</i> test shaklida, Schreiben esa kamida <b>150 so'zlik</b> rasmiy shikoyat yoki ma'lumot so'rash xati shaklida bo'ladi.
+        </div>
+        <button id="reset-progress-btn" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-xs font-semibold text-indigo-900 hover:bg-indigo-100">Progressni tozalash</button>
+      </div>
+    </section>
+
+    <!-- ==================== LESEN ==================== -->
+    <section id="view-lesen" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Lesen — TELC B2 O'qish (6 ta to'plam)</h2>
+            <p class="text-xs text-slate-500">Teil 1: Globalverstehen, Teil 2: Detailverstehen (A/B/C), Teil 3: Selektives Verstehen (A–D yoki X).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-ls-tab="0" class="ls-tab-btn subtab-btn active px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 1 (A)</button>
+            <button data-ls-tab="1" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 1 (B)</button>
+            <button data-ls-tab="2" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 2 (A)</button>
+            <button data-ls-tab="3" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 2 (B)</button>
+            <button data-ls-tab="4" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 3 (A)</button>
+            <button data-ls-tab="5" class="ls-tab-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 3 (B)</button>
+          </div>
+        </div>
+
+        <div id="ls-container" class="space-y-4"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button id="ls-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Javoblarni tekshirish</button>
+          <div id="ls-score-box" class="text-sm font-bold text-slate-900"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SPRACHBAUSTEINE ==================== -->
+    <section id="view-sprachbausteine" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Sprachbausteine — 6 ta B2 Test (60 ta bo'shliq)</h2>
+            <p class="text-xs text-slate-500">Har bir bo'shliqni tanlang va tekshiring — o'zbekcha B2 grammatik izoh chiqadi.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-sb-id="0" class="sb-switch-btn subtab-btn active px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 1</button>
+            <button data-sb-id="1" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 2</button>
+            <button data-sb-id="2" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 3</button>
+            <button data-sb-id="3" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T1: Test 4</button>
+            <button data-sb-id="4" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T2: Test 1</button>
+            <button data-sb-id="5" class="sb-switch-btn subtab-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">T2: Test 2</button>
+          </div>
+        </div>
+
+        <div id="sb-container" class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-sm leading-loose"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-2">
+            <button id="sb-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Tekshirish</button>
+            <button id="sb-reset-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">Qayta boshlash</button>
+          </div>
+          <div id="sb-score-box" class="text-sm font-bold text-slate-900"></div>
+        </div>
+
+        <div id="sb-explanations" class="hidden grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HÖREN ==================== -->
+    <section id="view-horen" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Hören — TELC B2 Eshitish (20 daqiqa, 75 ball)</h2>
+            <p class="text-xs text-slate-500">Haqiqiy TELC B2 formati: Teil 1 (Global), Teil 2 (Radio-Interview), Teil 3 (E'lonlar/Ma'lumotlar).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-hr-tab="0" class="hr-tab-btn subtab-btn active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 1 (5 ta xabar)</button>
+            <button data-hr-tab="1" class="hr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 2 (Intervyu)</button>
+            <button data-hr-tab="2" class="hr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Teil 3 (E'lonlar)</button>
+          </div>
+        </div>
+
+        <!-- Audio Player Bar -->
+        <div class="bg-slate-900 text-white rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="hr-play-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+              <span>▶ Eshitishni boshlash</span>
+            </button>
+            <button id="hr-stop-btn" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs transition">
+              ■ To'xtatish
+            </button>
+            <span id="hr-status-text" class="text-xs text-slate-300">Tayyor</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="hr-speed-select" class="text-xs text-slate-300">Tezlik:</label>
+            <select id="hr-speed-select" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5">
+              <option value="0.85">0.85x (Sekinroq)</option>
+              <option value="1.0" selected>1.0x (B2 Imtihon tezligi)</option>
+            </select>
+            <button id="hr-transcript-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium hover:bg-slate-700">
+              Transkript
+            </button>
+          </div>
+        </div>
+
+        <div id="hr-transcript-box" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line"></div>
+        <div id="hr-questions-box" class="space-y-3"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button id="hr-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Javoblarni tekshirish</button>
+          <div id="hr-score-box" class="text-sm font-bold text-slate-900"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCHREIBEN ==================== -->
+    <section id="view-schreiben" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Schreiben — 10 ta TELC B2 Rasmiy Xat Mavzusi</h2>
+            <p class="text-xs text-slate-500">Beschwerde yoki Bitte um Information. Tavsiya etilgan B2 hajm: <b>150–180 so'z</b>.</p>
+          </div>
+          <select id="schreiben-prompt-select" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold"></select>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 space-y-4">
+            <div id="schreiben-prompt-card" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3"></div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">TELC B2 Baholash Mezoni (Self-Check)</h4>
+              <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                <span><b>1. Aufgabenbewältigung:</b> Barcha 4 ta Leitpunkt va Betreff yoritildimi?</span>
+              </label>
+              <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                <span><b>2. Kommunikative Gestaltung:</b> Rasmiy B2 uslub (<i>Sehr geehrte... / Mit freundlichen Grüßen</i>) saqlandimi?</span>
+              </label>
+              <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                <span><b>3. Formale Richtigkeit:</b> Konjunktiv II (<i>hätte, wäre, könnte</i>) va murakkab gaplar to'g'rimi?</span>
+              </label>
+              <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" class="sch-chk mt-0.5 rounded" />
+                <span><b>4. Wortschatz (B2):</b> <i>Darüber hinaus, infolgedessen, dennoch, Rückerstattung</i> kabi B2 so'zlar bormi?</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="insert-beschwerde-btn" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">+ Beschwerde shabloni</button>
+                <button id="insert-info-btn" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100">+ Anfrage shabloni</button>
+              </div>
+              <div id="word-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                0 so'z (Maqsad: 150–180)
+              </div>
+            </div>
+
+            <textarea id="schreiben-editor" rows="12" placeholder="Bu yerga B2 darajasidagi rasmiy xatingizni yozing..." class="w-full rounded-xl border border-slate-300 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button id="schreiben-save-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Saqlash &amp; Tekshirish</button>
+                <button id="schreiben-sample-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">B2 Namuna javobni ko'rish</button>
+              </div>
+              <span id="schreiben-feedback" class="text-xs font-medium text-emerald-700"></span>
+            </div>
+
+            <div id="schreiben-sample-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SPRECHEN ==================== -->
+    <section id="view-sprechen" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Sprechen — B2 Mikrofon Studiyasi &amp; 30 ta Mavzu</h2>
+          <p class="text-xs text-slate-500">Teil 1: Präsentation, Teil 2: Diskussion, Teil 3: Problemlösung. Jonli mikrofon va Redemittel yoningizda!</p>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-xl">
+          <span class="text-xs font-semibold text-slate-600">Taymer:</span>
+          <span id="sprechen-timer-display" class="font-mono font-bold text-sm text-slate-900 w-12 text-center">03:00</span>
+          <button id="timer-start-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-medium">Boshlash</button>
+          <button id="timer-reset-btn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-medium">↺</button>
+        </div>
+      </div>
+
+      <!-- Microphone & Live Redemittel Studio -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="relative flex items-center justify-center">
+                <span id="mic-pulse-ring" class="hidden absolute w-9 h-9 rounded-full bg-rose-500 mic-pulse"></span>
+                <button id="mic-toggle-btn" class="relative px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                  🎙️ Mikrofonni yoqish (DE)
+                </button>
+              </div>
+              <button id="mic-clear-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Tozalash</button>
+            </div>
+            <span id="mic-status-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">O'chiq</span>
+          </div>
+
+          <div id="mic-transcript-area" class="bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 min-h-[100px] text-xs sm:text-sm text-slate-100 leading-relaxed">
+            <span class="text-slate-400">Mikrofonni yoqing va B2 darajasida nemischa gapiring — aytgan gaplaringiz shu yerda matn bo'lib chiqadi...</span>
+          </div>
+
+          <div id="mic-audio-playback" class="hidden flex items-center gap-3 pt-1">
+            <span class="text-xs text-emerald-400 font-semibold">Yozilgan ovozingiz:</span>
+            <audio id="mic-audio-el" controls class="h-8 flex-1"></audio>
+          </div>
+        </div>
+
+        <!-- Contextual Redemittel Drawer -->
+        <div class="lg:col-span-5 bg-indigo-50 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">💡 Tayyor B2 Redemittel (Hozirgi qism uchun)</h3>
+            <span id="redemittel-part-label" class="text-xs font-semibold text-indigo-700">Teil 1</span>
+          </div>
+          <div id="live-redemittel-list" class="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 text-xs text-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- Sprechen Sub-tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button data-sp-tab="teil1" class="subtab-btn active px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold">Teil 1: Präsentation (8 ta)</button>
+        <button data-sp-tab="teil2" class="subtab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold">Teil 2: Diskussion (12 ta)</button>
+        <button data-sp-tab="teil3" class="subtab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold">Teil 3: Problemlösung (10 ta)</button>
+      </div>
+
+      <!-- Teil 1 Content -->
+      <div id="sp-panel-teil1" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900">Teil 1: Präsentation (Taqdimot — ~1,5 daqiqa + savollar)</h3>
+            <button data-mark-sp="teil1" class="mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ O'zlashtirdim</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="sp-teil1-cards"></div>
+        </div>
+      </div>
+
+      <!-- Teil 2 Content -->
+      <div id="sp-panel-teil2" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="font-bold text-slate-900">Teil 2: 12 ta Real TELC B2 Diskussion Mavzusi</h3>
+            <button data-mark-sp="teil2" class="mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ O'zlashtirdim</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="sp2-topic-select" class="text-xs font-semibold text-slate-600">Mavzuni tanlang:</label>
+            <select id="sp2-topic-select" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-medium"></select>
+          </div>
+          <div id="sp2-topic-body" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 space-y-3">
+          <h4 class="font-bold text-indigo-950 text-sm">🚀 B2–C1 Kuchli Qoliplar (Sprechen Teil 2 Diskussion uchun)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="sp2-boosters"></div>
+        </div>
+      </div>
+
+      <!-- Teil 3 Content -->
+      <div id="sp-panel-teil3" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="font-bold text-slate-900">Teil 3: 10 ta Problemlösung / Birgalikda rejalashtirish</h3>
+            <button data-mark-sp="teil3" class="mark-sp-btn px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">✓ O'zlashtirdim</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="sp3-topic-select" class="text-xs font-semibold text-slate-600">Vaziyatni tanlang:</label>
+            <select id="sp3-topic-select" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-medium"></select>
+          </div>
+          <div id="sp3-topic-body" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GRAMMATIKA ==================== -->
+    <section id="view-grammatika" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Grammatika — To'liq B2 Dasturi</h2>
+          <p class="text-xs text-slate-500">TELC B2 imtihonida eng ko'p tushadigan grammatik mavzular, Nomen-Verb-Verbindungen va Xatolar Quiz.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button data-gr-tab="konn" class="gr-tab-btn subtab-btn active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">B2 Konnektoren</button>
+          <button data-gr-tab="passiv" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Passiv &amp; Passiversatz</button>
+          <button data-gr-tab="nvv" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Konjunktiv I/II &amp; NVV</button>
+          <button data-gr-tab="partizip" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold">Partizipialattribute &amp; Genitiv</button>
+          <button data-gr-tab="fehler" class="gr-tab-btn subtab-btn px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold">⚠️ B2 Xatolar Tahlili (Quiz)</button>
+        </div>
+
+        <div id="gr-content" class="pt-2"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'telc_b2_studio_v1';
+    const defaultState = {
+      spDone: { teil1: false, teil2: false, teil3: false },
+      schreibenDone: {},
+      schreibenDrafts: {},
+      sbScores: {},
+      lsScores: {},
+      hrScores: {},
+      fehlerScore: null
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...defaultState, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateDashboardProgress();
+    }
+
+    // ==================== SPRECHEN B2 DATA ====================
+    const spTeil1Data = [
+      { title: "1. Ein unvergessliches Buch", de: "Ich möchte Ihnen heute den Roman „Der Vorleser“ von Bernhard Schlink vorstellen. Besonders beeindruckt hat mich die tiefgründige Auseinandersetzung mit Schuld und Verantwortung.", uz: "Bugun Bernxard Shlinkning «Kitobxon» romanini taqdim etmoqchiman. Meni ayb va mas'uliyat mavzusining chuqur yoritilishi hayratda qoldirdi.", q: "Welches Buch hat Sie persönlich am meisten geprägt?" },
+      { title: "2. Eine besondere Reise", de: "Vor zwei Jahren habe ich eine Rundreise durch die historischen Städte Samarkand und Buchara unternommen. Die jahrhundertealte Architektur hat mich fasziniert.", uz: "Ikki yil avval Samarqand va Buxoro bo‘ylab sayohat qildim. Ko‘p asrlik me'morchilik meni maftun etdi.", q: "Welche Sehenswürdigkeit würden Sie mir dort besonders empfehlen?" },
+      { title: "3. Ein wichtiger Film", de: "Der Film „Das Leben der Anderen“ zeigt eindrucksvoll den Alltag in der ehemaligen DDR. Meiner Ansicht nach ist die schauspielerische Leistung herausragend.", uz: "«O‘zgalar hayoti» filmi sobiq GDRdagi kundalik hayotni ta'sirli ko‘rsatadi. Aktyorlar mahorati ajoyib.", q: "Sehen Sie Filme lieber im Original oder synchronisiert?" },
+      { title: "4. Eine sportliche Veranstaltung", de: "Letzten Herbst habe ich an einem Halbmarathon in meiner Heimatstadt teilgenommen. Trotz der körperlichen Anstrengung war das Gemeinschaftsgefühl unbeschreiblich.", uz: "O‘tgan kuzda shahrimdagi yarim marafonda qatnashdim. Jismoniy charchoqqa qaramay, jamoaviy ruh ajoyib edi.", q: "Wie haben Sie sich auf diesen Lauf vorbereitet?" },
+      { title: "5. Ein wichtiges Projekt / Praktikum", de: "Während meines Praktikums in einem internationalen Unternehmen durfte ich ein eigenes Projekt betreuen. Dabei habe ich gelernt, effizient im Team zu kommunizieren.", uz: "Xalqaro kompaniyadagi amaliyotim davomida o‘z loyihamni boshqardim va jamoada samarali muloqot qilishni o‘rgandim.", q: "Was war die größte Herausforderung bei diesem Projekt?" },
+      { title: "6. Eine kulturelle Veranstaltung", de: "Kürzlich habe ich ein klassisches Konzert im Staatstheater besucht. Die Akustik im Saal sowie das Zusammenspiel des Orchesters waren außergewöhnlich.", uz: "Yaqinda davlat teatridagi klassik konsertga bordim. Zal akustikasi va orkestr ijrosi a'lo darajada edi.", q: "Welche Musikrichtung hören Sie im Alltag am liebsten?" },
+      { title: "7. Ein Vorbild in meinem Leben", de: "Mein größtes Vorbild ist meine ehemalige Deutschlehrerin, weil sie uns nicht nur Grammatik beigebracht, sondern auch Neugier auf andere Kulturen geweckt hat.", uz: "Mening eng katta o‘rnagim — sobiq nemis tili o‘qituvchim, chunki u nafaqat grammatika, balki madaniyatlarga qiziqish ham uyg‘otgan.", q: "Welche Eigenschaften sollte ein guter Lehrer Ihrer Meinung nach haben?" },
+      { title: "8. Eine wichtige Entscheidung", de: "Die Entscheidung, meine berufliche Laufbahn auf Deutschland auszurichten, war anfangs nicht leicht. Dennoch bereue ich diesen Schritt keineswegs.", uz: "Kasbiy faoliyatimni Germaniyaga bog‘lash qarori avvaliga oson bo‘lmadi, lekin bundan aslo afsuslanmayman.", q: "Was hat Ihnen geholfen, diese Entscheidung zu treffen?" }
+    ];
+
+    const spTeil2Topics = [
+      { title: "1. Künstliche Intelligenz am Arbeitsplatz", partnerA: "Pro: KI übernimmt Routineaufgaben, erhöht die Effizienz und entlastet Mitarbeiter bei komplexen Analysen.", partnerB: "Contra: Viele Arbeitsplätze sind bedroht und die Abhängigkeit von fehleranfälligen Algorithmen steigt.", steps: ["Einleitung: In dem vorliegenden Text geht es um den Einsatz von KI im Berufsleben.", "Zusammenfassung: Einerseits steigert KI die Produktivität, andererseits fürchten viele den Verlust ihres Arbeitsplatzes.", "Eigene Meinung: Meiner Überzeugung nach wird KI den Menschen nicht ersetzen, sondern unterstützen.", "Beispiel/Heimatland: Auch in Usbekistan nutzen immer mehr IT-Firmen und Banken KI-Systeme.", "Abwägung: Entscheidend ist eine gezielte Weiterbildung der Beschäftigten.", "Rückfrage: Inwieweit nutzen Sie KI bereits in Ihrem beruflichen Alltag?"] },
+      { title: "2. Studium oder berufliche Ausbildung?", partnerA: "Pro Studium: Ein Hochschulabschluss eröffnet langfristig bessere Karrierechancen und ein höheres Gehalt.", partnerB: "Pro Ausbildung: Die duale Ausbildung verbindet Theorie mit Praxis und bietet frühe finanzielle Unabhängigkeit.", steps: ["Einleitung: Der Artikel beleuchtet die Vor- und Nachteile eines Studiums gegenüber einer Ausbildung.", "Zusammenfassung: Während ein Studium akademisches Wissen vermittelt, punktet die Ausbildung mit Praxisnähe.", "Eigene Meinung: Ich vertrete die Ansicht, dass beide Wege gleichwertig sind.", "Heimatland: In meinem Heimatland wird oft ein Universitätsstudium bevorzugt, doch praktische Berufe gewinnen an Bedeutung.", "Fazit: Die Wahl sollte von den individuellen Stärken abhängen.", "Rückfrage: Welchen Bildungsweg halten Sie persönlich für zukunftssicherer?"] },
+      { title: "3. Homeoffice vs. Präsenzpflicht im Büro", partnerA: "Pro Homeoffice: Keine Pendelzeiten, bessere Vereinbarkeit von Beruf und Familie sowie ruhigeres Arbeiten.", partnerB: "Contra Homeoffice: Fehlender informeller Austausch, schwierige Teamführung und Gefahr der Entgrenzung von Arbeit.", steps: ["Einleitung: Das Thema der Diskussion ist die zunehmende Verbreitung von Homeoffice.", "Zusammenfassung: Befürworter schätzen die Flexibilität, Kritiker bemängeln den Verlust des Teamgeistes.", "Eigene Meinung: Ein hybrides Modell aus drei Bürotagen und zwei Tagen Homeoffice erscheint mir am sinnvollsten.", "Erfahrung: Ich habe selbst erlebt, wie produktiv ruhige Arbeitstage zu Hause sein können.", "Rückfrage: Wie gelingt es Ihnen im Homeoffice, Arbeit und Freizeit zu trennen?"] },
+      { title: "4. Tempolimit auf deutschen Autobahnen", partnerA: "Pro Tempolimit: Weniger schwere Unfälle, geringerer CO2-Ausstoß und ein gleichmäßigerer Verkehrsfluss.", partnerB: "Contra Tempolimit: Eingriff in die persönliche Freiheit; moderne Autos sind technisch für hohe Geschwindigkeiten gebaut.", steps: ["Einleitung: Der Text behandelt die kontroverse Debatte um ein generelles Tempolimit von 130 km/h.", "Zusammenfassung: Umweltschutz und Sicherheit stehen dem Wunsch nach freier Fahrt gegenüber.", "Eigene Meinung: Aus Sicherheits- und Klimaschutzgründen halte ich ein Tempolimit für längst überfällig.", "Heimatland: In fast allen anderen Ländern gibt es bereits strikte Geschwindigkeitsbegrenzungen.", "Rückfrage: Glauben Sie, dass ein Tempolimit das Klima spürbar entlasten würde?"] },
+      { title: "5. Soziale Medien: Chancen und Risiken", partnerA: "Pro: Schnelle Vernetzung weltweit, Informationsaustausch und berufliches Networking über Plattformen.", partnerB: "Contra: Verbreitung von Falschnachrichten, Datenschutzprobleme und Suchtgefahr bei Jugendlichen.", steps: ["Einleitung: Im vorliegenden Beitrag wird der Einfluss sozialer Netzwerke analysiert.", "Zusammenfassung: Neben globaler Kommunikation bergen sie erhebliche Risiken für die psychische Gesundheit.", "Eigene Meinung: Entscheidend ist ein bewusster und kritischer Umgang mit digitalen Medien.", "Lösung: Schulen sollten Medienkompetenz als festes Unterrichtsfach einführen.", "Rückfrage: Wie viel Zeit verbringen Sie täglich auf sozialen Plattformen?"] },
+      { title: "6. Lebenslanges Lernen in der modernen Welt", partnerA: "Pro: Berufe verändern sich rasant; nur durch ständige Weiterbildung bleibt man auf dem Arbeitsmarkt konkurrenzfähig.", partnerB: "Contra: Hoher Zeit- und Kostendruck neben dem Vollzeitjob führt oft zu Überforderung.", steps: ["Einleitung: Der Artikel thematisiert die Notwendigkeit des lebenslangen Lernens.", "Zusammenfassung: Fachlicher Wandel erfordert Flexibilität, belastet jedoch Arbeitnehmer zeitlich.", "Eigene Meinung: Weiterbildung ist unverzichtbar, sollte aber vom Arbeitgeber zeitlich und finanziell gefördert werden.", "Erfahrung: Dass ich auf B2-Niveau Deutsch lerne, ist für mich ein konkretes Beispiel für lebenslanges Lernen.", "Rückfrage: Welche Fähigkeiten möchten Sie in den nächsten Jahren noch erwerben?"] },
+      { title: "7. Ehrenamtliches Engagement in der Gesellschaft", partnerA: "Pro: Ehrenamt stärkt den sozialen Zusammenhalt, hilft Bedürftigen und fördert persönliche Kompetenzen.", partnerB: "Contra: Der Staat könnte sich aus seiner Verantwortung zurückziehen, wenn Freiwillige Aufgaben übernehmen.", steps: ["Einleitung: Es geht um die Bedeutung ehrenamtlicher Arbeit für unsere Gesellschaft.", "Zusammenfassung: Freiwillige leisten Unverzichtbares, dürfen aber professionelle Kräfte nicht ersetzen.", "Eigene Meinung: Meines Erachtens verdient ehrenamtliches Engagement viel mehr gesellschaftliche Anerkennung.", "Heimatland: In Usbekistan spielt gegenseitige Nachbarschaftshilfe (Haschar) traditionell eine große Rolle.", "Rückfrage: Haben Sie sich selbst schon einmal ehrenamtlich engagiert?"] },
+      { title: "8. Konsumgesellschaft & Nachhaltigkeit", partnerA: "Pro Bewusster Konsum: Reparieren statt Wegwerfen schont Ressourcen und reduziert Müllberge.", partnerB: "Hürden: Nachhaltige Produkte sind oft deutlich teurer und für einkommensschwache Haushalte schwer bezahlbar.", steps: ["Einleitung: Der Text untersucht den Widerspruch zwischen Konsumverhalten und Umweltschutz.", "Zusammenfassung: Zwar wächst das Umweltbewusstsein, doch der Preis bleibt ein entscheidendes Hindernis.", "Eigene Meinung: Sowohl Verbraucher als auch Hersteller müssen umdenken; Wegwerfprodukte sollten stärker besteuert werden.", "Rückfrage: Achten Sie beim Einkaufen auf langlebige und nachhaltige Produkte?"] },
+      { title: "9. Work-Life-Balance und 4-Tage-Woche", partnerA: "Pro 4-Tage-Woche: Höhere Motivation, weniger Burnout-Fälle und gleichbleibende Produktivität durch konzentriertes Arbeiten.", partnerB: "Contra: In Branchen wie Pflege oder Gastronomie organisatorisch kaum umsetzbar; Gefahr höherer Arbeitsverdichtung.", steps: ["Einleitung: Im Fokus des Artikels steht das Arbeitszeitmodell der 4-Tage-Woche.", "Zusammenfassung: Während Büroberufe profitieren können, stoßen Dienstleistungsberufe an Grenzen.", "Eigene Meinung: Ich bin davon überzeugt, dass flexiblere Arbeitszeiten die Gesundheit der Beschäftigten deutlich verbessern.", "Rückfrage: Würden Sie für einen freien Freitag pro Woche auch länger arbeiten?"] },
+      { title: "10. Fremdsprachen im Kindergarten", partnerA: "Pro: Kinder lernen Sprachen spielerisch und akzentfrei, was ihre kognitive Entwicklung fördert.", partnerB: "Contra: Kinder sollten zuerst ihre Muttersprache sicher beherrschen, bevor sie mit einer zweiten Sprache beginnen.", steps: ["Einleitung: Der Beitrag diskutiert den frühen Fremdsprachenerwerb im Vorschulalter.", "Zusammenfassung: Spielerisches Lernen steht der Sorge vor Überforderung gegenüber.", "Eigene Meinung: Solange kein Leistungsdruck entsteht, profitieren Kinder enorm von zweisprachigen Angeboten.", "Rückfrage: In welchem Alter haben Sie Ihre erste Fremdsprache gelernt?"] },
+      { title: "11. Massentourismus vs. sanfter Tourismus", partnerA: "Pro Tourismus: Schafft Arbeitsplätze und sichert das Einkommen ganzer Regionen.", partnerB: "Contra Massentourismus: Zerstört Natur, treibt Mietpreise für Einheimische in die Höhe und belastet die Infrastruktur.", steps: ["Einleitung: Das Thema ist die Auswirkung des Massentourismus auf beliebte Reiseziele.", "Zusammenfassung: Wirtschaftliche Vorteile stehen ökologischen und sozialen Schäden gegenüber.", "Eigene Meinung: Städte sollten Besucherzahlen begrenzen und gezielt nachhaltigen Tourismus fördern.", "Rückfrage: Wie verhalten Sie sich als Tourist, um lokale Kulturen zu respektieren?"] },
+      { title: "12. Bargeldloses Zahlen vs. Bargeld", partnerA: "Pro Digital: Schneller, hygienischer und ermöglicht eine bessere Übersicht über eigene Ausgaben.", partnerB: "Pro Bargeld: Schützt die Privatsphäre, funktioniert auch bei Stromausfall und verhindert unkontrolliertes Geldausgeben.", steps: ["Einleitung: Der Text beleuchtet den Trend zur Abschaffung des Bargelds.", "Zusammenfassung: Bequemlichkeit und Effizienz konkurrieren mit Datenschutz und Kontrolle.", "Eigene Meinung: Eine Kombination beider Systeme ist am besten; niemand sollte gezwungen werden, nur digital zu zahlen.", "Rückfrage: Zahlen Sie im Alltag lieber mit Karte oder bar?"] }
+    ];
+
+    const sp2Boosters = [
+      { de: "Meiner Überzeugung nach lässt sich nicht leugnen, dass …", uz: "Mening qat'iy ishonchimga ko‘ra, ... ni inkor etib bo‘lmaydi." },
+      { de: "Ein wesentlicher Vorteil dieser Entwicklung besteht darin, dass …", uz: "Ushbu rivojlanishning muhim afzalligi shundaki, ..." },
+      { de: "Demgegenüber sollte man jedoch berücksichtigen, dass …", uz: "Boshqa tomondan esa, ... ni ham hisobga olish zarur." },
+      { de: "In Anbetracht dieser Tatsachen bin ich der Ansicht, dass …", uz: "Ushbu dalillarni inobatga olgan holda, men ... degan fikrdaman." },
+      { de: "Sowohl die Politik als auch jeder Einzelne trägt Verantwortung dafür, dass …", uz: "Ham siyosat, ham har bir inson ... uchun mas'uldir." },
+      { de: "Ich möchte dies anhand eines konkreten Beispiels verdeutlichen: …", uz: "Buni aniq bir misol orqali tushuntirib bermoqchiman: ..." },
+      { de: "Zwar stimme ich Ihnen teilweise zu, dennoch gebe ich zu bedenken, dass …", uz: "Sizga qisman qo‘shilsam-da, ... ni o‘ylab ko‘rishni taklif qilaman." },
+      { de: "Zusammenfassend lässt sich festhalten, dass …", uz: "Xulosa qilib shuni ta'kidlash mumkinki, ..." }
+    ];
+
+    const sp3Topics = [
+      { title: "1. Firmenjubiläum (10 Jahre) organisieren", points: ["Termin, Ort & Budget festlegen", "Programm (Reden, Live-Musik, Rückblick)", "Catering & Getränke für 80 Gäste", "Einladungen an Kunden & Mitarbeiter"], phrases: [{ cat: "Vorschlag", de: "Ich schlage vor, dass wir für das Jubiläum einen Saal im Zentrum mieten." }, { cat: "Begründung", de: "Das hat den Vorteil, dass alle Gäste bequem mit der Bahn anreisen können." }, { cat: "Einwand", de: "Ein Hotel-Saal könnte jedoch unser Budget sprengen. Wie wäre es mit unserem Konferenzraum?" }, { cat: "Aufgabenverteilung", de: "Ich übernehme die Gestaltung der Einladungen, sofern du dich um das Catering kümmerst." }] },
+      { title: "2. Umweltaktionstag in der Stadt planen", points: ["Konkretes Ziel (Müllsammelaktion + Baumpflanzung)", "Werbung in sozialen Medien & Schulen", "Benötigte Materialien (Handschuhe, Müllsäcke)", "Genehmigung bei der Stadtverwaltung einholen"], phrases: [{ cat: "Vorschlag", de: "Zunächst sollten wir klären, welche Flächen am dringendsten gereinigt werden müssen." }, { cat: "Zustimmung", de: "Da stimme ich dir voll und ganz zu!" }, { cat: "Kompromiss", de: "Wir könnten sowohl eine Sammelaktion als auch einen Info-Stand organisieren." }] },
+      { title: "3. Weiterbildungsseminar für Kollegen organisieren", points: ["Thema (Zeitmanagement / Kommunikation)", "Externen Trainer oder internen Workshop?", "Termin während der Arbeitszeit", "Verpflegung in den Pausen"], phrases: [{ cat: "Vorschlag", de: "Es wäre sinnvoll, einen erfahrenen externen Trainer einzuladen." }, { cat: "Abwägung", de: "Allerdings sollten wir vorab eine Umfrage unter den Kollegen durchführen." }] },
+      { title: "4. Einen Tag der offenen Tür an der Sprachschule planen", points: ["Schnupperkurse für Besucher", "Infostände zu B1/B2-Prüfungen", "Internationales Buffet", "Moderation & Begrüßung"], phrases: [{ cat: "Vorschlag", de: "Wie wäre es, wenn wir halbstündige Probe-Lektionen anbieten?" }, { cat: "Einigung", de: "Perfekt, dann halte ich eine kurze Präsentation über die TELC-B2-Prüfung." }] },
+      { title: "5. Gemeinsames Problem: Hohe Stromkosten in der WG lösen", points: ["Energiefresser identifizieren (Heizung, Stand-by)", "Klare Regeln für alle Mitbewohner", "Stromanbieter wechseln", "Kosten fair aufteilen"], phrases: [{ cat: "Problem", de: "Wir müssen dringend eine Lösung finden, da die letzte Nachzahlung extrem hoch war." }, { cat: "Lösung", de: "Ich bin dafür, dass wir alle schaltbare Steckdosenleisten benutzen." }] },
+      { title: "6. Internationale Kulturwoche im Stadtteilzentrum", points: ["Programm (Filmabend, Lesung, Musik)", "Beteiligung lokaler Vereine", "Eintrittspreise / Sponsoring", "Plakate & lokale Presse"], phrases: [{ cat: "Vorschlag", de: "Um möglichst viele Menschen zu erreichen, sollten wir lokale Zeitungen informieren." }, { cat: "Zustimmung", de: "Das leuchtet mir ein. Ich schreibe gleich heute eine Pressemitteilung." }] },
+      { title: "7. Betriebsausflug für das gesamte Team planen", points: ["Ziel (Wanderung + Schifffahrt oder Städtetrip)", "Transport (Reisebus mieten)", "Gemeinsames Abendessen", "Datum abstimmen"], phrases: [{ cat: "Vorschlag", de: "Ich plädiere für eine Kombination aus leichter Wanderung und gemeinsamem Essen." }, { cat: "Einwand", de: "Wir sollten aber darauf achten, dass auch ältere Kollegen problemlos mitkommen können." }] },
+      { title: "8. Nachbarschaftshilfe-Projekt für Senioren starten", points: ["Welche Hilfen? (Einkaufen, Behördengänge, IT-Hilfe)", "Freiwillige Helfer gewinnen", "Koordination (Telefonnummer / Aushang)", "Regelmäßige Treffen zum Kennenlernen"], phrases: [{ cat: "Vorschlag", de: "Am besten hängen wir gut lesbare Flyer in allen Treppenhäusern auf." }, { cat: "Aufgaben", de: "Ich kann zweimal pro Woche Senioren bei Smartphone-Fragen unterstützen." }] },
+      { title: "9. Renovierung des Pausenraums im Büro", points: ["Budget bei der Geschäftsleitung beantragen", "Neue Möbel & Kaffeemaschine", "Farben & Pflanzen für bessere Atmosphäre", "Zeitplan am Wochenende"], phrases: [{ cat: "Vorschlag", de: "Eine gemütliche Sitzecke und mehr Pflanzen würden die Stimmung enorm verbessern." }, { cat: "Einigung", de: "Lass uns einen konkreten Kostenplan erstellen und ihn morgen dem Chef vorlegen." }] },
+      { title: "10. Willkommensprogramm für neue ausländische Studierende", points: ["Abholservice vom Bahnhof", "Stadtrundgang & Behördenhilfe", "Tandem-Partner vermitteln", "Kennenlern-Abend im Café"], phrases: [{ cat: "Vorschlag", de: "Besonders in der ersten Woche brauchen die Neuen Unterstützung bei der Anmeldung." }, { cat: "Einigung", de: "Abgemacht! Wir teilen die Aufgaben in einer gemeinsamen Liste auf." }] }
+    ];
+
+    const redemittelByPart = {
+      teil1: [
+        "Ich möchte Ihnen heute kurz über ... berichten.",
+        "Besonders beeindruckt hat mich dabei, dass ...",
+        "Zusammenfassend war das für mich eine prägende Erfahrung.",
+        "Haben Sie dazu noch Fragen?"
+      ],
+      teil2: [
+        "In dem vorliegenden Text wird das Thema ... diskutiert.",
+        "Einerseits ..., andererseits muss man bedenken, dass ...",
+        "Meiner Überzeugung nach überwiegen die Vorteile/Nachteile.",
+        "Zwar gebe ich Ihnen recht, dennoch ...",
+        "Wie stehen Sie zu diesem Thema?"
+      ],
+      teil3: [
+        "Ich schlage vor, dass wir zunächst ... klären.",
+        "Das halte ich für eine sehr sinnvolle Lösung.",
+        "Ich hätte allerdings einen Gegenvorschlag: ...",
+        "Worauf können wir uns abschließend einigen?",
+        "Ich übernehme gern die Organisation von ..."
+      ]
+    };
+
+    // ==================== SCHREIBEN B2 DATA (10 PROMPTS) ====================
+    const schreibenPrompts = [
+      { id: "beschwerde_kurs", title: "1. Beschwerde: Sprachkurs-Qualität (Sie)", type: "Beschwerde", context: "Sie haben einen teuren B2-Intensivkurs besucht, aber die Gruppen waren zu groß (22 Personen) und der Kurs fiel oft aus.", points: ["Grund Ihres Schreibens", "Konkrete Mängel beschreiben", "Auswirkungen auf Ihr Lernen", "Forderung (Rückerstattung / Wechsel)"], sample: "Betreff: Beschwerde über den B2-Intensivkurs (Kursnummer: B2-04)\n\nSehr geehrte Damen und Herren,\n\nim vergangenen Monat habe ich an Ihrer Sprachschule einen vierwöchigen B2-Intensivkurs besucht, wofür ich 650 Euro bezahlt habe. Leider muss ich mich über den Ablauf dieses Kurses ausdrücklich beschweren.\n\nIn Ihrer Werbung hatten Sie Kleingruppen mit maximal zwölf Teilnehmern versprochen. Tatsächlich saßen jedoch 22 Personen im Unterrichtsraum, sodass wir kaum Gelegenheit hatten, aktiv zu sprechen. Darüber hinaus fielen insgesamt sechs Unterrichtsstunden wegen Krankheit der Lehrkraft ersatzlos aus.\n\nInfolgedessen konnte ich mich nicht wie geplant auf meine bevorstehende Prüfung vorbereiten, was für mich sehr ärgerlich ist.\n\nAus diesem Grund fordere ich eine angemessene Teilrückerstattung der Kursgebühren in Höhe von 200 Euro sowie ein kostenloses Einzeltraining zur Prüfungsvorbereitung. Bitte teilen Sie mir Ihre Entscheidung bis zum 15. dieses Monats mit.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "beschwerde_hotel", title: "2. Beschwerde: Mangelhaftes Hotelzimmer (Sie)", type: "Beschwerde", context: "Sie haben ein ruhiges 4-Sterne-Hotel mit Meerblick und WLAN gebucht, aber es gab Baulärm, kein WLAN und Blick auf den Parkplatz.", points: ["Buchungsdetails nennen", "Versprochene vs. reale Situation", "Was Sie vor Ort unternommen haben", "Forderung nach Preisminderung"], sample: "Betreff: Reklamation meines Aufenthalts vom 10. bis 17. Juli (Buchungsnr. 8841)\n\nSehr geehrte Damen und Herren,\n\nvom 10. bis 17. Juli war ich Gast in Ihrem Hotel. Obwohl ich mich sehr auf einen erholsamen Urlaub gefreut hatte, entsprach mein Aufenthalt keineswegs Ihrer Beschreibung.\n\nIch hatte ausdrücklich ein ruhiges Zimmer mit Meerblick und stabilem WLAN gebucht. Stattdessen lag mein Zimmer direkt über einer Baustelle, sodass bereits ab 7 Uhr morgens extremer Lärm herrschte. Zudem blickte das Fenster auf den Hinterhof und das WLAN funktionierte während der gesamten Woche überhaupt nicht.\n\nObwohl ich mich zweimal an der Rezeption beschwerte, wurde mir kein anderes Zimmer zur Verfügung gestellt.\n\nDa der Erholungswert meines Urlaubs erheblich beeinträchtigt war, erwarte ich eine Preisminderung von 30 Prozent des Gesamtbetrags. Ich bitte um Überweisung bis Ende des Monats.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "beschwerde_produkt", title: "3. Beschwerde: Defektes Smartphone (Sie)", type: "Beschwerde", context: "Ein online bestelltes Smartphone kam zu spät an und der Akku überhitzt stark. Der Kundenservice antwortet nicht.", points: ["Bestelldatum & Produkt", "Problem mit Lieferung und Gerät", "Bisherige Kontaktversuche", "Konkrete Forderung + Frist"], sample: "Betreff: Reklamation zu Bestellung Nr. 90214 – Defektes Smartphone\n\nSehr geehrte Damen und Herren,\n\nam 3. November bestellte ich in Ihrem Online-Shop ein Smartphone inklusive Expresslieferung. Zunächst traf das Paket erst mit fünftägiger Verspätung ein.\n\nNoch gravierender ist jedoch ein technischer Mangel: Bereits nach zehn Minuten Nutzung überhitzt der Akku extrem und das Gerät schaltet sich automatisch ab. Auf meine beiden E-Mails an Ihren Kundenservice habe ich bedauerlicherweise bis heute keine Rückmeldung erhalten.\n\nDa es sich eindeutig um einen Garantiefall handelt, bestehe ich auf einer sofortigen Ersatzlieferung eines einwandfreien Geräts oder der vollständigen Rückerstattung des Kaufpreises. Sollte ich innerhalb von sieben Werktagen keine Antwort erhalten, sehe ich mich gezwungen, den Verbraucherschutz einzuschalten.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "anfrage_weiterbildung", title: "4. Bitte um Information: Berufliche Weiterbildung (Sie)", type: "Anfrage", context: "Sie interessieren sich für eine berufliche Weiterbildung im Bereich Projektmanagement in Berlin.", points: ["Warum Sie schreiben & Ihr Hintergrund", "Fragen zu Inhalten und Zertifikat", "Fragen zu Fördermöglichkeiten / Kosten", "Bitte um Beratungstermin"], sample: "Betreff: Anfrage zur Weiterbildung „Projektmanagement“ (Beginn im Herbst)\n\nSehr geehrte Damen und Herren,\n\nauf Ihrer Internetseite bin ich auf Ihre sechsmonatige Weiterbildung im Bereich Projektmanagement aufmerksam geworden. Da ich bereits über erste Berufserfahrung in der Verwaltung verfüge und meine Deutschkenntnisse auf B2-Niveau sind, möchte ich mich nun gezielt weiterqualifizieren.\n\nKönnten Sie mir bitte detaillierte Informationen zu den genauen Unterrichtsmodulen sowie zum abschließenden Zertifikat zusenden? Außerdem würde ich gern wissen, ob die Maßnahme staatlich gefördert werden kann und welche Gesamtkosten im Falle einer Selbstzahlung anfallen.\n\nÜber die Möglichkeit eines persönlichen oder telefonischen Beratungsgesprächs in der nächsten Woche würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "beschwerde_umzug", title: "5. Beschwerde: Umzugsfirma (Sie)", type: "Beschwerde", context: "Beim Umzug haben die Mitarbeiter Ihren Schrank beschädigt und kamen zwei Stunden zu spät.", points: ["Auftragsdatum nennen", "Verspätung & Schäden schildern", "Reaktion der Mitarbeiter", "Schadensersatz fordern"], sample: "Betreff: Schadensmeldung zu Umzugsauftrag Nr. 512 vom 14. Oktober\n\nSehr geehrte Damen und Herren,\n\nam 14. Oktober habe ich Ihr Unternehmen mit meinem Umzug beauftragt. Leider verlief der Tag alles andere als professionell.\n\nZunächst erschien Ihr Team mit zweistündiger Verspätung ohne vorherige Benachrichtigung. Noch schlimmer war jedoch der unvorsichtige Umgang mit meinen Möbeln: Beim Tragen wurde mein massiver Kleiderschrank stark zerkratzt und eine Glastür zerbrochen.\n\nObwohl ich den Teamleiter sofort auf den Schaden hinwies, weigerte er sich, ein Schadensprotokoll zu unterschreiben. Fotos der Beschädigungen liegen mir selbstverständlich vor.\n\nIch fordere Sie daher auf, den entstandenen Schaden über Ihre Betriebshaftpflichtversicherung zu regulieren und mir die Reparaturkosten in Höhe von 350 Euro zu erstatten.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "anfrage_praktikum", title: "6. Bewerbung & Anfrage: Fachpraktikum (Sie)", type: "Anfrage", context: "Sie möchten ein dreimonatiges Praktikum in einer deutschen Klinik oder Firma absolvieren.", points: ["Motivation & fachlicher Hintergrund", "Gewünschter Zeitraum", "Fragen zu Aufgaben & Betreuung", "Frage nach Vergütung / Unterkunft"], sample: "Betreff: Bewerbung um ein dreimonatiges Fachpraktikum ab März\n\nSehr geehrte Damen und Herren,\n\nmit großem Interesse verfolge ich die Arbeit Ihres Hauses. Zurzeit bereite ich mich auf die TELC-B2-Prüfung vor und suche ab März ein dreimonatiges Praktikum, um meine fachlichen Kenntnisse im deutschen Arbeitsalltag anzuwenden.\n\nKönnten Sie mir mitteilen, ob in diesem Zeitraum ein Praktikumsplatz frei ist und welche konkreten Aufgabenbereiche auf mich zukämen? Zudem wäre für meine Planung wichtig zu wissen, ob eine monatliche Aufwandsentschädigung gezahlt wird und ob Sie bei der Zimmersuche unterstützen können.\n\nMeinen Lebenslauf füge ich dieser E-Mail bei und stehe für ein Videogespräch jederzeit gern zur Verfügung.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "beschwerde_fitness", title: "7. Beschwerde: Fitnessstudio-Vertrag (Sie)", type: "Beschwerde", context: "Trotz fristgerechter Kündigung wurde der Monatsbeitrag weiterhin abgebucht.", points: ["Wann Sie gekündigt haben", "Abbuchung reklamieren", "Rückerstattung fordern", "Androhung weiterer Schritte"], sample: "Betreff: Unberechtigte Abbuchung trotz fristgerechter Kündigung (Mitgliedsnr. 3094)\n\nSehr geehrte Damen und Herren,\n\nam 20. August habe ich meinen Vertrag bei Ihrem Fitnessstudio fristgerecht zum 30. September per Einschreiben gekündigt. Eine schriftliche Bestätigung liegt mir vor.\n\nDennoch musste ich heute auf meinem Kontoauszug feststellen, dass Sie am 1. Oktober erneut den Monatsbeitrag von 49 Euro abgebucht haben.\n\nIch fordere Sie hiermit auf, das SEPA-Lastschriftmandat unverzüglich zu löschen und den zu Unrecht eingezogenen Betrag innerhalb von zehn Tagen auf mein Konto zurückzuüberweisen. Sollte dies nicht geschehen, werde ich meine Bank beauftragen, die Lastschrift zurückzubuchen.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "anfrage_wohnung", title: "8. Anfrage: Möblierte Wohnung auf Zeit (Sie)", type: "Anfrage", context: "Sie ziehen für sechs Monate beruflich nach Hamburg und suchen eine möblierte 2-Zimmer-Wohnung.", points: ["Berufliche Situation & Zeitraum", "Anforderungen an die Wohnung", "Fragen zu Nebenkosten & Kaution", "Besichtigungswunsch"], sample: "Betreff: Anfrage zur möblierten 2-Zimmer-Wohnung ab dem 1. Mai\n\nSehr geehrte Frau Becker,\n\nab dem 1. Mai beginne ich eine sechsmonatige Projektarbeit in Hamburg und bin auf Ihre Anzeige für die möblierte 2-Zimmer-Wohnung gestoßen.\n\nDa ich allein einziehe, Nichtraucher bin und keine Haustiere habe, passt die Wohnung hervorragend zu meinen Vorstellungen. Könnten Sie mir bitte mitteilen, ob in der angegebenen Warmmiete sämtliche Nebenkosten sowie Internet bereits enthalten sind und wie hoch die Kaution ausfällt?\n\nDa ich nächste Woche geschäftlich in Hamburg bin, würde ich mich über einen Besichtigungstermin am Donnerstag sehr freuen.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "beschwerde_bahn", title: "9. Beschwerde: Zugausfall & Service (Sie)", type: "Beschwerde", context: "Ihr Fernzug wurde kurzfristig gestrichen, es gab keine Informationen und Sie mussten ein Taxi nehmen.", points: ["Datum & Verbindung", "Was passiert ist", "Zusätzliche Kosten (Taxi)", "Erstattung verlangen"], sample: "Betreff: Antrag auf Erstattung von Taxikosten aufgrund Zugausfalls am 12. November\n\nSehr geehrte Damen und Herren,\n\nam 12. November hatte ich ein Ticket für den ICE 572 um 21:15 Uhr gebucht. Kurz vor der geplanten Abfahrt wurde der Zug jedoch ersatzlos gestrichen.\n\nLeider gab es am Bahnsteig weder eine Durchsage noch anwesendes Servicepersonal, das Auskunft über Alternativen geben konnte. Da es sich um die letzte Verbindung des Tages handelte, war ich gezwungen, ein Taxi zu nehmen, wodurch mir Kosten in Höhe von 65 Euro entstanden sind.\n\nAnbei sende ich Ihnen mein Zugticket sowie die Taxiquittung und bitte um vollständige Erstattung des Betrags auf mein Konto.\n\nMit freundlichen Grüßen\nAziz Karimov" },
+      { id: "anfrage_konferenz", title: "10. Anfrage: Teilnahme an Fachkonferenz (Sie)", type: "Anfrage", context: "Sie möchten als Teilnehmer an einer internationalen Fachkonferenz in Frankfurt teilnehmen.", points: ["Interesse an der Konferenz", "Frage nach Programm & Workshops", "Frage nach Ermäßigung / Rechnung", "Hotelkontingent erfragen"], sample: "Betreff: Anfrage zur Teilnahme an der Fachkonferenz „Digitalisierung 2026“\n\nSehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich die Ankündigung Ihrer diesjährigen Fachkonferenz in Frankfurt gelesen und möchte gern daran teilnehmen.\n\nKönnten Sie mir bitte das vollständige Programm der einzelnen Workshops zusenden? Insbesondere interessiert mich, ob für die Teilnahme eine offizielle Teilnahmebescheinigung ausgestellt wird und ob für ausländische Fachkräfte eine Ermäßigung vorgesehen ist.\n\nZudem wäre ich für einen Hinweis dankbar, ob Sie mit nahegelegenen Hotels Sonderkonditionen vereinbart haben.\n\nMit freundlichen Grüßen\nAziz Karimov" }
+    ];
+
+    // ==================== SPRACHBAUSTEINE B2 DATA (6 TESTS) ====================
+    const sbTests = [
+      {
+        title: "Teil 1 — Test 1 (Bewerbung & Weiterbildung)",
+        parts: [
+          "Sehr geehrte Frau Schneider, mit großem Interesse habe ich Ihre Stellenanzeige gelesen. ",
+          { id: 1, opts: ["Aufgrund", "Trotz", "Während"], ans: "Aufgrund", exp: "Aufgrund + Genitiv = '... sababli' (sabab munosabati)." },
+          " meiner mehrjährigen Berufserfahrung bin ich überzeugt, den Anforderungen ",
+          { id: 2, opts: ["gerecht", "recht", "fertig"], ans: "gerecht", exp: "Nomen-Verb/Adjektiv: den Anforderungen gerecht werden (talablarga javob bermoq)." },
+          " zu werden. Zurzeit absolviere ich eine ",
+          { id: 3, opts: ["berufsbegleitende", "berufsbegleitenden", "berufsbegleitender"], ans: "berufsbegleitende", exp: "eine berufsbegleitende Weiterbildung (feminin Akkusativ)." },
+          " Weiterbildung, ",
+          { id: 4, opts: ["die", "welche", "deren"], ans: "deren", exp: "Genitiv Relativpronomen: deren Abschluss im Mai ist." },
+          " Abschluss im Mai stattfindet. ",
+          { id: 5, opts: ["Darüber hinaus", "Demgegenüber", "Trotzdem"], ans: "Darüber hinaus", exp: "'Bundan tashqari' = Darüber hinaus." },
+          " verfüge ich über verhandlungssichere Deutschkenntnisse. Es ist mir ",
+          { id: 6, opts: ["daran", "darauf", "darum"], ans: "daran", exp: "Es liegt mir viel daran (men uchun juda muhim)." },
+          " gelegen, mich fachlich weiterzuentwickeln. ",
+          { id: 7, opts: ["Sofern", "Obwohl", "Damit"], ans: "Sofern", exp: "Sofern = 'Agar' (shart bog'lovchisi)." },
+          " Sie mir die Möglichkeit zu einem Gespräch geben, stehe ich Ihnen ",
+          { id: 8, opts: ["jederzeit", "jemals", "jeweils"], ans: "jederzeit", exp: "'istalgan vaqtda' = jederzeit." },
+          " zur Verfügung. Ich würde mich sehr freuen, ",
+          { id: 9, opts: ["von", "über", "auf"], ans: "von", exp: "von Ihnen zu hören (sizdan xabar eshitish)." },
+          " Ihnen zu hören. Für Rückfragen stehe ich ",
+          { id: 10, opts: ["gern", "lieber", "am liebsten"], ans: "gern", exp: "gern zur Verfügung stehen." },
+          " bereit."
+        ]
+      },
+      {
+        title: "Teil 1 — Test 2 (Reklamation & Kundenservice)",
+        parts: [
+          "Sehr geehrte Damen und Herren, ich wende mich an Sie, ",
+          { id: 1, opts: ["um", "damit", "sodass"], ans: "um", exp: "um ... zu + Infinitiv (maqsad, bir xil ega)." },
+          " eine Störung meines Internetanschlusses zu melden. ",
+          { id: 2, opts: ["Seit", "Vor", "Ab"], ans: "Seit", exp: "Hozirgacha davom etayotgan muammo -> Seit drei Tagen." },
+          " drei Tagen steht mir keine Verbindung mehr zur ",
+          { id: 3, opts: ["Verfügung", "Entscheidung", "Lösung"], ans: "Verfügung", exp: "zur Verfügung stehen (mavjud bo'lmoq)." },
+          ". Ich habe bereits versucht, das Problem telefonisch zu klären, ",
+          { id: 4, opts: ["ohne", "statt", "anstatt"], ans: "ohne", exp: "ohne ... zu + Infinitiv ('...masdan')." },
+          " jemanden zu erreichen. Dies hat ",
+          { id: 5, opts: ["zur", "in", "auf"], ans: "zur", exp: "zur Folge haben (natijaga olib kelmoq)." },
+          " Folge, dass ich meine Arbeit im Homeoffice nicht erledigen kann. ",
+          { id: 6, opts: ["Infolgedessen", "Nichtsdestotrotz", "Allerdings"], ans: "Infolgedessen", exp: "'Natijada / shu sababli' = Infolgedessen." },
+          " bitte ich Sie dringend, einen Techniker zu schicken. ",
+          { id: 7, opts: ["Sollte", "Würde", "Hätte"], ans: "Sollte", exp: "Shart gap inversiyasi: Sollte die Störung nicht behoben werden..." },
+          " die Störung nicht bis Freitag behoben werden, ",
+          { id: 8, opts: ["sehe", "schaue", "blicke"], ans: "sehe", exp: "sich gezwungen sehen (majbur bo'lmoq)." },
+          " ich mich gezwungen, den Vertrag außerordentlich zu kündigen. Bitte ",
+          { id: 9, opts: ["setzen", "stellen", "legen"], ans: "setzen", exp: "sich mit jemandem in Verbindung setzen (bog'lanmoq)." },
+          " Sie sich umgehend mit mir in Verbindung. Besten Dank im ",
+          { id: 10, opts: ["Voraus", "Vorfeld", "Vorjahr"], ans: "Voraus", exp: "im Voraus (oldindan)." },
+          "."
+        ]
+      },
+      {
+        title: "Teil 1 — Test 3 (Bericht über ein Forschungsprojekt)",
+        parts: [
+          "In der vergangenen Woche wurde das neue Umweltprojekt der Universität vorgestellt. ",
+          { id: 1, opts: ["Laut", "Nach", "Zufolge"], ans: "Laut", exp: "'Laut des Berichts / Laut Bericht' — gap boshida 'Laut' keladi." },
+          " der Projektleiterin habe man bereits beachtliche Fortschritte erzielt. Die ",
+          { id: 2, opts: ["gesammelten", "sammelnden", "gesammelte"], ans: "gesammelten", exp: "Partizip II Attribut: die gesammelten Daten (yig'ilgan ma'lumotlar)." },
+          " Daten zeigen, dass der Energieverbrauch um zwanzig Prozent gesenkt werden ",
+          { id: 3, opts: ["konnte", "sollte", "wollte"], ans: "konnte", exp: "Passiv Präteritum modal: gesenkt werden konnte (pasaytirilishi mumkin bo'ldi)." },
+          ". Diese Maßnahme ",
+          { id: 4, opts: ["lässt", "macht", "gibt"], ans: "lässt", exp: "Passiversatz: lässt sich leicht umsetzen (oson amalga oshiriladi)." },
+          " sich problemlos auf andere Gebäude übertragen. ",
+          { id: 5, opts: ["Je", "Desto", "Umso"], ans: "Je", exp: "Je früher ..., desto größer..." },
+          " früher man damit beginnt, ",
+          { id: 6, opts: ["desto", "als", "wie"], ans: "desto", exp: "Je ... desto konstruksiyasi." },
+          " größer fällt die Einsparung aus. Experten ",
+          { id: 7, opts: ["weisen", "zeigen", "deuten"], ans: "weisen", exp: "darauf hinweisen (e'tibor qaratmoq)." },
+          " jedoch darauf hin, dass auch das Verhalten der Nutzer entscheidend ",
+          { id: 8, opts: ["sei", "ist", "wäre"], ans: "sei", exp: "Konjunktiv I (indirekte Rede): entscheidend sei." },
+          ". Es bleibt abzuwarten, ",
+          { id: 9, opts: ["inwieweit", "obwohl", "weshalb"], ans: "inwieweit", exp: "'qay darajada' = inwieweit." },
+          " die Stadtverwaltung weitere Mittel zur Verfügung ",
+          { id: 10, opts: ["stellt", "legt", "gibt"], ans: "stellt", exp: "zur Verfügung stellen (taqdim etmoq)." },
+          "."
+        ]
+      },
+      {
+        title: "Teil 1 — Test 4 (Digitalisierung an Schulen)",
+        parts: [
+          "Die Digitalisierung an deutschen Schulen wird seit Langem kontrovers diskutiert. ",
+          { id: 1, opts: ["Einerseits", "Sowohl", "Entweder"], ans: "Einerseits", exp: "Einerseits ... andererseits (bir tomondan ... boshqa tomondan)." },
+          " ermöglichen Tablets ein interaktives Lernen, ",
+          { id: 2, opts: ["andererseits", "als auch", "oder"], ans: "andererseits", exp: "Einerseits ... andererseits." },
+          " warnen Pädagogen vor mangelnder Konzentration. ",
+          { id: 3, opts: ["Anstatt", "Ohne", "Um"], ans: "Anstatt", exp: "Anstatt ... zu + Infinitiv ('... o'rniga')." },
+          " blind neue Geräte anzuschaffen, sollte man zunächst in die Fortbildung der Lehrkräfte ",
+          { id: 4, opts: ["investieren", "ausgeben", "bezahlen"], ans: "investieren", exp: "in etwas investieren." },
+          ". Es ist kaum ",
+          { id: 5, opts: ["zu", "für", "um"], ans: "zu", exp: "Passiversatz: ist kaum zu glauben / zu leugnen (sein + zu + Inf.)." },
+          " leugnen, dass viele Schulen technisch noch rückständig sind. Dies liegt vor allem ",
+          { id: 6, opts: ["daran", "darauf", "darüber"], ans: "daran", exp: "liegen an + Dativ -> daran liegen, dass..." },
+          ", dass die Genehmigungsverfahren zu lange dauern. Dennoch gibt es Schulen, ",
+          { id: 7, opts: ["die", "denen", "deren"], ans: "die", exp: "Relativpronomen Plural Nominativ: die ... arbeiten." },
+          " bereits hervorragende Konzepte entwickelt haben. Man ",
+          { id: 8, opts: ["tut", "macht", "gibt"], ans: "tut", exp: "Man tut so, als ob... (o'zini ...dek tutmoq)." },
+          " manchmal so, als ",
+          { id: 9, opts: ["ob", "wenn", "dass"], ans: "ob", exp: "als ob + Konjunktiv II." },
+          " digitale Medien alle Probleme lösen ",
+          { id: 10, opts: ["könnten", "können", "konnten"], ans: "könnten", exp: "Konjunktiv II: lösen könnten." },
+          "."
+        ]
+      },
+      {
+        title: "Teil 2 — Test 1 (Arbeitswelt der Zukunft)",
+        parts: [
+          "Die Arbeitswelt befindet sich in einem tiefgreifenden Wandel. ",
+          { id: 1, opts: ["Während", "Sobald", "Bevor"], ans: "Während", exp: "Qarama-qarshilik: 'Holbuki / ... paytda' = Während." },
+          " früher ein fester Arbeitsplatz ein Leben lang üblich war, wechseln heute viele Beschäftigte mehrfach ihren Beruf. ",
+          { id: 2, opts: ["Dadurch", "Obwohl", "Falls"], ans: "Dadurch", exp: "'Shu orqali' = Dadurch." },
+          " gewinnen Flexibilität und Weiterbildung enorm an ",
+          { id: 3, opts: ["Bedeutung", "Meinung", "Absicht"], ans: "Bedeutung", exp: "an Bedeutung gewinnen (ahamiyat kasb etmoq)." },
+          ". Unternehmen stehen vor der ",
+          { id: 4, opts: ["Herausforderung", "Erlaubnis", "Gewohnheit"], ans: "Herausforderung", exp: "vor einer Herausforderung stehen (muammo/vazifa oldida turmoq)." },
+          ", qualifizierte Fachkräfte langfristig zu binden. Reine Gehaltserhöhungen reichen oft nicht mehr ",
+          { id: 5, opts: ["aus", "auf", "an"], ans: "aus", exp: "ausreichen (yetarli bo'lmoq)." },
+          ". Vielmehr legen Bewerber Wert ",
+          { id: 6, opts: ["auf", "an", "über"], ans: "auf", exp: "Wert legen auf + Akk. (qadrlamoq / e'tibor bermoq)." },
+          " eine ausgewogene Work-Life-Balance. ",
+          { id: 7, opts: ["Zumal", "Indem", "Sodass"], ans: "Zumal", exp: "Zumal = 'ayniqsa ... sababli'." },
+          " viele jüngere Arbeitnehmer Sinn in ihrer Tätigkeit suchen, wird eine offene Unternehmenskultur ",
+          { id: 8, opts: ["unverzichtbar", "unnötig", "unsicher"], ans: "unverzichtbar", exp: "'ajralmas / zarur' = unverzichtbar." },
+          ". Wer diese Entwicklung ",
+          { id: 9, opts: ["ignoriert", "begrüßt", "schätzt"], ans: "ignoriert", exp: "e'tiborsiz qoldirsa = ignoriert." },
+          ", wird im Wettbewerb um Talente das ",
+          { id: 10, opts: ["Nachsehen", "Vorsehen", "Einsehen"], ans: "Nachsehen", exp: "Idioma: das Nachsehen haben (yutqazib qo'ymoq)." },
+          " haben."
+        ]
+      },
+      {
+        title: "Teil 2 — Test 2 (Stadtplanung & Mobilität)",
+        parts: [
+          "Immer mehr Metropolen verfolgen das Ziel, ihre Innenstädte weitgehend autofrei zu gestalten. ",
+          { id: 1, opts: ["Infolge", "Wegen", "Dank"], ans: "Dank", exp: "Ijobiy sabab ('... sharofati bilan') = Dank." },
+          " besser ausgebauter Radwege steigen täglich Tausende Pendler aufs Fahrrad um. Dies trägt ",
+          { id: 2, opts: ["entscheidend", "kaum", "selten"], ans: "entscheidend", exp: "'hal qiluvchi darajada' = entscheidend." },
+          " zur Reduzierung von Feinstaub und Lärm bei. ",
+          { id: 3, opts: ["Allerdings", "Deshalb", "Folglich"], ans: "Allerdings", exp: "'Biroq / shunga qaramay' = Allerdings." },
+          " stößt das Konzept bei manchen Einzelhändlern auf ",
+          { id: 4, opts: ["Kritik", "Lob", "Freude"], ans: "Kritik", exp: "auf Kritik stoßen (tanqidga uchramoq)." },
+          ", da sie einen Rückgang der Kundenzahlen befürchten. Studien ",
+          { id: 5, opts: ["belegen", "verhindern", "vermuten"], ans: "belegen", exp: "Studien belegen (tadqiqotlar isbotlaydi)." },
+          " jedoch häufig das Gegenteil: Fußgängerzonen laden zum Verweilen ein und steigern den ",
+          { id: 6, opts: ["Umsatz", "Verlust", "Stau"], ans: "Umsatz", exp: "Savdo aylanmasi = Umsatz." },
+          ". Voraussetzung dafür ist ",
+          { id: 7, opts: ["allerdings", "trotzdem", "sonst"], ans: "allerdings", exp: "'albatta / lekin' = allerdings." },
+          ", dass der öffentliche Nahverkehr zuverlässig ",
+          { id: 8, opts: ["funktioniert", "verläuft", "gelingt"], ans: "funktioniert", exp: "Der Nahverkehr funktioniert." },
+          ". Nur wenn Busse und Bahnen im Minutentakt fahren, sind Autofahrer ",
+          { id: 9, opts: ["bereit", "fertig", "fähig"], ans: "bereit", exp: "bereit sein zu + Inf. (tayyor bo'lmoq)." },
+          ", auf den eigenen Wagen zu ",
+          { id: 10, opts: ["verzichten", "bestehen", "hoffen"], ans: "verzichten", exp: "auf etwas verzichten (voz kechmoq)." },
+          "."
+        ]
+      }
+    ];
+
+    // ==================== HÖREN B2 DATA ====================
+    const horenData = [
+      {
+        title: "Hören Teil 1 — Globalverstehen (5 ta B2 radio/yangilik xabari)",
+        instruction: "Siz 5 ta qisqa B2 darajasidagi xabar eshitasiz. Har bir bayonot Richtig yoki Falsch ekanini belgilang.",
+        segments: [
+          "Meldung 1: Laut einer aktuellen Studie der Universität Hamburg sinkt das Interesse junger Erwachsener am eigenen Führerschein kontinuierlich. Besonders in Großstädten bevorzugen viele Unter-Dreißigjährige Carsharing-Angebote und den öffentlichen Nahverkehr.",
+          "Meldung 2: Die Stadtbibliothek informiert: Wegen einer umfassenden Digitalisierung des Ausleihsystems bleibt das Hauptgebäude am kommenden Wochenende geschlossen. Online-Ausleihen über die App sind jedoch uneingeschränkt möglich.",
+          "Meldung 3: Das Bundesministerium für Bildung plant, die finanzielle Unterstützung für Auszubildende im Handwerk ab nächstem Jahr um fünfzehn Prozent zu erhöhen, um dem akuten Fachkräftemangel entgegenzuwirken.",
+          "Meldung 4: Aufgrund eines technischen Defekts an der Oberleitung kommt es auf der Strecke zwischen Köln und Düsseldorf derzeit zu Verspätungen von bis zu vierzig Minuten. Reisende werden gebeten, auf Regionalbusse auszuweichen.",
+          "Meldung 5: Auf der diesjährigen Buchmesse stehen besonders Hörbücher und Podcasts im Mittelpunkt. Während gedruckte Romane leicht rückläufige Verkaufszahlen verzeichnen, wächst der Markt für digitale Audioformate rasant."
+        ],
+        questions: [
+          { id: 1, q: "1. Immer mehr junge Menschen in Großstädten verzichten auf den eigenen Führerschein.", ans: "Richtig", exp: "Matnda: 'sinkt das Interesse ... am eigenen Führerschein'." },
+          { id: 2, q: "2. Am Wochenende kann man überhaupt keine Bücher bei der Stadtbibliothek ausleihen.", ans: "Falsch", exp: "Bino yopiq, lekin ilova orqali onlayn olish mumkin." },
+          { id: 3, q: "3. Auszubildende im Handwerk sollen künftig weniger finanzielle Hilfe bekommen.", ans: "Falsch", exp: "Aksincha, yordam 15 foizga oshiriladi." },
+          { id: 4, q: "4. Zwischen Köln und Düsseldorf fahren die Züge momentan pünktlich.", ans: "Falsch", exp: "40 daqiqagacha kechikishlar bor." },
+          { id: 5, q: "5. Digitale Audioformate verkaufen sich aktuell immer besser.", ans: "Richtig", exp: "Matnda: 'wächst der Markt für digitale Audioformate rasant'." }
+        ]
+      },
+      {
+        title: "Hören Teil 2 — Detailverstehen (B2 Radio-Interview: Minimalismus)",
+        instruction: "B2 radio intervyusini tinglang va 5 ta bayonotga Richtig yoki Falsch deb javob bering.",
+        segments: [
+          "Moderatorin: Willkommen zu unserem Wirtschaftsmagazin. Unser heutiger Gast ist der Autor Lukas Bergmann, der seit drei Jahren minimalistisch lebt. Herr Bergmann, bedeutet Minimalismus, dass man fast nichts mehr besitzen darf?",
+          "Bergmann: Keineswegs! Es geht nicht um Verzicht um jeden Preis, sondern darum, sich bewusst auf Dinge zu konzentrieren, die einem wirklich Freude bereiten oder im Alltag nützlich sind.",
+          "Moderatorin: Wie hat sich Ihr Alltag dadurch verändert?",
+          "Bergmann: Ich habe zunächst rund siebzig Prozent meines Besitzes verkauft oder verschenkt. Seitdem spare ich nicht nur viel Zeit beim Aufräumen, sondern gebe auch deutlich weniger Geld für spontane Impulskäufe aus.",
+          "Moderatorin: Aber vermissen Sie nicht manchmal den Komfort einer größeren Wohnung oder eines eigenen Autos?",
+          "Bergmann: Überhaupt nicht. Für größere Einkäufe nutze ich gelegentlich ein Mietauto, und meine kleinere Wohnung ist viel gemütlicher. Entscheidend ist für mich die gewonnene finanzielle Freiheit, sodass ich meine Arbeitszeit auf dreißig Stunden pro Woche reduzieren konnte."
+        ],
+        questions: [
+          { id: 1, q: "1. Minimalismus bedeutet laut Herrn Bergmann, auf alles verzichten zu müssen.", ans: "Falsch", exp: "U 'Keineswegs! Es geht nicht um Verzicht um jeden Preis' deydi." },
+          { id: 2, q: "2. Herr Bergmann hat einen Großteil seiner früheren Sachen abgegeben.", ans: "Richtig", exp: "Taxminan 70 foiz narsasini sotgan yoki sovg'a qilgan." },
+          { id: 3, q: "3. Durch den Minimalismus gibt er heute weniger Geld für unüberlegte Käufe aus.", ans: "Richtig", exp: "'deutlich weniger Geld für spontane Impulskäufe'." },
+          { id: 4, q: "4. Er bedauert es, kein eigenes Auto mehr zu besitzen.", ans: "Falsch", exp: "'Überhaupt nicht' — umuman afsuslanmaydi." },
+          { id: 5, q: "5. Dank geringerer Ausgaben arbeitet er jetzt weniger Stunden pro Woche.", ans: "Richtig", exp: "Haftalik ish vaqtini 30 soatga qisqartira olgan." }
+        ]
+      },
+      {
+        title: "Hören Teil 3 — Selektives Verstehen (5 ta B2 ma'lumot xabari)",
+        instruction: "5 ta xabarni tinglang va har bir gap Richtig yoki Falsch ekanini aniqlang.",
+        segments: [
+          "Info 1: Sehr geehrte Fluggäste, wegen starken Nebels in München wird Ihr Flug LH 204 nach Frankfurt voraussichtlich um fünfzig Minuten verschoben. Bitte behalten Sie die Anzeigetafeln im Auge.",
+          "Info 2: Verbraucherzentrale warnt: Derzeit kursieren gefälschte E-Mails im Namen großer Paketdienste. Klicken Sie keinesfalls auf den enthaltenen Link zur Zahlung angeblicher Zollgebühren.",
+          "Info 3: Unser Kundenservice ist ab sofort auch samstags von 9 bis 14 Uhr telefonisch erreichbar. Bei technischen Notfällen nutzen Sie bitte unser Online-Formular.",
+          "Info 4: Das Freilichtmuseum öffnet seine Sommersaison bereits am 1. April. Kinder unter zwölf Jahren sowie Schulklassen erhalten kostenlosen Eintritt; Erwachsene zahlen acht Euro.",
+          "Info 5: Hallo Frau Kaya, hier spricht Dr. Mertens aus dem Personalbüro. Ihr Arbeitsvertrag liegt nun zur Unterschrift bereit. Bitte bringen Sie zum Termin am Dienstag auch Ihren Impfpass und Ihre Steueridentifikationsnummer mit."
+        ],
+        questions: [
+          { id: 1, q: "1. Der Flug nach Frankfurt startet wegen Nebels etwa eine knappe Stunde später.", ans: "Richtig", exp: "50 daqiqaga kechiktirilgan." },
+          { id: 2, q: "2. Man soll bei Paket-E-Mails sofort auf den Link klicken, um Zollgebühren zu bezahlen.", ans: "Falsch", exp: "Aksincha, soxta xatlar — havolani bosmaslik kerak!" },
+          { id: 3, q: "3. Der Kundenservice ist am Samstag den ganzen Tag bis 18 Uhr erreichbar.", ans: "Falsch", exp: "Shanba kuni faqat 9:00 dan 14:00 gacha ishlaydi." },
+          { id: 4, q: "4. Zwölfjährige Kinder zahlen im Freilichtmuseum keinen Eintritt.", ans: "Falsch", exp: "12 yoshdan KICHIK bolalar (unter zwölf Jahren) bepul kiradi." },
+          { id: 5, q: "5. Frau Kaya muss am Dienstag zwei Dokumente ins Personalbüro mitbringen.", ans: "Richtig", exp: "Impfpass va Steueridentifikationsnummer." }
+        ]
+      }
+    ];
+
+    // ==================== LESEN B2 DATA (6 SETS) ====================
+    const lesenData = [
+      {
+        type: "teil1",
+        headlines: ["A) Fachkräftemangel zwingt Firmen zum Umdenken", "B) Neue Regeln für den Online-Handel in Europa", "C) Warum Schlafmangel die Produktivität senkt", "D) Städtische Begrünung gegen Sommerhitze", "E) Kostenlose Sprachkurse für Senioren"],
+        texts: [
+          { id: 1, text: "Immer mehr Unternehmen bieten inzwischen flexible Arbeitszeiten und finanzielle Zuschüsse für Kinderbetreuung an, weil sie dringend qualifizierte Mitarbeiter suchen.", ans: "A", exp: "Malakali kadrlar yetishmasligi kompaniyalarni o'zgartirmoqda -> A." },
+          { id: 2, text: "Um Innenstädte im Juli und August abzukühlen, setzen viele Kommunen verstärkt auf Dachgärten, schattige Parks und offene Wasserflächen.", ans: "D", exp: "Yozgi issiqqa qarshi shaharlarni ko'kalamzorlashtirish -> D." },
+          { id: 3, text: "Eine Langzeitstudie belegt, dass Arbeitnehmer mit weniger als sechs Stunden Nachtruhe deutlich häufiger Konzentrationsfehler begehen.", ans: "C", exp: "Uyqu yetishmasligi va samaradorlik -> C." }
+        ]
+      },
+      {
+        type: "teil1",
+        headlines: ["A) Carsharing verliert in Kleinstädten an Beliebtheit", "B) Mehr Sicherheit beim Bezahlen im Internet", "C) Ehrenamtliche Nachhilfe für Jugendliche", "D) Vegane Ernährung im Spitzensport", "E) Ausbau des europäischen Nachtzugnetzes"],
+        texts: [
+          { id: 1, text: "Bahnunternehmen investieren wieder verstärkt in komfortable Schlafwagen, damit Reisende klimafreundlich über Nacht zwischen Metropolen pendeln können.", ans: "E", exp: "Yevropa tungi poyezdlar tarmog'ining kengayishi -> E." },
+          { id: 2, text: "Durch die verpflichtende Zwei-Faktor-Authentifizierung sollen Online-Konten künftig deutlich besser vor Betrügern geschützt werden.", ans: "B", exp: "Internetda to'lov xavfsizligi -> B." },
+          { id: 3, text: "Zahlreiche erfolgreiche Marathonläufer setzen mittlerweile auf rein pflanzliche Kost und berichten von schnellerer Regeneration.", ans: "D", exp: "Professional sportda vegan ovqatlanish -> D." }
+        ]
+      },
+      {
+        type: "teil2",
+        title: "Das Recht auf Nichterreichbarkeit",
+        passage: "Durch Smartphones und mobile Arbeitsgeräte sind viele Angestellte auch nach Feierabend für Vorgesetzte und Kunden erreichbar. Arbeitsmediziner warnen jedoch davor, dass ständige Erreichbarkeit zu chronischem Stress und Schlafstörungen führen kann. Aus diesem Grund haben einige große Konzerne klare Regeln eingeführt: Nach 19 Uhr werden dienstliche E-Mails nicht mehr auf die Handys der Mitarbeiter weitergeleitet. Kritiker wenden ein, dies schränke die Flexibilität in internationalen Projekten ein.",
+        questions: [
+          { id: 1, q: "1. Was befürchten Arbeitsmediziner bei ständiger Erreichbarkeit?", opts: ["Dass Mitarbeiter ihre Smartphones verlieren.", "Dass langfristige gesundheitliche Belastungen entstehen.", "Dass Kunden seltener anrufen."], ans: "Dass langfristige gesundheitliche Belastungen entstehen.", exp: "Matnda: 'zu chronischem Stress und Schlafstörungen führen kann'." },
+          { id: 2, q: "2. Wie reagieren einige große Unternehmen auf dieses Problem?", opts: ["Sie verbieten Smartphones im Büro komplett.", "Sie leiten E-Mails am späten Abend nicht mehr weiter.", "Sie verlängern die tägliche Arbeitszeit."], ans: "Sie leiten E-Mails am späten Abend nicht mehr weiter.", exp: "Soat 19:00 dan keyin xizmat xatlari telefonga kelmaydi." },
+          { id: 3, q: "3. Welches Gegenargument nennen Kritiker dieser Regelung?", opts: ["Sie erschwert flexible Zusammenarbeit in globalen Projekten.", "Sie verursacht hohe Kosten für neue Server.", "Sie führt zu mehr Überstunden am Wochenende."], ans: "Sie erschwert flexible Zusammenarbeit in globalen Projekten.", exp: "Xalqaro loyihalardagi moslashuvchanlikni cheklaydi." }
+        ]
+      },
+      {
+        type: "teil2",
+        title: "Tourismus in den Alpen: Neue Wege",
+        passage: "Der Klimawandel stellt viele Wintersportorte in den Alpen vor existenzielle Herausforderungen. Da in tieferen Lagen immer seltener ausreichend Naturschnee fällt, müssen Betreiber teuer Kunstschnee produzieren, was wiederum viel Wasser und Energie verbraucht. Einige Gemeinden setzen deshalb erfolgreich auf einen ganzjährigen Naturtourismus mit Wanderwegen, Mountainbike-Strecken und Wellness-Angeboten, um unabhängiger vom Wintergeschäft zu werden.",
+        questions: [
+          { id: 1, q: "1. Welches Problem haben viele Skigebiete in tieferen Lagen?", opts: ["Es gibt zu viele Wanderer im Winter.", "Natürlicher Schnee bleibt immer häufiger aus.", "Die Hotels sind zu groß gebaut."], ans: "Natürlicher Schnee bleibt immer häufiger aus.", exp: "Matnda: 'immer seltener ausreichend Naturschnee fällt'." },
+          { id: 2, q: "2. Welcher Nachteil ist mit künstlichem Schnee verbunden?", opts: ["Er schmilzt langsamer als echter Schnee.", "Seine Herstellung erfordert enorme Ressourcen.", "Er ist bei Skifahrern unbeliebt."], ans: "Seine Herstellung erfordert enorme Ressourcen.", exp: "Ko'p suv va energiya sarflaydi." },
+          { id: 3, q: "3. Wie versuchen einige Gemeinden, dieses Problem zu lösen?", opts: ["Sie schließen alle Hotels im Sommer.", "Sie entwickeln Angebote für Touristen rund ums Jahr.", "Sie erhöhen die Preise für Skipässe deutlich."], ans: "Sie entwickeln Angebote für Touristen rund ums Jahr.", exp: "Yil bo'yi ishlaydigan tabiat turizmiga o'tishmoqda." }
+        ]
+      },
+      {
+        type: "teil3",
+        ads: [
+          { id: "A", title: "Karriere-Akademie West", desc: "Individuelles Bewerbungscoaching & Vorbereitung auf Vorstellungsgespräche auf Deutsch (B2/C1)." },
+          { id: "B", title: "Sprachforum Berlin", desc: "Abendkurse Wirtschaftsdeutsch (C1) — montags und mittwochs von 18:30 bis 20:30 Uhr." },
+          { id: "C", title: "Gründerzentrum Plus", desc: "Kostenlose Rechtsberatung für Selbstständige und Start-ups jeden ersten Dienstag im Monat." },
+          { id: "D", title: "Co-Working Loft Mitte", desc: "Ruhige Schreibtische, Highspeed-Internet und Konferenzräume tageweise buchbar." }
+        ],
+        situations: [
+          { id: 1, text: "1. Nodira möchte ein eigenes Unternehmen gründen und sucht juristische Tipps.", ans: "C", exp: "Kostenlose Rechtsberatung für Start-ups -> C." },
+          { id: 2, text: "2. Sardor hat nächste Woche ein Jobinterview und möchte Antworten auf Deutsch trainieren.", ans: "A", exp: "Vorbereitung auf Vorstellungsgespräche -> A." },
+          { id: 3, text: "3. Malika sucht ein Hotelzimmer für ihre Geschäftsreise.", ans: "X", exp: "Mehmonxona haqida e'lon yo'q -> X (Mos e'lon yo'q)." }
+        ]
+      },
+      {
+        type: "teil3",
+        ads: [
+          { id: "A", title: "Repair-Café Südstadt", desc: "Ehrenamtliche Helfer reparieren gemeinsam mit Ihnen defekte Toaster, Lampen und Radios." },
+          { id: "B", title: "Öko-Lieferdienst Grün", desc: "Regionale Bio-Gemüsekisten direkt vom Bauernhof — wöchentlich kündbar." },
+          { id: "C", title: "Mietrecht-Hilfe e.V.", desc: "Kompetente Unterstützung bei Mieterhöhungen und Nebenkostenabrechnungen." },
+          { id: "D", title: "Kulturverein Brücke", desc: "Freundschaftliche Tandem-Treffen zum Austausch zwischen Einheimischen und Zugezogenen." }
+        ],
+        situations: [
+          { id: 1, text: "1. Timur hat eine überraschend hohe Nebenkostenabrechnung bekommen und braucht Rat.", ans: "C", exp: "Mietrecht-Hilfe: Nebenkostenabrechnungen -> C." },
+          { id: 2, text: "2. Dilnoza möchte frisches Bio-Gemüse direkt nach Hause geliefert bekommen.", ans: "B", exp: "Öko-Lieferdienst Grün -> B." },
+          { id: 3, text: "3. Bekzod möchte seinen kaputten Laptop kostenlos reparieren lassen.", ans: "X", exp: "A da faqat toaster/lampa/radio ta'mirlanadi, noutbuk yo'q -> X." }
+        ]
+      }
+    ];
+
+    // ==================== GRAMMATIKA B2 DATA ====================
+    const grammarTopics = {
+      konn: [
+        { title: "je ... desto / umso", rule: "Je + Komparativ (fe'l oxirida), desto + Komparativ (fe'l 2-o'rinda).", ex: "Je intensiver man übt, desto sicherer spricht man Deutsch." },
+        { title: "sowohl ... als auch | weder ... noch", rule: "Ikki tomonlama bog'lovchilar: 'ham ... ham' / 'na ... na'.", ex: "Er beherrscht sowohl Wort als auch Schrift. / Sie hat weder Zeit noch Lust." },
+        { title: "einerseits ... andererseits", rule: "Qarama-qarshi fikrlarni muvozanatli bayon qilish (Inversion!).", ex: "Einerseits spart man Zeit, andererseits fehlt der persönliche Kontakt." },
+        { title: "anstatt ... zu / anstatt dass", rule: "'... o'rniga' (ega bir xil -> zu; ega har xil -> dass).", ex: "Anstatt sich zu beschweren, sollten wir eine Lösung suchen." },
+        { title: "ohne ... zu / ohne dass", rule: "'...masdan' (ega bir xil -> zu; ega har xil -> dass).", ex: "Er verließ den Raum, ohne ein Wort zu sagen." },
+        { title: "sofern / es sei denn / zumal", rule: "sofern (agar), es sei denn (agar ... bo'lmasa), zumal (ayniqsa ... sababli).", ex: "Wir treffen uns morgen, es sei denn, es regnet stark." }
+      ],
+      passiv: [
+        { title: "Vorgangspassiv (alle Zeiten)", rule: "Präs: wird gemacht | Prät: wurde gemacht | Perf: ist gemacht worden.", ex: "Der Vertrag wurde gestern unterschrieben und ist heute verschickt worden." },
+        { title: "Zustandspassiv (Holat majhuli)", rule: "sein + Partizip II (natija holati).", ex: "Das Fenster ist geöffnet. / Die Aufgabe ist erledigt." },
+        { title: "Passiversatz: sich lassen + Infinitiv", rule: "'...sa bo'ladi / ...lishi mumkin' (= können + Passiv).", ex: "Dieses Problem lässt sich leicht lösen (= kann gelöst werden)." },
+        { title: "Passiversatz: sein + zu + Infinitiv", rule: "Majburiyat yoki imkoniyat (= müssen/können + Passiv).", ex: "Der Bericht ist bis Freitag abzugeben (= muss abgegeben werden)." },
+        { title: "Passiversatz: Adjektive auf -bar / -lich", rule: "machbar (qilib bo'ladigan), verständlich (tushunarli), lösbar.", ex: "Die Schrift ist kaum lesbar (= kann kaum gelesen werden)." }
+      ],
+      nvv: [
+        { title: "Konjunktiv I (Indirekte Rede)", rule: "Yangiliklar va bayonotlarda: er sei, er habe, er könne, er wisse.", ex: "Die Ministerin erklärte, die Lage sei stabil und man habe Maßnahmen ergriffen." },
+        { title: "Konjunktiv II (Vergangenheit & Irrealis)", rule: "hätte/wäre + Partizip II ('...gan bo'lar edim').", ex: "Wenn ich das gewusst hätte, wäre ich früher gekommen." },
+        { title: "als ob / als wenn (+ Konjunktiv II)", rule: "'Go'yoki' — fe'l gap oxirida.", ex: "Er tut so, als ob er alles wüsste." },
+        { title: "NVV: in Betracht ziehen / zur Verfügung stellen", rule: "in Betracht ziehen (e'tiborga olmoq) | zur Verfügung stellen (taqdim etmoq).", ex: "Wir ziehen eine Verlegung des Termins in Betracht." },
+        { title: "NVV: Kritik üben an / eine Entscheidung treffen", rule: "Kritik üben an + Dat. | eine Entscheidung treffen (qaror qabul qilmoq).", ex: "Viele Bürger üben Kritik an der neuen Regelung." },
+        { title: "NVV: zur Folge haben / in Anspruch nehmen", rule: "zur Folge haben (oqibatga olib kelmoq) | in Anspruch nehmen (foydalanmoq).", ex: "Sie können unsere Beratung kostenlos in Anspruch nehmen." }
+      ],
+      partizip: [
+        { title: "Partizip I als Attribut (Aktiv, gleichzeit.)", rule: "Infinitiv + -d + sifat qo'shimchasi ('...ayotgan').", ex: "der lachende Student / die zunehmende Bedeutung." },
+        { title: "Partizip II als Attribut (Passiv, beendet)", rule: "Partizip II + sifat qo'shimchasi ('...ilgan').", ex: "das gelesene Buch / die getroffene Entscheidung." },
+        { title: "Erweitertes Partizipialattribut", rule: "B2 da keng tarqalgan: aniqlovchilar artikl va ot orasida turadi.", ex: "die gestern vom Chef unterschriebene Vereinbarung." },
+        { title: "Präpositionen mit Genitiv", rule: "aufgrund, infolge, anlässlich, trotz, während, wegen, innerhalb, außerhalb.", ex: "Anlässlich des Jubiläums fand ein Fest statt. / Aufgrund des Staus kam er spät." }
+      ]
+    };
+
+    const fehlerQuizData = [
+      { q: "Qaysi gapda 'je ... desto' so'z tartibi to'g'ri?", opts: ["Je mehr ich übe, desto besser spreche ich.", "Je mehr ich übe, desto besser ich spreche.", "Je mehr übe ich, desto spreche ich besser."], ans: "Je mehr ich übe, desto besser spreche ich.", exp: "'Je' gapida fe'l oxirida, 'desto' gapida esa fe'l darhol sifatdan keyin (2-o'rinda) keladi." },
+      { q: "Passiv Perfektning to'g'ri shakli qaysi?", opts: ["Der Brief ist verschickt worden.", "Der Brief hat verschickt geworden.", "Der Brief wurde verschickt worden."], ans: "Der Brief ist verschickt worden.", exp: "Passiv Perfektda 'geworden' emas, 'worden' ishlatiladi!" },
+      { q: "'Anlässlich' predlogi qaysi kelishikni talab qiladi?", opts: ["Genitiv (anlässlich des Festes)", "Akkusativ", "Nominativ"], ans: "Genitiv (anlässlich des Festes)", exp: "anlässlich, aufgrund, infolge, trotz — Genitiv talab qiladi." },
+      { q: "Qaysi Nomen-Verb-Verbindung to'g'ri?", opts: ["eine Entscheidung treffen", "eine Entscheidung machen", "eine Entscheidung tun"], ans: "eine Entscheidung treffen", exp: "Nemis tilida qaror qabul qilmoq = eine Entscheidung treffen." },
+      { q: "'Dieses Problem kann leicht gelöst werden' gapining Passiversatz shakli qaysi?", opts: ["Dieses Problem lässt sich leicht lösen.", "Dieses Problem ist leicht zu lösen gewesen.", "Dieses Problem macht sich leicht lösen."], ans: "Dieses Problem lässt sich leicht lösen.", exp: "sich lassen + Infinitiv = können + Passiv." },
+      { q: "Konjunktiv I (Indirekte Rede): 'Er sagte, er ___ keine Zeit.'", opts: ["habe", "hatte", "hätte gehabt"], ans: "habe", exp: "Rasmiy bilvosita nutqda Konjunktiv I: er habe, er sei, er könne." },
+      { q: "Partizip I (faol, hozir davom etayotgan): '___ Zahlen'", opts: ["steigende Zahlen", "gestiegene Zahlen", "steigernde Zahlen"], ans: "steigende Zahlen", exp: "'o'sayotgan raqamlar' = steigende Zahlen (Partizip I)." },
+      { q: "Ikki gapda ega har xil bo'lsa, '...masdan' qanday aytiladi?", opts: ["ohne dass", "ohne zu", "anstatt zu"], ans: "ohne dass", exp: "Ega har xil bo'lsa 'ohne dass' ishlatiladi." },
+      { q: "Nomen-Verb-Verbindung: 'Kritik ___ an + Dativ'", opts: ["üben", "stellen", "ziehen"], ans: "üben", exp: "Kritik üben an + Dativ (tanqid qilmoq)." },
+      { q: "Irrealer Vergleich: 'Sie tut so, als ob sie alles ___.'", opts: ["wüsste", "weiß", "gewusst"], ans: "wüsste", exp: "als ob + Konjunktiv II (fe'l oxirida)." }
+    ];
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('view-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
+
+    // ==================== SPRECHEN + MICROPHONE ====================
+    function updateRedemittelDrawer(part) {
+      const labels = { teil1: 'Teil 1 (Präsentation)', teil2: 'Teil 2 (Diskussion)', teil3: 'Teil 3 (Problemlösung)' };
+      document.getElementById('redemittel-part-label').textContent = labels[part];
+      document.getElementById('live-redemittel-list').innerHTML = redemittelByPart[part].map(r =>
+        `<div class="bg-white/90 border border-indigo-100 rounded-lg px-2.5 py-1.5 font-medium">${r}</div>`
+      ).join('');
+    }
+
+    function renderSprechen() {
+      document.getElementById('sp-teil1-cards').innerHTML = spTeil1Data.map(item => `
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-1">
+          <div class="text-xs font-bold text-indigo-700">${item.title}</div>
+          <div class="text-sm font-medium text-slate-900">${item.de}</div>
+          <div class="text-xs text-slate-500">${item.uz}</div>
+          <div class="text-xs font-semibold text-emerald-700 pt-1">💬 Sherik savoli: <i>${item.q}</i></div>
+        </div>
+      `).join('');
+
+      const sp2Sel = document.getElementById('sp2-topic-select');
+      sp2Sel.innerHTML = spTeil2Topics.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+      renderSp2Topic(0);
+      sp2Sel.addEventListener('change', (e) => renderSp2Topic(Number(e.target.value)));
+
+      document.getElementById('sp2-boosters').innerHTML = sp2Boosters.map(b => `
+        <div class="bg-white border border-indigo-100 rounded-xl p-3">
+          <div class="font-semibold text-slate-900">${b.de}</div>
+          <div class="text-slate-500 mt-0.5">${b.uz}</div>
+        </div>
+      `).join('');
+
+      const sp3Sel = document.getElementById('sp3-topic-select');
+      sp3Sel.innerHTML = sp3Topics.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+      renderSp3Topic(0);
+      sp3Sel.addEventListener('change', (e) => renderSp3Topic(Number(e.target.value)));
+
+      updateRedemittelDrawer('teil1');
+      updateSprechenMarks();
+    }
+
+    function renderSp2Topic(idx) {
+      const t = spTeil2Topics[idx];
+      document.getElementById('sp2-topic-body').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2">
+          <div class="font-bold text-slate-700">Pro / Contra Argumentlar:</div>
+          <p>${t.partnerA}</p>
+          <p>${t.partnerB}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1 text-xs sm:text-sm">
+          <div class="font-bold text-indigo-900 mb-1">B2 Diskussion rejasi:</div>
+          ${t.steps.map((s, i) => `<div><b>${i + 1}.</b> ${s}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderSp3Topic(idx) {
+      const t = sp3Topics[idx];
+      document.getElementById('sp3-topic-body').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Hal qilinadigan 4 ta nuqta</div>
+            <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-800">
+              ${t.points.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800">B2 Muloqot qoliplari</div>
+            <div class="space-y-1.5 text-xs">
+              ${t.phrases.map(p => `<div><span class="font-bold text-amber-900">${p.cat}:</span> ${p.de}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('[data-sp-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.spTab;
+        document.querySelectorAll('[data-sp-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['teil1', 'teil2', 'teil3'].forEach(p => {
+          document.getElementById('sp-panel-' + p).classList.toggle('hidden', p !== target);
+        });
+        updateRedemittelDrawer(target);
+      });
+    });
+
+    document.querySelectorAll('.mark-sp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const part = btn.dataset.markSp;
+        state.spDone[part] = !state.spDone[part];
+        saveState();
+        updateSprechenMarks();
+      });
+    });
+
+    function updateSprechenMarks() {
+      document.querySelectorAll('.mark-sp-btn').forEach(btn => {
+        const part = btn.dataset.markSp;
+        if (state.spDone[part]) {
+          btn.textContent = '✓ O\'zlashtirilgan';
+          btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+          btn.classList.add('bg-emerald-600', 'text-white');
+        } else {
+          btn.textContent = '✓ O\'zlashtirdim';
+          btn.classList.add('bg-emerald-50', 'text-emerald-700');
+          btn.classList.remove('bg-emerald-600', 'text-white');
+        }
+      });
+    }
+
+    // Microphone SpeechRecognition + MediaRecorder
+    let isMicActive = false;
+    let recognition = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let finalSpokenText = '';
+
+    const micToggleBtn = document.getElementById('mic-toggle-btn');
+    const micClearBtn = document.getElementById('mic-clear-btn');
+    const micStatusBadge = document.getElementById('mic-status-badge');
+    const micPulseRing = document.getElementById('mic-pulse-ring');
+    const micTranscriptArea = document.getElementById('mic-transcript-area');
+    const micAudioPlayback = document.getElementById('mic-audio-playback');
+    const micAudioEl = document.getElementById('mic-audio-el');
+
+    micClearBtn.addEventListener('click', () => {
+      finalSpokenText = '';
+      micTranscriptArea.innerHTML = '<span class="text-slate-400">Mikrofonni yoqing va B2 darajasida nemischa gapiring — aytgan gaplaringiz shu yerda matn bo\'lib chiqadi...</span>';
+      micAudioPlayback.classList.add('hidden');
+    });
+
+    micToggleBtn.addEventListener('click', async () => {
+      if (isMicActive) {
+        stopMicrophone();
+        return;
+      }
+
+      isMicActive = true;
+      micToggleBtn.textContent = '⏹️ To\'xtatish';
+      micToggleBtn.classList.replace('bg-rose-600', 'bg-amber-600');
+      micStatusBadge.textContent = 'Eshitmoqda (DE)...';
+      micStatusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      micPulseRing.classList.remove('hidden');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          micAudioEl.src = URL.createObjectURL(blob);
+          micAudioPlayback.classList.remove('hidden');
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+      } catch (err) {
+        micTranscriptArea.innerHTML = '<span class="text-amber-300">⚠️ Mikrofon ruxsati berilmadi yoki brauzer qo\'llab-quvvatlamaydi.</span>';
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'de-DE';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              finalSpokenText += event.results[i][0].transcript + ' ';
+            } else {
+              interim += event.results[i][0].transcript;
+            }
+          }
+          micTranscriptArea.innerHTML = `<span>${finalSpokenText}</span><span class="text-indigo-300 italic">${interim}</span>`;
+        };
+        recognition.onerror = () => {};
+        try { recognition.start(); } catch (e) {}
+      } else {
+        micTranscriptArea.innerHTML = '<span class="text-slate-300">🎙️ Ovoz yozilmoqda... To\'xtatganingizdan so\'ng ovozingizni qayta eshitishingiz mumkin.</span>';
+      }
+    });
+
+    function stopMicrophone() {
+      isMicActive = false;
+      micToggleBtn.textContent = '🎙️ Mikrofonni yoqish (DE)';
+      micToggleBtn.classList.replace('bg-amber-600', 'bg-rose-600');
+      micStatusBadge.textContent = 'O\'chiq';
+      micStatusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
+      micPulseRing.classList.add('hidden');
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (e) {} }
+    }
+
+    // Timer
+    let timerSeconds = 180;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById('sprechen-timer-display');
+    const timerStartBtn = document.getElementById('timer-start-btn');
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+    timerStartBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerStartBtn.textContent = 'Davom etish';
+      } else {
+        timerStartBtn.textContent = 'Pauza';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; timerStartBtn.textContent = 'Tugadi'; }
+        }, 1000);
+      }
+    });
+    document.getElementById('timer-reset-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 180;
+      timerStartBtn.textContent = 'Boshlash';
+      updateTimerUI();
+    });
+
+    // ==================== SCHREIBEN (10 PROMPTS) ====================
+    let currentPromptIdx = 0;
+    const promptSelect = document.getElementById('schreiben-prompt-select');
+    const editor = document.getElementById('schreiben-editor');
+    const wordBadge = document.getElementById('word-count-badge');
+    const sampleBox = document.getElementById('schreiben-sample-box');
+
+    function renderSchreibenSelect() {
+      promptSelect.innerHTML = schreibenPrompts.map((p, i) => `<option value="${i}">${p.title}</option>`).join('');
+      loadSchreibenPrompt(0);
+    }
+
+    function loadSchreibenPrompt(idx) {
+      currentPromptIdx = idx;
+      const p = schreibenPrompts[idx];
+      document.getElementById('schreiben-prompt-card').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-700">${p.title}</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold">${p.type} (Sie)</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${p.context}</p>
+        <div class="text-xs font-semibold text-slate-600 pt-1">Majburiy 4 ta punkt (Leitpunkte):</div>
+        <ul class="list-disc pl-5 text-xs text-slate-700 space-y-1">
+          ${p.points.map(pt => `<li>${pt}</li>`).join('')}
+        </ul>
+      `;
+      editor.value = state.schreibenDrafts[p.id] || '';
+      sampleBox.textContent = p.sample;
+      sampleBox.classList.add('hidden');
+      document.getElementById('schreiben-feedback').textContent = '';
+      updateWordCount();
+    }
+
+    function updateWordCount() {
+      const words = editor.value.trim().split(/\s+/).filter(Boolean).length;
+      wordBadge.textContent = `${words} so'z (Maqsad: 150–180)`;
+      if (words >= 150) {
+        wordBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (words >= 100) {
+        wordBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      } else {
+        wordBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
+      }
+    }
+
+    promptSelect.addEventListener('change', (e) => loadSchreibenPrompt(Number(e.target.value)));
+    editor.addEventListener('input', () => {
+      updateWordCount();
+      state.schreibenDrafts[schreibenPrompts[currentPromptIdx].id] = editor.value;
+      saveState();
+    });
+
+    document.getElementById('insert-beschwerde-btn').addEventListener('click', () => {
+      editor.value = `Betreff: Beschwerde über ...\n\nSehr geehrte Damen und Herren,\n\nhiermit möchte ich mich ausdrücklich über ... beschweren.\n\nIn Ihrer Anzeige hatten Sie versprochen, dass ... Tatsächlich musste ich jedoch feststellen, dass ...\n\nInfolgedessen ...\n\nAus diesem Grund fordere ich eine angemessene Rückerstattung in Höhe von ... Euro bis zum ...\n\nMit freundlichen Grüßen\nAziz Karimov`;
+      updateWordCount();
+    });
+
+    document.getElementById('insert-info-btn').addEventListener('click', () => {
+      editor.value = `Betreff: Anfrage bezüglich ...\n\nSehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich Ihre Anzeige über ... gelesen.\n\nKönnten Sie mir bitte detaillierte Informationen darüber zusenden, ...? Darüber hinaus würde ich gern wissen, ob ...\n\nÜber eine baldige Rückmeldung würde ich mich sehr freuen.\n\nMit freundlichen Grüßen\nAziz Karimov`;
+      updateWordCount();
+    });
+
+    document.getElementById('schreiben-sample-btn').addEventListener('click', () => sampleBox.classList.toggle('hidden'));
+
+    document.getElementById('schreiben-save-btn').addEventListener('click', () => {
+      const words = editor.value.trim().split(/\s+/).filter(Boolean).length;
+      const p = schreibenPrompts[currentPromptIdx];
+      state.schreibenDrafts[p.id] = editor.value;
+      const fb = document.getElementById('schreiben-feedback');
+      if (words >= 140) {
+        state.schreibenDone[p.id] = true;
+        fb.textContent = `✓ Ajoyib! ${words} so'z — B2 standartiga mos!`;
+        fb.className = 'text-xs font-semibold text-emerald-700';
+      } else {
+        fb.textContent = `Saqlandi (${words} so'z). TELC B2 uchun kamida 150 so'z yozing.`;
+        fb.className = 'text-xs font-semibold text-amber-700';
+      }
+      saveState();
+    });
+
+    // ==================== SPRACHBAUSTEINE (6 TESTS) ====================
+    let currentSbId = 0;
+
+    function renderSprachbausteine(id) {
+      currentSbId = id;
+      const data = sbTests[id];
+      const container = document.getElementById('sb-container');
+      let html = `<div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-3">${data.title}</div><p class="text-slate-800">`;
+      data.parts.forEach(part => {
+        if (typeof part === 'string') {
+          html += part;
+        } else {
+          html += `<select data-gap-id="${part.id}" class="sb-gap mx-1 px-2 py-0.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900 text-xs sm:text-sm">
+            <option value="">(${part.id}) ---</option>
+            ${part.opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>`;
+        }
+      });
+      html += `</p>`;
+      container.innerHTML = html;
+      document.getElementById('sb-score-box').textContent = '';
+      document.getElementById('sb-explanations').classList.add('hidden');
+      document.getElementById('sb-explanations').innerHTML = '';
+    }
+
+    document.querySelectorAll('.sb-switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sb-switch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSprachbausteine(Number(btn.dataset.sbId));
+      });
+    });
+
+    document.getElementById('sb-check-btn').addEventListener('click', () => {
+      const data = sbTests[currentSbId];
+      const gaps = data.parts.filter(p => typeof p === 'object');
+      let correct = 0;
+      const expHtml = [];
+
+      gaps.forEach(g => {
+        const sel = document.querySelector(`.sb-gap[data-gap-id="${g.id}"]`);
+        const val = sel.value;
+        if (val === g.ans) {
+          correct++;
+          sel.className = 'sb-gap mx-1 px-2 py-0.5 rounded-lg border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-900 text-xs sm:text-sm';
+        } else {
+          sel.className = 'sb-gap mx-1 px-2 py-0.5 rounded-lg border-2 border-rose-500 bg-rose-50 font-bold text-rose-900 text-xs sm:text-sm';
+        }
+        expHtml.push(`<div class="p-2.5 rounded-xl border ${val === g.ans ? 'border-emerald-200 bg-emerald-50/60' : 'border-rose-200 bg-rose-50/60'} text-xs">
+          <b>(${g.id}) To'g'ri javob: ${g.ans}</b> — ${g.exp}
+        </div>`);
+      });
+
+      document.getElementById('sb-score-box').textContent = `Natija: ${correct} / ${gaps.length}`;
+      const expBox = document.getElementById('sb-explanations');
+      expBox.innerHTML = expHtml.join('');
+      expBox.classList.remove('hidden');
+
+      state.sbScores[currentSbId] = correct;
+      saveState();
+    });
+
+    document.getElementById('sb-reset-btn').addEventListener('click', () => renderSprachbausteine(currentSbId));
+
+    // ==================== HÖREN B2 (AUDIO + 3 PARTS) ====================
+    let currentHrTab = 0;
+
+    function renderHoren(idx) {
+      currentHrTab = idx;
+      stopAudio();
+      const data = horenData[idx];
+      document.getElementById('hr-transcript-box').classList.add('hidden');
+      document.getElementById('hr-transcript-box').textContent = data.segments.join('\n\n');
+      document.getElementById('hr-score-box').textContent = '';
+
+      document.getElementById('hr-questions-box').innerHTML = `
+        <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-2 rounded-lg">${data.instruction}</div>
+        ${data.questions.map(q => `
+          <div class="hr-q-row border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-qid="${q.id}">
+            <div class="text-xs sm:text-sm font-medium text-slate-800">${q.q}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="hr_q_${q.id}" value="Richtig" class="mr-1"> Richtig (+)
+              </label>
+              <label class="px-3 py-1 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="hr_q_${q.id}" value="Falsch" class="mr-1"> Falsch (-)
+              </label>
+            </div>
+            <div class="hr-exp hidden w-full text-xs text-slate-600 pt-1"></div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    document.querySelectorAll('.hr-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hr-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHoren(Number(btn.dataset.hrTab));
+      });
+    });
+
+    document.getElementById('hr-transcript-btn').addEventListener('click', () => {
+      document.getElementById('hr-transcript-box').classList.toggle('hidden');
+    });
+
+    let activeAudio = null;
+    let isPlayingSequence = false;
+
+    function stopAudio() {
+      isPlayingSequence = false;
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('hr-status-text').textContent = 'To\'xtatildi';
+    }
+
+    function playGermanSegment(text, speed) {
+      return new Promise((resolve) => {
+        if (!isPlayingSequence) return resolve();
+        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(text)}`;
+        const audio = new Audio(url);
+        audio.playbackRate = speed;
+        activeAudio = audio;
+        audio.onended = () => resolve();
+        audio.onerror = () => {
+          if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'de-DE';
+            u.rate = speed;
+            u.onend = () => resolve();
+            u.onerror = () => resolve();
+            window.speechSynthesis.speak(u);
+          } else {
+            resolve();
+          }
+        };
+        audio.play().catch(() => audio.onerror());
+      });
+    }
+
+    document.getElementById('hr-play-btn').addEventListener('click', async () => {
+      stopAudio();
+      isPlayingSequence = true;
+      const speed = Number(document.getElementById('hr-speed-select').value);
+      const segments = horenData[currentHrTab].segments;
+      const statusEl = document.getElementById('hr-status-text');
+
+      for (let i = 0; i < segments.length; i++) {
+        if (!isPlayingSequence) break;
+        statusEl.textContent = `O'qilmoqda: ${i + 1} / ${segments.length}...`;
+        await playGermanSegment(segments[i], speed);
+      }
+      if (isPlayingSequence) statusEl.textContent = 'Audio yakunlandi ✓';
+      isPlayingSequence = false;
+    });
+
+    document.getElementById('hr-stop-btn').addEventListener('click', stopAudio);
+
+    document.getElementById('hr-check-btn').addEventListener('click', () => {
+      const data = horenData[currentHrTab];
+      let correct = 0;
+      data.questions.forEach(q => {
+        const row = document.querySelector(`.hr-q-row[data-qid="${q.id}"]`);
+        const checked = row.querySelector(`input[name="hr_q_${q.id}"]:checked`);
+        const expEl = row.querySelector('.hr-exp');
+        const val = checked ? checked.value : '';
+        if (val === q.ans) {
+          correct++;
+          row.classList.add('border-emerald-400', 'bg-emerald-50/40');
+        } else {
+          row.classList.add('border-rose-400', 'bg-rose-50/40');
+        }
+        expEl.innerHTML = `<b>Javob: ${q.ans}</b> — ${q.exp}`;
+        expEl.classList.remove('hidden');
+      });
+      document.getElementById('hr-score-box').textContent = `Hören natijasi: ${correct} / ${data.questions.length}`;
+      state.hrScores[currentHrTab] = correct;
+      saveState();
+    });
+
+    // ==================== LESEN B2 (6 SETS) ====================
+    let currentLsTab = 0;
+
+    function renderLesen(idx) {
+      currentLsTab = idx;
+      const data = lesenData[idx];
+      const box = document.getElementById('ls-container');
+      document.getElementById('ls-score-box').textContent = '';
+
+      if (data.type === 'teil1') {
+        box.innerHTML = `
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase text-sky-900">Sarlavhalar (Überschriften A–E):</div>
+            ${data.headlines.map(h => `<div class="text-xs sm:text-sm font-medium text-slate-800">${h}</div>`).join('')}
+          </div>
+          <div class="space-y-3">
+            ${data.texts.map(t => `
+              <div class="ls-item border border-slate-200 rounded-xl p-4 space-y-2" data-id="${t.id}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-500">Matn ${t.id}</span>
+                  <select class="ls-sel border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold bg-white">
+                    <option value="">Sarlavha tanlang</option>
+                    <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option>
+                  </select>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${t.text}</p>
+                <div class="ls-exp hidden text-xs font-medium text-slate-600"></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (data.type === 'teil2') {
+        box.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+            <div class="text-sm font-bold text-slate-900">${data.title}</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${data.passage}</p>
+          </div>
+          <div class="space-y-3">
+            ${data.questions.map(q => `
+              <div class="ls-item border border-slate-200 rounded-xl p-4 space-y-2" data-id="${q.id}">
+                <div class="text-xs sm:text-sm font-bold text-slate-900">${q.q}</div>
+                <div class="space-y-1">
+                  ${q.opts.map(o => `
+                    <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                      <input type="radio" name="ls2_q_${q.id}" value="${o}"> <span>${o}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                <div class="ls-exp hidden text-xs font-medium text-slate-600"></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${data.ads.map(a => `
+              <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+                <div class="text-xs font-bold text-indigo-700">E'lon ${a.id}: ${a.title}</div>
+                <div class="text-xs text-slate-700 mt-1">${a.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="space-y-2.5">
+            ${data.situations.map(s => `
+              <div class="ls-item border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-id="${s.id}">
+                <div class="text-xs sm:text-sm font-medium text-slate-800">${s.text}</div>
+                <select class="ls-sel border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold bg-white shrink-0">
+                  <option value="">Tanlang</option>
+                  <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="X">X (Mos e'lon yo'q)</option>
+                </select>
+                <div class="ls-exp hidden w-full text-xs text-slate-600"></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll('.ls-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ls-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLesen(Number(btn.dataset.lsTab));
+      });
+    });
+
+    document.getElementById('ls-check-btn').addEventListener('click', () => {
+      const data = lesenData[currentLsTab];
+      let correct = 0;
+      const items = data.texts || data.questions || data.situations;
+
+      items.forEach(item => {
+        const row = document.querySelector(`.ls-item[data-id="${item.id}"]`);
+        let val = '';
+        if (data.type === 'teil2') {
+          const chk = row.querySelector(`input[name="ls2_q_${item.id}"]:checked`);
+          val = chk ? chk.value : '';
+        } else {
+          val = row.querySelector('.ls-sel').value;
+        }
+        const expEl = row.querySelector('.ls-exp');
+        if (val === item.ans) {
+          correct++;
+          row.classList.add('border-emerald-400', 'bg-emerald-50/40');
+        } else {
+          row.classList.add('border-rose-400', 'bg-rose-50/40');
+        }
+        expEl.innerHTML = `<b>To'g'ri: ${item.ans}</b> — ${item.exp}`;
+        expEl.classList.remove('hidden');
+      });
+
+      document.getElementById('ls-score-box').textContent = `Natija: ${correct} / ${items.length}`;
+      state.lsScores[currentLsTab] = correct;
+      saveState();
+    });
+
+    // ==================== GRAMMATIKA ====================
+    function renderGrammar(key) {
+      const box = document.getElementById('gr-content');
+      if (key === 'fehler') {
+        box.innerHTML = `
+          <div class="space-y-3">
+            ${fehlerQuizData.map((q, idx) => `
+              <div class="fq-row border border-slate-200 rounded-xl p-4 space-y-2" data-idx="${idx}">
+                <div class="text-xs sm:text-sm font-bold text-slate-900">${idx + 1}. ${q.q}</div>
+                <div class="space-y-1">
+                  ${q.opts.map(o => `
+                    <label class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                      <input type="radio" name="fq_${idx}" value="${o}"> <span>${o}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                <div class="fq-exp hidden text-xs text-slate-600 pt-1"></div>
+              </div>
+            `).join('')}
+            <div class="flex items-center justify-between pt-2">
+              <button id="fq-check-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Quizni tekshirish</button>
+              <span id="fq-score" class="text-sm font-bold text-slate-900"></span>
+            </div>
+          </div>
+        `;
+        document.getElementById('fq-check-btn').addEventListener('click', () => {
+          let score = 0;
+          fehlerQuizData.forEach((q, idx) => {
+            const row = document.querySelector(`.fq-row[data-idx="${idx}"]`);
+            const chk = row.querySelector(`input[name="fq_${idx}"]:checked`);
+            const exp = row.querySelector('.fq-exp');
+            if (chk && chk.value === q.ans) {
+              score++;
+              row.classList.add('border-emerald-400', 'bg-emerald-50/40');
+            } else {
+              row.classList.add('border-rose-400', 'bg-rose-50/40');
+            }
+            exp.innerHTML = `<b>To'g'ri: ${q.ans}</b> — ${q.exp}`;
+            exp.classList.remove('hidden');
+          });
+          document.getElementById('fq-score').textContent = `B2 Quiz natijasi: ${score} / ${fehlerQuizData.length}`;
+          state.fehlerScore = score;
+          saveState();
+        });
+        return;
+      }
+
+      const list = grammarTopics[key];
+      box.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${list.map(item => `
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-1.5">
+            <div class="text-sm font-bold text-indigo-800">${item.title}</div>
+            <div class="text-xs text-slate-600">${item.rule}</div>
+            <div class="text-xs font-medium text-slate-900 bg-white border border-slate-200 rounded-lg p-2 mt-1">💡 <i>${item.ex}</i></div>
+          </div>
+        `).join('')}
+      </div>`;
+    }
+
+    document.querySelectorAll('.gr-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.gr-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGrammar(btn.dataset.grTab);
+      });
+    });
+
+    // ==================== DASHBOARD PROGRESS ====================
+    function updateDashboardProgress() {
+      const spCount = Object.values(state.spDone).filter(Boolean).length;
+      const schCount = Object.keys(state.schreibenDone).length;
+      const sbCount = Object.keys(state.sbScores).length;
+      const lsCount = Object.keys(state.lsScores).length;
+      const hrCount = Object.keys(state.hrScores).length;
+      const grDone = state.fehlerScore !== null ? 1 : 0;
+
+      document.getElementById('status-sprechen').textContent = `${spCount}/3 qism`;
+      document.getElementById('status-schreiben').textContent = `${schCount}/10 xat`;
+      document.getElementById('status-sprachbausteine').textContent = `${sbCount}/6 test`;
+      document.getElementById('status-lesen').textContent = `${lsCount}/6 to'plam`;
+      document.getElementById('status-horen').textContent = `${hrCount}/3 qism`;
+      document.getElementById('status-grammatika').textContent = grDone ? `Quiz: ${state.fehlerScore}/10` : 'Quiz tayyor';
+
+      const totalDone = spCount + schCount + sbCount + lsCount + hrCount + grDone;
+      const totalMax = 3 + 10 + 6 + 6 + 3 + 1;
+      const pct = Math.min(100, Math.round((totalDone / totalMax) * 100));
+
+      document.getElementById('dash-progress-pct').textContent = pct + '%';
+      document.getElementById('mobile-progress-pct').textContent = pct + '%';
+      document.getElementById('dash-progress-bar').style.width = pct + '%';
+    }
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      if (confirm("Barcha B2 progressni tozalashni xohlaysizmi?")) {
+        state = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        renderSprechen();
+        loadSchreibenPrompt(currentPromptIdx);
+      }
+    });
+
+    // ==================== INIT ====================
+    renderSprechen();
+    renderSchreibenSelect();
+    renderSprachbausteine(0);
+    renderHoren(0);
+    renderLesen(0);
+    renderGrammar('konn');
+    updateDashboardProgress();
+  </script>
+</body>
+</html>
