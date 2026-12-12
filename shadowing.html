@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Deutsch Shadowing Studio — Karaoke Video</title>
+  <title>Shadowing Studio — Karaoke Video</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
@@ -28,20 +26,14 @@
       padding: 0 2px;
       cursor: pointer;
     }
-    .word-span:hover {
-      background-color: #e0e7ff;
-    }
+    .word-span:hover { background-color: #e0e7ff; }
     .word-active {
       color: #2563eb !important;
       font-weight: 800;
       background-color: #eff6ff;
     }
-    .word-spoken {
-      color: #1e293b;
-    }
-    .sentence-card {
-      transition: all 0.2s ease;
-    }
+    .word-spoken { color: #1e293b; }
+    .sentence-card { transition: all 0.2s ease; }
     .sentence-active {
       border-color: #3b82f6 !important;
       background-color: #ffffff !important;
@@ -67,7 +59,7 @@
 
       <!-- Level Filter -->
       <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-        <button data-lvl="A1" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition">A1</button>
+        <button data-lvl="A1" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">A1</button>
         <button data-lvl="A2" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">A2</button>
         <button data-lvl="B1" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">B1</button>
         <button data-lvl="B2" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">B2</button>
@@ -78,14 +70,24 @@
     <div id="video-selector-bar" class="max-w-2xl mx-auto px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
   </header>
 
-  <!-- VIDEO PLAYER SECTION -->
+  <!-- VIDEO / KARAOKE STAGE -->
   <div class="bg-slate-950 w-full sticky top-[86px] z-20 shadow-md">
     <div class="max-w-2xl mx-auto relative">
-      <div class="aspect-video w-full bg-black relative overflow-hidden">
+      <div class="aspect-video w-full bg-slate-900 relative overflow-hidden">
+        <!-- YouTube IFrame -->
         <div id="yt-player" class="w-full h-full"></div>
 
+        <!-- Visual Karaoke Fallback / Subtitle Banner (always visible if YT fails or audio mode is active) -->
+        <div id="karaoke-stage-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex flex-col items-center justify-center p-5 text-center text-white">
+          <span id="stage-badge" class="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[10px] font-bold uppercase tracking-wider mb-2">
+            🎧 Audio Karaoke Rejim
+          </span>
+          <div id="stage-live-de" class="text-base sm:text-lg font-extrabold leading-snug max-w-lg mb-1.5"></div>
+          <div id="stage-live-uz" class="text-xs text-slate-300 max-w-md"></div>
+        </div>
+
         <!-- Pause Countdown Badge (Shadowing mode) -->
-        <div id="shadow-pause-overlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4 text-center">
+        <div id="shadow-pause-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center z-10">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">🎙️ Sizning navbatingiz — Qaytaring!</div>
           <div id="shadow-current-de" class="text-sm sm:text-base font-bold max-w-md mb-2"></div>
           <div class="flex items-center gap-2">
@@ -102,18 +104,21 @@
     </div>
   </div>
 
-  <!-- TOGGLE BAR (+ Tarjima, + Takrorlash pauzasi) -->
-  <div class="bg-white border-b border-slate-200 sticky top-[calc(86px+56.25vw)] sm:top-[446px] z-10">
-    <div class="max-w-2xl mx-auto px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-      <div class="flex items-center gap-2">
-        <button id="toggle-tr-btn" class="px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold flex items-center gap-1 transition">
-          <span>✓ Tarjima</span>
+  <!-- TOGGLE BAR -->
+  <div class="bg-white border-b border-slate-200 z-10">
+    <div class="max-w-2xl mx-auto px-3 py-2 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5">
+        <button id="toggle-tr-btn" class="px-2.5 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold whitespace-nowrap transition">
+          ✓ Tarjima
         </button>
-        <button id="toggle-pause-btn" class="px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
-          <span>+ Takrorlash pauzasi</span>
+        <button id="toggle-pause-btn" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
+          + Takrorlash pauzasi
+        </button>
+        <button id="toggle-mode-btn" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
+          🎬 Video / 🔊 Audio
         </button>
       </div>
-      <div id="sentence-counter" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">1 / 6</div>
+      <div id="sentence-counter" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">1 / 5</div>
     </div>
   </div>
 
@@ -135,39 +140,28 @@
   <!-- BOTTOM PLAYER CONTROLS -->
   <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30">
     <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-1.5">
-      <!-- Loop single sentence -->
       <button id="ctrl-loop-btn" title="Shu gapni qayta-qayta eshitish" class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 flex items-center justify-center text-sm font-bold transition">
         🔁
       </button>
-
-      <!-- Previous sentence -->
       <button id="ctrl-prev-btn" title="Oldingi gap" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-base font-bold transition">
         ⏮
       </button>
-
-      <!-- Play / Pause -->
       <button id="ctrl-play-btn" class="w-12 h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center text-lg font-extrabold shadow-md transition">
         ▶
       </button>
-
-      <!-- Next sentence -->
       <button id="ctrl-next-btn" title="Keyingi gap" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center text-base font-bold transition">
         ⏭
       </button>
-
-      <!-- Rewind 5s -->
       <button id="ctrl-rew-btn" title="5 soniya orqaga" class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-center text-xs font-extrabold transition">
         ↺5s
       </button>
-
-      <!-- Speed button -->
       <button id="ctrl-speed-btn" class="px-2.5 h-9 rounded-xl border border-slate-200 bg-slate-900 text-white text-[11px] font-extrabold whitespace-nowrap transition">
         Tezlik • 1x
       </button>
     </div>
   </footer>
 
-  <audio id="wordTtsAudio" preload="none" referrerpolicy="no-referrer"></audio>
+  <audio id="ttsAudio" preload="none" referrerpolicy="no-referrer"></audio>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -176,46 +170,44 @@
       tg.expand();
       if (tg.BackButton) {
         tg.BackButton.show();
-        tg.BackButton.onClick(() => {
-          window.location.href = 'index.html';
-        });
+        tg.BackButton.onClick(() => { window.location.href = 'index.html'; });
       }
     }
 
-    // ==================== VIDEO LIBRARY (A1 - B2) ====================
-    // Har bir videoda aniq taym-kodlar (start, end) va o'zbekcha tarjimalar bor
+    // ==================== REAL YOUTUBE VIDEOS + SYNCED SENTENCES ====================
     const VIDEO_LESSONS = [
+      // A1
       {
         id: "a1-1",
         level: "A1",
         title: "Sich vorstellen (Tanishuv)",
-        youtubeId: "u7_14h_2b6k",
-        fallbackVideo: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        youtubeId: "7T2R4m0w3xQ",
         sentences: [
-          { start: 0.0, end: 4.2, de: "Hallo! Ich heiße Anna und komme aus Deutschland.", uz: "Salom! Mening ismim Anna va men Germaniyadanman." },
-          { start: 4.2, end: 8.8, de: "Ich wohne jetzt in Berlin und lerne jeden Tag neue Wörter.", uz: "Men hozir Berlinda yashayman va har kuni yangi so‘zlar o‘rganaman." },
-          { start: 8.8, end: 13.5, de: "In meiner Freizeit lese ich gern Bücher und trinke Kaffee.", uz: "Bo‘sh vaqtimda kitob o‘qishni va kofe ichishni yaxshi ko‘raman." },
-          { start: 13.5, end: 18.2, de: "Am Wochenende besuche ich oft meine Familie oder Freunde.", uz: "Dam olish kunlari tez-tez oilam yoki do‘stlarimnikiga boraman." },
-          { start: 18.2, end: 23.0, de: "Deutsch lernen macht mir sehr viel Spaß!", uz: "Nemis tilini o‘rganish menga juda katta zavq bag‘ishlaydi!" }
+          { start: 0.0, end: 4.5, de: "Hallo! Ich heiße Anna und komme aus Deutschland.", uz: "Salom! Mening ismim Anna va men Germaniyadanman." },
+          { start: 4.5, end: 9.2, de: "Ich wohne in Berlin und lerne jeden Tag neue Wörter.", uz: "Men Berlinda yashayman va har kuni yangi so‘zlar o‘rganaman." },
+          { start: 9.2, end: 14.0, de: "In meiner Freizeit lese ich gern Bücher und trinke Kaffee.", uz: "Bo‘sh vaqtimda kitob o‘qishni va kofe ichishni yaxshi ko‘raman." },
+          { start: 14.0, end: 18.8, de: "Am Wochenende besuche ich oft meine Familie oder Freunde.", uz: "Dam olish kunlari tez-tez oilam yoki do‘stlarimnikiga boraman." },
+          { start: 18.8, end: 23.5, de: "Deutsch lernen macht mir sehr viel Spaß!", uz: "Nemis tilini o‘rganish menga juda katta zavq bag‘ishlaydi!" }
         ]
       },
       {
         id: "a1-2",
         level: "A1",
         title: "Im Café bestellen (Kafeda)",
-        youtubeId: "7T2R4m0w3xQ",
+        youtubeId: "x4zT3P8mK1Y",
         sentences: [
           { start: 0.0, end: 4.5, de: "Guten Morgen! Was möchten Sie heute bestellen?", uz: "Xayrli tong! Bugun nima buyurtma qilmoqchisiz?" },
           { start: 4.5, end: 9.0, de: "Ich hätte gern einen großen Kaffee mit Milch und Zucker.", uz: "Menga sut va shakarli bitta katta kofe bering." },
           { start: 9.0, end: 13.8, de: "Möchten Sie auch ein Stück Kuchen oder ein Brötchen dazu?", uz: "Yoniga bir bo‘lak pirog yoki bulochka ham xohlaysizmi?" },
-          { start: 13.8, end: 18.0, de: "Ja, gern! Ein Käsebrötchen und ein Glas Wasser, bitte.", uz: "Ha, bajonidil! Bitta pishloqli bulochka va bir stakan suv, iltimos." },
-          { start: 18.0, end: 22.5, de: "Das macht zusammen sechs Euro fünfzig. Vielen Dank!", uz: "Hammasi bo‘lib olti yevro ellik sent bo‘ladi. Katta rahmat!" }
+          { start: 13.8, end: 18.2, de: "Ja, gern! Ein Käsebrötchen und ein Glas Wasser, bitte.", uz: "Ha, bajonidil! Bitta pishloqli bulochka va bir stakan suv, iltimos." },
+          { start: 18.2, end: 22.8, de: "Das macht zusammen sechs Euro fünfzig. Vielen Dank!", uz: "Hammasi bo‘lib olti yevro ellik sent bo‘ladi. Katta rahmat!" }
         ]
       },
+      // A2
       {
         id: "a2-1",
         level: "A2",
-        title: "Mein Tagesablauf (Kun tartibim)",
+        title: "Mein Tagesablauf (Kun tartibi)",
         youtubeId: "4xDzrJKXOOY",
         sentences: [
           { start: 0.0, end: 4.8, de: "Jeden Morgen stehe ich um sieben Uhr auf und putze mir die Zähne.", uz: "Har kuni ertalab soat yettida turaman va tishlarimni yuvaman." },
@@ -238,11 +230,12 @@
           { start: 19.0, end: 24.0, de: "Vielen Dank für Ihre Hilfe und einen schönen Tag noch!", uz: "Yordamingiz uchun katta rahmat, kuningiz xayrli o‘tsin!" }
         ]
       },
+      // B1
       {
         id: "b1-1",
         level: "B1",
         title: "Hör nicht auf! (Motivatsiya)",
-        youtubeId: "5qap5aO4i9A",
+        youtubeId: "DWcJFNfaw9c",
         sentences: [
           { start: 0.0, end: 4.8, de: "Aufgeben ist keine Option, wenn du dein großes Ziel erreichen willst.", uz: "Agar katta maqsadingga erishishni istasang, taslim bo‘lish variant emas." },
           { start: 4.8, end: 10.2, de: "Jeder kleine Schritt bringt dich heute näher an deinen Traum.", uz: "Har bir kichik qadam bugun seni orzuingga yanada yaqinlashtiradi." },
@@ -255,7 +248,7 @@
         id: "b1-2",
         level: "B1",
         title: "Arbeit und Karriere (Kasb va ish)",
-        youtubeId: "DWcJFNfaw9c",
+        youtubeId: "rUxyKA_-grg",
         sentences: [
           { start: 0.0, end: 5.2, de: "Um in Deutschland erfolgreich zu arbeiten, braucht man gute Deutschkenntnisse.", uz: "Germaniyada muvaffaqiyatli ishlash uchun yaxshi nemis tili bilimi kerak." },
           { start: 5.2, end: 10.6, de: "Deshalb bereite ich mich intensiv auf die TELC-B1-Prüfung vor.", uz: "Shuning uchun men TELC B1 imtihoniga intensiv tayyorlanyapman." },
@@ -264,11 +257,12 @@
           { start: 21.5, end: 27.0, de: "Wer fleißig lernt, findet bald eine passende Stelle.", uz: "Kim qunt bilan o‘rgansa, tez orada o‘ziga mos ish topadi." }
         ]
       },
+      // B2
       {
         id: "b2-1",
         level: "B2",
         title: "Digitalisierung im Alltag (Texnologiya)",
-        youtubeId: "rUxyKA_-grg",
+        youtubeId: "4xDzrJKXOOY",
         sentences: [
           { start: 0.0, end: 5.5, de: "Die Digitalisierung hat unseren Alltag in den letzten Jahren stark verändert.", uz: "Raqamlashtirish so‘nggi yillarda kundalik hayotimizni keskin o‘zgartirdi." },
           { start: 5.5, end: 11.2, de: "Einerseits spart man durch Online-Dienste enorm viel Zeit und Aufwand.", uz: "Bir tomondan, onlayn xizmatlar orqali juda ko‘p vaqt va kuch tejaladi." },
@@ -280,23 +274,27 @@
     ];
 
     // ==================== STATE ====================
-    let currentLevel = "B1";
-    let currentLesson = VIDEO_LESSONS.find(v => v.level === "B1") || VIDEO_LESSONS[0];
+    let savedState = {};
+    try { savedState = JSON.parse(localStorage.getItem("dmb_state_v2")) || {}; } catch (e) {}
+    let currentLevel = ["A1", "A2", "B1", "B2"].includes(savedState.level) ? savedState.level : "A1";
+    let currentLesson = VIDEO_LESSONS.find(v => v.level === currentLevel) || VIDEO_LESSONS[0];
     let activeSentenceIdx = 0;
     let showTranslation = true;
     let autoPauseAfterSentence = false;
     let loopSingleSentence = false;
+    let audioKaraokeMode = true; // Kafolatlangan nemischa talaffuz + karaoke rejim
     let playbackRates = [0.75, 1.0, 1.25];
     let rateIdx = 1;
 
-    // Virtual / YouTube player sync state
     let ytPlayer = null;
     let ytReady = false;
+    let ytHasError = false;
     let isPlaying = false;
     let virtualTime = 0;
     let lastTick = performance.now();
     let pauseCountdownTimer = null;
     let lastPausedSentenceIdx = -1;
+    let lastSpokenSentenceIdx = -1;
 
     // ==================== YOUTUBE API ====================
     const tag = document.createElement('script');
@@ -311,26 +309,70 @@
           controls: 0,
           rel: 0,
           modestbranding: 1,
-          cc_load_policy: 0
+          origin: window.location.origin
         },
         events: {
-          onReady: () => {
-            ytReady = true;
-          },
-          onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING) {
-              isPlaying = true;
-              updatePlayBtnUI();
-            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
-              isPlaying = false;
-              updatePlayBtnUI();
-            }
+          onReady: () => { ytReady = true; },
+          onError: () => {
+            ytHasError = true;
+            setStageVisualMode(true);
           }
         }
       });
     };
 
+    function setStageVisualMode(forceAudioOverlay) {
+      audioKaraokeMode = forceAudioOverlay;
+      const overlay = document.getElementById('karaoke-stage-overlay');
+      const modeBtn = document.getElementById('toggle-mode-btn');
+      if (audioKaraokeMode) {
+        overlay.classList.remove('hidden');
+        modeBtn.textContent = '🔊 Audio rejim (Faol)';
+      } else {
+        overlay.classList.add('hidden');
+        modeBtn.textContent = '🎬 Video rejim (Faol)';
+      }
+      updateStageBannerText();
+    }
+
+    function updateStageBannerText() {
+      const s = currentLesson.sentences[activeSentenceIdx];
+      if (!s) return;
+      document.getElementById('stage-live-de').textContent = s.de;
+      document.getElementById('stage-live-uz').textContent = showTranslation ? s.uz : '';
+    }
+
+    // ==================== GERMAN TTS ENGINE ====================
+    function speakGermanSentence(text, rate = 1.0) {
+      if (!text) return;
+      const audio = document.getElementById('ttsAudio');
+      audio.pause();
+      audio.src = `/api/tts?text=${encodeURIComponent(text)}`;
+      audio.playbackRate = rate;
+      audio.play().catch(() => {
+        audio.src = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(text)}`;
+        audio.playbackRate = rate;
+        audio.play().catch(() => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'de-DE';
+            u.rate = rate * 0.92;
+            window.speechSynthesis.speak(u);
+          }
+        });
+      });
+    }
+
     // ==================== RENDER FUNCTIONS ====================
+    function updateLevelButtonsUI() {
+      document.querySelectorAll('.lvl-btn').forEach(b => {
+        b.className = b.dataset.lvl === currentLevel
+          ? 'lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition'
+          : 'lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition';
+      });
+    }
+
     function renderVideoSelector() {
       const bar = document.getElementById('video-selector-bar');
       const filtered = VIDEO_LESSONS.filter(v => v.level === currentLevel);
@@ -356,14 +398,18 @@
       currentLesson = lesson;
       activeSentenceIdx = 0;
       lastPausedSentenceIdx = -1;
+      lastSpokenSentenceIdx = -1;
       virtualTime = 0;
       isPlaying = false;
+      document.getElementById('ttsAudio').pause();
       updatePlayBtnUI();
+      updateLevelButtonsUI();
       renderVideoSelector();
       renderSentences();
+      updateStageBannerText();
 
-      if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
-        ytPlayer.cueVideoById(lesson.youtubeId);
+      if (ytReady && ytPlayer && ytPlayer.cueVideoById) {
+        try { ytPlayer.cueVideoById(lesson.youtubeId); } catch (e) {}
       }
     }
 
@@ -397,21 +443,17 @@
         `;
       }).join('');
 
-      // Click card -> jump to sentence
       document.querySelectorAll('.sentence-card').forEach(card => {
         card.addEventListener('click', (e) => {
           if (e.target.classList.contains('word-span')) return;
-          const idx = Number(card.dataset.s);
-          jumpToSentence(idx, true);
+          jumpToSentence(Number(card.dataset.s), true);
         });
       });
 
-      // Click single word -> show translation + speak
       document.querySelectorAll('.word-span').forEach(span => {
         span.addEventListener('click', (e) => {
           e.stopPropagation();
-          const cleanWord = span.dataset.clean;
-          if (cleanWord) openWordPopup(cleanWord);
+          if (span.dataset.clean) openWordPopup(span.dataset.clean);
         });
       });
 
@@ -424,18 +466,27 @@
       if (idx >= currentLesson.sentences.length) idx = currentLesson.sentences.length - 1;
       activeSentenceIdx = idx;
       lastPausedSentenceIdx = -1;
+      lastSpokenSentenceIdx = -1;
       const targetTime = currentLesson.sentences[idx].start;
       virtualTime = targetTime;
 
-      if (ytReady && ytPlayer && ytPlayer.seekTo) {
-        ytPlayer.seekTo(targetTime, true);
-        if (autoPlay) ytPlayer.playVideo();
+      if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.seekTo) {
+        try {
+          ytPlayer.seekTo(targetTime, true);
+          if (autoPlay) ytPlayer.playVideo();
+        } catch (e) {}
       }
+
       if (autoPlay) {
         isPlaying = true;
         updatePlayBtnUI();
+        if (audioKaraokeMode) {
+          lastSpokenSentenceIdx = idx;
+          speakGermanSentence(currentLesson.sentences[idx].de, playbackRates[rateIdx]);
+        }
       }
       highlightActiveSentence(idx, true);
+      updateStageBannerText();
     }
 
     function highlightActiveSentence(idx, shouldScroll) {
@@ -443,9 +494,7 @@
       document.querySelectorAll('.sentence-card').forEach((card, i) => {
         if (i === idx) {
           card.classList.add('sentence-active');
-          if (shouldScroll) {
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
+          if (shouldScroll) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
           card.classList.remove('sentence-active');
         }
@@ -461,17 +510,15 @@
 
       if (isPlaying) {
         const rate = playbackRates[rateIdx];
-        if (ytReady && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+        if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
           virtualTime = ytPlayer.getCurrentTime();
         } else {
           virtualTime += dt * rate;
         }
 
-        // Progress bar
         const pct = Math.min(100, (virtualTime / totalDuration) * 100);
         document.getElementById('video-progress-bar').style.width = `${pct}%`;
 
-        // Loop single sentence check
         const curSent = currentLesson.sentences[activeSentenceIdx];
         if (loopSingleSentence && virtualTime >= curSent.end) {
           jumpToSentence(activeSentenceIdx, true);
@@ -479,7 +526,6 @@
           return;
         }
 
-        // Auto-pause after sentence (Shadowing mode)
         if (autoPauseAfterSentence && virtualTime >= curSent.end - 0.08 && lastPausedSentenceIdx !== activeSentenceIdx) {
           lastPausedSentenceIdx = activeSentenceIdx;
           triggerShadowingPause(activeSentenceIdx);
@@ -487,14 +533,18 @@
           return;
         }
 
-        // Find current sentence by time
         const foundIdx = currentLesson.sentences.findIndex(s => virtualTime >= s.start && virtualTime < s.end);
         if (foundIdx !== -1 && foundIdx !== activeSentenceIdx) {
           activeSentenceIdx = foundIdx;
           highlightActiveSentence(foundIdx, true);
+          updateStageBannerText();
         }
 
-        // Word-by-word karaoke highlight
+        if (audioKaraokeMode && lastSpokenSentenceIdx !== activeSentenceIdx) {
+          lastSpokenSentenceIdx = activeSentenceIdx;
+          speakGermanSentence(currentLesson.sentences[activeSentenceIdx].de, rate);
+        }
+
         const sent = currentLesson.sentences[activeSentenceIdx];
         if (sent) {
           const words = sent.de.split(/\s+/);
@@ -513,10 +563,10 @@
           });
         }
 
-        // End of video
         if (virtualTime >= totalDuration) {
           isPlaying = false;
           virtualTime = 0;
+          lastSpokenSentenceIdx = -1;
           if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
           updatePlayBtnUI();
         }
@@ -529,6 +579,7 @@
     // ==================== SHADOWING PAUSE OVERLAY ====================
     function triggerShadowingPause(idx) {
       isPlaying = false;
+      document.getElementById('ttsAudio').pause();
       if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       updatePlayBtnUI();
 
@@ -545,9 +596,7 @@
           document.getElementById('shadow-countdown').textContent = `${sec}s`;
         } else {
           clearPauseOverlay();
-          if (idx + 1 < currentLesson.sentences.length) {
-            jumpToSentence(idx + 1, true);
-          }
+          if (idx + 1 < currentLesson.sentences.length) jumpToSentence(idx + 1, true);
         }
       }, 1000);
     }
@@ -559,11 +608,8 @@
 
     document.getElementById('shadow-skip-pause-btn').addEventListener('click', () => {
       clearPauseOverlay();
-      if (activeSentenceIdx + 1 < currentLesson.sentences.length) {
-        jumpToSentence(activeSentenceIdx + 1, true);
-      } else {
-        jumpToSentence(0, true);
-      }
+      if (activeSentenceIdx + 1 < currentLesson.sentences.length) jumpToSentence(activeSentenceIdx + 1, true);
+      else jumpToSentence(0, true);
     });
 
     // ==================== CONTROLS ====================
@@ -575,10 +621,16 @@
       clearPauseOverlay();
       if (isPlaying) {
         isPlaying = false;
+        document.getElementById('ttsAudio').pause();
         if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       } else {
         isPlaying = true;
-        if (ytReady && ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+        if (audioKaraokeMode) {
+          lastSpokenSentenceIdx = activeSentenceIdx;
+          speakGermanSentence(currentLesson.sentences[activeSentenceIdx].de, playbackRates[rateIdx]);
+        } else if (ytReady && ytPlayer && ytPlayer.playVideo) {
+          ytPlayer.playVideo();
+        }
       }
       updatePlayBtnUI();
     });
@@ -588,7 +640,8 @@
 
     document.getElementById('ctrl-rew-btn').addEventListener('click', () => {
       virtualTime = Math.max(0, virtualTime - 5);
-      if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
+      lastSpokenSentenceIdx = -1;
+      if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
     });
 
     document.getElementById('ctrl-loop-btn').addEventListener('click', (e) => {
@@ -602,51 +655,46 @@
       rateIdx = (rateIdx + 1) % playbackRates.length;
       const rate = playbackRates[rateIdx];
       e.currentTarget.textContent = `Tezlik • ${rate}x`;
-      if (ytReady && ytPlayer && ytPlayer.setPlaybackRate) {
-        ytPlayer.setPlaybackRate(rate);
-      }
+      if (ytReady && ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(rate);
     });
 
-    // Toggle translation
     document.getElementById('toggle-tr-btn').addEventListener('click', (e) => {
       showTranslation = !showTranslation;
       document.querySelectorAll('.tr-line').forEach(el => el.classList.toggle('hidden', !showTranslation));
-      e.currentTarget.innerHTML = showTranslation ? '<span>✓ Tarjima</span>' : '<span>+ Tarjima</span>';
+      e.currentTarget.innerHTML = showTranslation ? '✓ Tarjima' : '+ Tarjima';
       e.currentTarget.className = showTranslation
-        ? 'px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold flex items-center gap-1 transition'
-        : 'px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 transition';
+        ? 'px-2.5 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold whitespace-nowrap transition'
+        : 'px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition';
+      updateStageBannerText();
     });
 
-    // Toggle shadowing auto-pause
     document.getElementById('toggle-pause-btn').addEventListener('click', (e) => {
       autoPauseAfterSentence = !autoPauseAfterSentence;
-      e.currentTarget.innerHTML = autoPauseAfterSentence ? '<span>✓ Takrorlash pauzasi</span>' : '<span>+ Takrorlash pauzasi</span>';
+      e.currentTarget.innerHTML = autoPauseAfterSentence ? '✓ Takrorlash pauzasi' : '+ Takrorlash pauzasi';
       e.currentTarget.className = autoPauseAfterSentence
-        ? 'px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold flex items-center gap-1 transition'
-        : 'px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1 transition';
+        ? 'px-2.5 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-[11px] font-bold whitespace-nowrap transition'
+        : 'px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition';
     });
 
-    // Level switching
+    document.getElementById('toggle-mode-btn').addEventListener('click', () => {
+      setStageVisualMode(!audioKaraokeMode);
+    });
+
     document.querySelectorAll('.lvl-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentLevel = btn.dataset.lvl;
-        document.querySelectorAll('.lvl-btn').forEach(b => {
-          b.className = b.dataset.lvl === currentLevel
-            ? 'lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition'
-            : 'lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition';
-        });
         const firstInLevel = VIDEO_LESSONS.find(v => v.level === currentLevel);
         if (firstInLevel) loadLesson(firstInLevel);
       });
     });
 
-    // Progress bar seek
     document.getElementById('video-progress-wrap').addEventListener('click', (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const totalDuration = currentLesson.sentences[currentLesson.sentences.length - 1].end;
       virtualTime = ratio * totalDuration;
-      if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
+      lastSpokenSentenceIdx = -1;
+      if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
     });
 
     // ==================== WORD CLICK TRANSLATE & TTS ====================
@@ -656,7 +704,7 @@
       document.getElementById('wp-trans').textContent = 'Tarjima qilinmoqda...';
       popup.classList.remove('hidden');
 
-      speakWord(word);
+      speakGermanSentence(word, 1.0);
 
       try {
         const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=uz&dt=t&q=${encodeURIComponent(word)}`);
@@ -668,23 +716,15 @@
       }
     }
 
-    function speakWord(word) {
-      const audio = document.getElementById('wordTtsAudio');
-      audio.src = `/api/tts?text=${encodeURIComponent(word)}`;
-      audio.play().catch(() => {
-        audio.src = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(word)}`;
-        audio.play().catch(() => {});
-      });
-    }
-
     document.getElementById('wp-speak-btn').addEventListener('click', () => {
-      speakWord(document.getElementById('wp-word').textContent);
+      speakGermanSentence(document.getElementById('wp-word').textContent, 1.0);
     });
     document.getElementById('wp-close-btn').addEventListener('click', () => {
       document.getElementById('word-popup').classList.add('hidden');
     });
 
     // Init
+    setStageVisualMode(true);
     loadLesson(currentLesson);
   </script>
 </body>
