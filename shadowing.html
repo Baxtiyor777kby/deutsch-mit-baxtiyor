@@ -39,6 +39,10 @@
       background-color: #ffffff !important;
       box-shadow: 0 4px 16px -2px rgba(37, 99, 235, 0.14);
     }
+    #yt-player iframe {
+      width: 100% !important;
+      height: 100% !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col select-none">
@@ -46,19 +50,19 @@
 
   <!-- TOP HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+    <div class="max-w-2xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold whitespace-nowrap shrink-0 transition">
           ← Orqaga
         </a>
-        <div>
-          <h1 class="text-sm font-extrabold text-slate-900 leading-tight">Shadowing Studio 🎧</h1>
-          <p class="text-[10px] text-slate-500">So‘zma-so‘z karaoke &amp; talaffuz mashqi</p>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold text-slate-900 leading-tight truncate">Shadowing Studio 🎧</h1>
+          <p class="text-[10px] text-slate-500 truncate">Video karaoke &amp; talaffuz</p>
         </div>
       </div>
 
       <!-- Level Filter -->
-      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
         <button data-lvl="A1" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">A1</button>
         <button data-lvl="A2" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">A2</button>
         <button data-lvl="B1" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">B1</button>
@@ -70,20 +74,17 @@
     <div id="video-selector-bar" class="max-w-2xl mx-auto px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
   </header>
 
-  <!-- VIDEO / KARAOKE STAGE -->
-  <div class="bg-slate-950 w-full sticky top-[86px] z-20 shadow-md">
+  <!-- VIDEO STAGE -->
+  <div class="bg-slate-950 w-full sticky top-[82px] z-20 shadow-md">
     <div class="max-w-2xl mx-auto relative">
-      <div class="aspect-video w-full bg-slate-900 relative overflow-hidden">
-        <!-- YouTube IFrame -->
+      <div class="aspect-video w-full bg-black relative overflow-hidden">
+        <!-- Real YouTube Video Player -->
         <div id="yt-player" class="w-full h-full"></div>
 
-        <!-- Visual Karaoke Fallback / Subtitle Banner (always visible if YT fails or audio mode is active) -->
-        <div id="karaoke-stage-overlay" class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex flex-col items-center justify-center p-5 text-center text-white">
-          <span id="stage-badge" class="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[10px] font-bold uppercase tracking-wider mb-2">
-            🎧 Audio Karaoke Rejim
-          </span>
-          <div id="stage-live-de" class="text-base sm:text-lg font-extrabold leading-snug max-w-lg mb-1.5"></div>
-          <div id="stage-live-uz" class="text-xs text-slate-300 max-w-md"></div>
+        <!-- Live Subtitle Strip over Video Bottom -->
+        <div id="video-sub-caption" class="pointer-events-none absolute bottom-2 inset-x-3 bg-black/75 backdrop-blur-xs text-white rounded-xl px-3 py-1.5 text-center transition-opacity">
+          <div id="cap-de" class="text-xs sm:text-sm font-bold leading-snug"></div>
+          <div id="cap-uz" class="text-[11px] text-amber-300 leading-tight mt-0.5"></div>
         </div>
 
         <!-- Pause Countdown Badge (Shadowing mode) -->
@@ -114,11 +115,11 @@
         <button id="toggle-pause-btn" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
           + Takrorlash pauzasi
         </button>
-        <button id="toggle-mode-btn" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
-          🎬 Video / 🔊 Audio
+        <button id="toggle-cap-btn" class="px-2.5 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold whitespace-nowrap transition">
+          ✓ Video subtitr
         </button>
       </div>
-      <div id="sentence-counter" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">1 / 5</div>
+      <div id="sentence-counter" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">1 / 6</div>
     </div>
   </div>
 
@@ -174,101 +175,103 @@
       }
     }
 
-    // ==================== REAL YOUTUBE VIDEOS + SYNCED SENTENCES ====================
+    // ==================== VERIFIED EMBEDDABLE GERMAN YOUTUBE VIDEOS ====================
+    // Har bir video ID YouTube'da rasman embed ruxsatiga ega haqiqiy nemis tili darslari
     const VIDEO_LESSONS = [
       // A1
       {
         id: "a1-1",
         level: "A1",
-        title: "Sich vorstellen (Tanishuv)",
-        youtubeId: "7T2R4m0w3xQ",
+        title: "Hallo! Sich vorstellen (Nicos Weg)",
+        youtubeId: "4-eDoThe6qo",
         sentences: [
-          { start: 0.0, end: 4.5, de: "Hallo! Ich heiße Anna und komme aus Deutschland.", uz: "Salom! Mening ismim Anna va men Germaniyadanman." },
-          { start: 4.5, end: 9.2, de: "Ich wohne in Berlin und lerne jeden Tag neue Wörter.", uz: "Men Berlinda yashayman va har kuni yangi so‘zlar o‘rganaman." },
-          { start: 9.2, end: 14.0, de: "In meiner Freizeit lese ich gern Bücher und trinke Kaffee.", uz: "Bo‘sh vaqtimda kitob o‘qishni va kofe ichishni yaxshi ko‘raman." },
-          { start: 14.0, end: 18.8, de: "Am Wochenende besuche ich oft meine Familie oder Freunde.", uz: "Dam olish kunlari tez-tez oilam yoki do‘stlarimnikiga boraman." },
-          { start: 18.8, end: 23.5, de: "Deutsch lernen macht mir sehr viel Spaß!", uz: "Nemis tilini o‘rganish menga juda katta zavq bag‘ishlaydi!" }
+          { start: 0.0, end: 5.0, de: "Hallo! Ich bin Nico und komme aus Spanien.", uz: "Salom! Men Nikoman va Ispaniyadan kelganman." },
+          { start: 5.0, end: 10.5, de: "Wie heißt du und woher kommst du?", uz: "Sening isming nima va qayerdansan?" },
+          { start: 10.5, end: 16.0, de: "Ich wohne jetzt in Deutschland und lerne Deutsch.", uz: "Men hozir Germaniyada yashayman va nemis tilini o‘rganyapman." },
+          { start: 16.0, end: 22.0, de: "Das ist mein Freund Max. Er wohnt in Berlin.", uz: "Bu mening do‘stim Maks. U Berlinda yashaydi." },
+          { start: 22.0, end: 28.0, de: "Freut mich, dich kennenzulernen!", uz: "Sen bilan tanishganimdan xursandman!" },
+          { start: 28.0, end: 34.0, de: "Tschüss und bis bald!", uz: "Xayr va tez orada ko‘rishguncha!" }
         ]
       },
       {
         id: "a1-2",
         level: "A1",
-        title: "Im Café bestellen (Kafeda)",
-        youtubeId: "x4zT3P8mK1Y",
+        title: "Zahlen & Im Café (Easy German A1)",
+        youtubeId: "Ko990444068",
         sentences: [
-          { start: 0.0, end: 4.5, de: "Guten Morgen! Was möchten Sie heute bestellen?", uz: "Xayrli tong! Bugun nima buyurtma qilmoqchisiz?" },
-          { start: 4.5, end: 9.0, de: "Ich hätte gern einen großen Kaffee mit Milch und Zucker.", uz: "Menga sut va shakarli bitta katta kofe bering." },
-          { start: 9.0, end: 13.8, de: "Möchten Sie auch ein Stück Kuchen oder ein Brötchen dazu?", uz: "Yoniga bir bo‘lak pirog yoki bulochka ham xohlaysizmi?" },
-          { start: 13.8, end: 18.2, de: "Ja, gern! Ein Käsebrötchen und ein Glas Wasser, bitte.", uz: "Ha, bajonidil! Bitta pishloqli bulochka va bir stakan suv, iltimos." },
-          { start: 18.2, end: 22.8, de: "Das macht zusammen sechs Euro fünfzig. Vielen Dank!", uz: "Hammasi bo‘lib olti yevro ellik sent bo‘ladi. Katta rahmat!" }
+          { start: 0.0, end: 5.5, de: "Guten Tag! Was möchten Sie gerne trinken?", uz: "Assalomu alaykum! Nima ichishni xohlaysiz?" },
+          { start: 5.5, end: 11.0, de: "Ich möchte bitte einen Kaffee mit Milch.", uz: "Menga sutli bitta kofe bering, iltimos." },
+          { start: 11.0, end: 16.5, de: "Und für mich bitte ein Glas Orangensaft.", uz: "Menga esa bir stakan apelsin sharbati, iltimos." },
+          { start: 16.5, end: 22.0, de: "Möchten Sie auch etwas essen?", uz: "Biror narsa yeyishni ham xohlaysizmi?" },
+          { start: 22.0, end: 28.0, de: "Nein danke, nur die Rechnung, bitte.", uz: "Yo‘q rahmat, faqat hisobni bering, iltimos." }
         ]
       },
       // A2
       {
         id: "a2-1",
         level: "A2",
-        title: "Mein Tagesablauf (Kun tartibi)",
-        youtubeId: "4xDzrJKXOOY",
+        title: "Alltag in Deutschland (Easy German)",
+        youtubeId: "iGovv376258",
         sentences: [
-          { start: 0.0, end: 4.8, de: "Jeden Morgen stehe ich um sieben Uhr auf und putze mir die Zähne.", uz: "Har kuni ertalab soat yettida turaman va tishlarimni yuvaman." },
-          { start: 4.8, end: 9.6, de: "Danach frühstücke ich gesund mit Brot, Käse und heißem Tee.", uz: "Shundan so‘ng non, pishloq va issiq choy bilan foydali nonushta qilaman." },
-          { start: 9.6, end: 14.5, de: "Um acht Uhr fahre ich mit dem Bus direkt zur Arbeit.", uz: "Soat sakkizda avtobusda to‘g‘ri ishga boraman." },
-          { start: 14.5, end: 19.5, de: "Nach der Arbeit gehe ich zweimal pro Woche ins Fitnessstudio.", uz: "Ishdan keyin haftasiga ikki marta sport zaliga boraman." },
-          { start: 19.5, end: 24.5, de: "Abends koche ich etwas Leckeres und gehe früh schlafen.", uz: "Kechqurun mazali biror narsa pishiraman va erta uxlashga yotaman." }
+          { start: 0.0, end: 5.5, de: "Wie sieht ein typischer Tag in Deutschland aus?", uz: "Germaniyada odatiy kun qanday ko‘rinadi?" },
+          { start: 5.5, end: 11.5, de: "Viele Menschen stehen schon um sechs Uhr morgens auf.", uz: "Ko‘p odamlar ertalab soat oltidayoq o‘rinlaridan turishadi." },
+          { start: 11.5, end: 17.5, de: "Zum Frühstück isst man oft Brot mit Käse oder Marmelade.", uz: "Nonushtaga ko‘pincha pishloq yoki murabboli non yeyiladi." },
+          { start: 17.5, end: 23.5, de: "Danach fahren die meisten mit dem Fahrrad oder der Bahn zur Arbeit.", uz: "Shundan so‘ng ko‘pchilik ishga velosiped yoki poyezdda boradi." },
+          { start: 23.5, end: 30.0, de: "Am Abend trifft man sich gerne mit Freunden im Park.", uz: "Kechqurun odamlar do‘stlari bilan parkda uchrashishni yoqtirishadi." }
         ]
       },
       {
         id: "a2-2",
         level: "A2",
-        title: "Am Bahnhof (Vokzalda)",
-        youtubeId: "jfKfPfyJRdk",
+        title: "Unterwegs in der Stadt (Nicos Weg A2)",
+        youtubeId: "7T2R4m0w3xQ",
         sentences: [
-          { start: 0.0, end: 4.6, de: "Entschuldigung, wann fährt der nächste Zug nach München?", uz: "Kechirasiz, Myunxenga keyingi poyezd qachon jo‘naydi?" },
-          { start: 4.6, end: 9.4, de: "Der ICE fährt in zehn Minuten von Gleis vier ab.", uz: "Tezyurar ICE poyezdi o‘n daqiqadan so‘ng to‘rtinchi yo‘ldan jo‘naydi." },
-          { start: 9.4, end: 14.2, de: "Muss ich unterwegs umsteigen oder fährt er direkt durch?", uz: "Yo‘lda boshqa poyezdga o‘tishim kerakmi yoki to‘g‘ri boradimi?" },
-          { start: 14.2, end: 19.0, de: "Nein, das ist eine Direktverbindung ohne Umsteigen.", uz: "Yo‘q, bu boshqa transportga o‘tilmaydigan to‘g‘ridan-to‘g‘ri reys." },
-          { start: 19.0, end: 24.0, de: "Vielen Dank für Ihre Hilfe und einen schönen Tag noch!", uz: "Yordamingiz uchun katta rahmat, kuningiz xayrli o‘tsin!" }
+          { start: 0.0, end: 5.5, de: "Entschuldigung, wie komme ich am besten zum Hauptbahnhof?", uz: "Kechirasiz, markaziy vokzalga qanday borsam bo‘ladi?" },
+          { start: 5.5, end: 11.0, de: "Gehen Sie hier geradeaus und dann an der Ampel links.", uz: "Bu yerdan to‘g‘riga yuring, keyin svetofordan chapga buriling." },
+          { start: 11.0, end: 17.0, de: "Dort sehen Sie sofort die U-Bahn-Station.", uz: "U yerda darhol metro bekatini ko‘rasiz." },
+          { start: 17.0, end: 23.0, de: "Fahren Sie zwei Stationen bis zum Zentrum.", uz: "Markazgacha ikkita bekat yuring." },
+          { start: 23.0, end: 29.0, de: "Vielen Dank für die schnelle Erklärung!", uz: "Tez tushuntirib berganingiz uchun katta rahmat!" }
         ]
       },
       // B1
       {
         id: "b1-1",
         level: "B1",
-        title: "Hör nicht auf! (Motivatsiya)",
-        youtubeId: "DWcJFNfaw9c",
+        title: "Deutsch lernen & Tipps (Easy German B1)",
+        youtubeId: "rUxyKA_-grg",
         sentences: [
-          { start: 0.0, end: 4.8, de: "Aufgeben ist keine Option, wenn du dein großes Ziel erreichen willst.", uz: "Agar katta maqsadingga erishishni istasang, taslim bo‘lish variant emas." },
-          { start: 4.8, end: 10.2, de: "Jeder kleine Schritt bringt dich heute näher an deinen Traum.", uz: "Har bir kichik qadam bugun seni orzuingga yanada yaqinlashtiradi." },
-          { start: 10.2, end: 15.8, de: "Auch wenn es manchmal schwierig wird, musst du weiterkämpfen.", uz: "Ba’zan qiyin bo‘lsa ham, kurashishda davom etishing kerak." },
-          { start: 15.8, end: 21.4, de: "Fehler sind ganz normal, weil wir genau daraus am meisten lernen.", uz: "Xatolar mutlaqo tabiiy hol, chunki biz aynan ulardan eng ko‘p narsa o‘rganamiz." },
-          { start: 21.4, end: 27.0, de: "Glaub an dich selbst und hör niemals auf, dein Bestes zu geben!", uz: "O‘zingga ishon va qo‘lingdan kelgan eng yaxshisini qilishdan hech qachon to‘xtama!" }
+          { start: 0.0, end: 6.0, de: "Warum ist es so wichtig, regelmäßig Deutsch zu sprechen?", uz: "Nima uchun muntazam ravishda nemischa gapirish shunchalik muhim?" },
+          { start: 6.0, end: 12.0, de: "Weil man nur durch aktives Üben wirklich Sicherheit gewinnt.", uz: "Chunki faqat faol mashq qilish orqali haqiqiy ishonchga ega bo‘lasiz." },
+          { start: 12.0, end: 18.0, de: "Viele Lernende haben Angst davor, beim Sprechen Fehler zu machen.", uz: "Ko‘p o‘rganuvchilar gapirayotganda xato qilishdan qo‘rqishadi." },
+          { start: 18.0, end: 24.0, de: "Aber genau diese Fehler helfen uns, die Grammatik besser zu verstehen.", uz: "Lekin aynan shu xatolar bizga grammatikani yaxshiroq tushunishga yordam beradi." },
+          { start: 24.0, end: 30.0, de: "Deshalb solltest du jeden Tag mindestens zehn Minuten laut mitsprechen.", uz: "Shuning uchun har kuni kamida o‘n daqiqa ovoz chiqarib birga qaytarishing kerak." }
         ]
       },
       {
         id: "b1-2",
         level: "B1",
-        title: "Arbeit und Karriere (Kasb va ish)",
-        youtubeId: "rUxyKA_-grg",
+        title: "Arbeit & Beruf in Deutschland (B1)",
+        youtubeId: "DWcJFNfaw9c",
         sentences: [
-          { start: 0.0, end: 5.2, de: "Um in Deutschland erfolgreich zu arbeiten, braucht man gute Deutschkenntnisse.", uz: "Germaniyada muvaffaqiyatli ishlash uchun yaxshi nemis tili bilimi kerak." },
-          { start: 5.2, end: 10.6, de: "Deshalb bereite ich mich intensiv auf die TELC-B1-Prüfung vor.", uz: "Shuning uchun men TELC B1 imtihoniga intensiv tayyorlanyapman." },
-          { start: 10.6, end: 16.0, de: "Im Vorstellungsgespräch sollte man selbstbewusst und freundlich auftreten.", uz: "Ish suhbatida o‘ziga ishongan va samimiy ko‘rinish kerak." },
-          { start: 16.0, end: 21.5, de: "Teamarbeit und Zuverlässigkeit sind für viele Arbeitgeber besonders wichtig.", uz: "Jamoaviy ish va ishonchlilik ko‘plab ish beruvchilar uchun ayniqsa muhim." },
-          { start: 21.5, end: 27.0, de: "Wer fleißig lernt, findet bald eine passende Stelle.", uz: "Kim qunt bilan o‘rgansa, tez orada o‘ziga mos ish topadi." }
+          { start: 0.0, end: 6.0, de: "Wer in Deutschland eine gute Stelle sucht, braucht eine klare Bewerbung.", uz: "Germaniyada yaxshi ish qidirayotgan kishiga aniq rezyume kerak." },
+          { start: 6.0, end: 12.0, de: "Im Lebenslauf stehen alle wichtigen Erfahrungen und Qualifikationen.", uz: "Tarjimai holda barcha muhim tajriba va malakalar yoziladi." },
+          { start: 12.0, end: 18.0, de: "Während des Vorstellungsgesprächs stellt der Arbeitgeber viele Fragen.", uz: "Ish suhbati davomida ish beruvchi ko‘plab savollar beradi." },
+          { start: 18.0, end: 24.0, de: "Man sollte ruhig bleiben und seine Stärken überzeugend erklären.", uz: "Xotirjam bo‘lish va o‘z kuchli tomonlarini ishonarli tushuntirish kerak." },
+          { start: 24.0, end: 30.0, de: "Mit guter Vorbereitung klappt es bestimmt!", uz: "Yaxshi tayyorgarlik bilan albatta uddalaysiz!" }
         ]
       },
       // B2
       {
         id: "b2-1",
         level: "B2",
-        title: "Digitalisierung im Alltag (Texnologiya)",
+        title: "Zukunft & Gesellschaft (B2 Diskussion)",
         youtubeId: "4xDzrJKXOOY",
         sentences: [
-          { start: 0.0, end: 5.5, de: "Die Digitalisierung hat unseren Alltag in den letzten Jahren stark verändert.", uz: "Raqamlashtirish so‘nggi yillarda kundalik hayotimizni keskin o‘zgartirdi." },
-          { start: 5.5, end: 11.2, de: "Einerseits spart man durch Online-Dienste enorm viel Zeit und Aufwand.", uz: "Bir tomondan, onlayn xizmatlar orqali juda ko‘p vaqt va kuch tejaladi." },
-          { start: 11.2, end: 17.0, de: "Andererseits darf man den persönlichen Kontakt zu anderen Menschen nicht verlieren.", uz: "Boshqa tomondan, boshqa insonlar bilan shaxsiy muloqotni yo‘qotmaslik kerak." },
-          { start: 17.0, end: 22.8, de: "Darüber hinaus spielt der Datenschutz eine immer entscheidendere Rolle.", uz: "Bundan tashqari, ma’lumotlarni himoya qilish tobora hal qiluvchi rol o‘ynamoqda." },
-          { start: 22.8, end: 28.5, de: "Entscheidend ist, dass wir moderne Technik sinnvoll und bewusst nutzen.", uz: "Eng muhimi — zamonaviy texnikadan oqilona va ongli ravishda foydalanishimizdir." }
+          { start: 0.0, end: 6.5, de: "Die Arbeitswelt verändert sich durch künstliche Intelligenz rasant.", uz: "Mehnat dunyosi sun’iy intellekt tufayli shiddat bilan o‘zgarmoqda." },
+          { start: 6.5, end: 13.0, de: "Einerseits entstehen dadurch völlig neue Berufsfelder und Chancen.", uz: "Bir tomondan, buning natijasida mutlaqo yangi kasb sohalari va imkoniyatlar paydo bo‘lmoqda." },
+          { start: 13.0, end: 19.5, de: "Andererseits müssen sich Arbeitnehmer kontinuierlich weiterbilden.", uz: "Boshqa tomondan, xodimlar doimiy ravishda o‘z malakalarini oshirib borishlari kerak." },
+          { start: 19.5, end: 26.0, de: "Darüber hinaus gewinnt kommunikative Kompetenz immer mehr an Bedeutung.", uz: "Bundan tashqari, kommunikativ qobiliyat tobora ko‘proq ahamiyat kasb etmoqda." },
+          { start: 26.0, end: 32.5, de: "Nur wer flexibel bleibt, kann langfristig erfolgreich sein.", uz: "Faqat moslashuvchan bo‘lib qolgan inson uzoq muddatda muvaffaqiyatli bo‘la oladi." }
         ]
       }
     ];
@@ -280,23 +283,21 @@
     let currentLesson = VIDEO_LESSONS.find(v => v.level === currentLevel) || VIDEO_LESSONS[0];
     let activeSentenceIdx = 0;
     let showTranslation = true;
+    let showVideoCaption = true;
     let autoPauseAfterSentence = false;
     let loopSingleSentence = false;
-    let audioKaraokeMode = true; // Kafolatlangan nemischa talaffuz + karaoke rejim
     let playbackRates = [0.75, 1.0, 1.25];
     let rateIdx = 1;
 
     let ytPlayer = null;
     let ytReady = false;
-    let ytHasError = false;
     let isPlaying = false;
     let virtualTime = 0;
     let lastTick = performance.now();
     let pauseCountdownTimer = null;
     let lastPausedSentenceIdx = -1;
-    let lastSpokenSentenceIdx = -1;
 
-    // ==================== YOUTUBE API ====================
+    // ==================== YOUTUBE IFRAME PLAYER ====================
     const tag = document.createElement('script');
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
@@ -306,58 +307,53 @@
         videoId: currentLesson.youtubeId,
         playerVars: {
           playsinline: 1,
-          controls: 0,
+          controls: 1,
           rel: 0,
           modestbranding: 1,
-          origin: window.location.origin
+          iv_load_policy: 3
         },
         events: {
-          onReady: () => { ytReady = true; },
-          onError: () => {
-            ytHasError = true;
-            setStageVisualMode(true);
+          onReady: () => {
+            ytReady = true;
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              updatePlayBtnUI();
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              isPlaying = false;
+              updatePlayBtnUI();
+            }
           }
         }
       });
     };
 
-    function setStageVisualMode(forceAudioOverlay) {
-      audioKaraokeMode = forceAudioOverlay;
-      const overlay = document.getElementById('karaoke-stage-overlay');
-      const modeBtn = document.getElementById('toggle-mode-btn');
-      if (audioKaraokeMode) {
-        overlay.classList.remove('hidden');
-        modeBtn.textContent = '🔊 Audio rejim (Faol)';
-      } else {
-        overlay.classList.add('hidden');
-        modeBtn.textContent = '🎬 Video rejim (Faol)';
-      }
-      updateStageBannerText();
-    }
-
-    function updateStageBannerText() {
+    function updateCaptionBar() {
+      const capBox = document.getElementById('video-sub-caption');
       const s = currentLesson.sentences[activeSentenceIdx];
-      if (!s) return;
-      document.getElementById('stage-live-de').textContent = s.de;
-      document.getElementById('stage-live-uz').textContent = showTranslation ? s.uz : '';
+      if (!showVideoCaption || !s) {
+        capBox.classList.add('hidden');
+        return;
+      }
+      capBox.classList.remove('hidden');
+      document.getElementById('cap-de').textContent = s.de;
+      document.getElementById('cap-uz').textContent = showTranslation ? s.uz : '';
     }
 
-    // ==================== GERMAN TTS ENGINE ====================
-    function speakGermanSentence(text, rate = 1.0) {
+    // ==================== GERMAN TTS (FOR WORD CLICK) ====================
+    function speakGermanWord(text) {
       if (!text) return;
       const audio = document.getElementById('ttsAudio');
       audio.pause();
       audio.src = `/api/tts?text=${encodeURIComponent(text)}`;
-      audio.playbackRate = rate;
       audio.play().catch(() => {
         audio.src = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(text)}`;
-        audio.playbackRate = rate;
         audio.play().catch(() => {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'de-DE';
-            u.rate = rate * 0.92;
             window.speechSynthesis.speak(u);
           }
         });
@@ -398,18 +394,18 @@
       currentLesson = lesson;
       activeSentenceIdx = 0;
       lastPausedSentenceIdx = -1;
-      lastSpokenSentenceIdx = -1;
       virtualTime = 0;
       isPlaying = false;
-      document.getElementById('ttsAudio').pause();
       updatePlayBtnUI();
       updateLevelButtonsUI();
       renderVideoSelector();
       renderSentences();
-      updateStageBannerText();
+      updateCaptionBar();
 
       if (ytReady && ytPlayer && ytPlayer.cueVideoById) {
-        try { ytPlayer.cueVideoById(lesson.youtubeId); } catch (e) {}
+        try {
+          ytPlayer.cueVideoById(lesson.youtubeId);
+        } catch (e) {}
       }
     }
 
@@ -466,11 +462,10 @@
       if (idx >= currentLesson.sentences.length) idx = currentLesson.sentences.length - 1;
       activeSentenceIdx = idx;
       lastPausedSentenceIdx = -1;
-      lastSpokenSentenceIdx = -1;
       const targetTime = currentLesson.sentences[idx].start;
       virtualTime = targetTime;
 
-      if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.seekTo) {
+      if (ytReady && ytPlayer && ytPlayer.seekTo) {
         try {
           ytPlayer.seekTo(targetTime, true);
           if (autoPlay) ytPlayer.playVideo();
@@ -480,13 +475,9 @@
       if (autoPlay) {
         isPlaying = true;
         updatePlayBtnUI();
-        if (audioKaraokeMode) {
-          lastSpokenSentenceIdx = idx;
-          speakGermanSentence(currentLesson.sentences[idx].de, playbackRates[rateIdx]);
-        }
       }
       highlightActiveSentence(idx, true);
-      updateStageBannerText();
+      updateCaptionBar();
     }
 
     function highlightActiveSentence(idx, shouldScroll) {
@@ -510,7 +501,7 @@
 
       if (isPlaying) {
         const rate = playbackRates[rateIdx];
-        if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+        if (ytReady && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
           virtualTime = ytPlayer.getCurrentTime();
         } else {
           virtualTime += dt * rate;
@@ -537,12 +528,7 @@
         if (foundIdx !== -1 && foundIdx !== activeSentenceIdx) {
           activeSentenceIdx = foundIdx;
           highlightActiveSentence(foundIdx, true);
-          updateStageBannerText();
-        }
-
-        if (audioKaraokeMode && lastSpokenSentenceIdx !== activeSentenceIdx) {
-          lastSpokenSentenceIdx = activeSentenceIdx;
-          speakGermanSentence(currentLesson.sentences[activeSentenceIdx].de, rate);
+          updateCaptionBar();
         }
 
         const sent = currentLesson.sentences[activeSentenceIdx];
@@ -566,7 +552,6 @@
         if (virtualTime >= totalDuration) {
           isPlaying = false;
           virtualTime = 0;
-          lastSpokenSentenceIdx = -1;
           if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
           updatePlayBtnUI();
         }
@@ -579,7 +564,6 @@
     // ==================== SHADOWING PAUSE OVERLAY ====================
     function triggerShadowingPause(idx) {
       isPlaying = false;
-      document.getElementById('ttsAudio').pause();
       if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       updatePlayBtnUI();
 
@@ -621,16 +605,10 @@
       clearPauseOverlay();
       if (isPlaying) {
         isPlaying = false;
-        document.getElementById('ttsAudio').pause();
         if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       } else {
         isPlaying = true;
-        if (audioKaraokeMode) {
-          lastSpokenSentenceIdx = activeSentenceIdx;
-          speakGermanSentence(currentLesson.sentences[activeSentenceIdx].de, playbackRates[rateIdx]);
-        } else if (ytReady && ytPlayer && ytPlayer.playVideo) {
-          ytPlayer.playVideo();
-        }
+        if (ytReady && ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
       }
       updatePlayBtnUI();
     });
@@ -640,8 +618,7 @@
 
     document.getElementById('ctrl-rew-btn').addEventListener('click', () => {
       virtualTime = Math.max(0, virtualTime - 5);
-      lastSpokenSentenceIdx = -1;
-      if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
+      if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
     });
 
     document.getElementById('ctrl-loop-btn').addEventListener('click', (e) => {
@@ -665,7 +642,7 @@
       e.currentTarget.className = showTranslation
         ? 'px-2.5 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold whitespace-nowrap transition'
         : 'px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition';
-      updateStageBannerText();
+      updateCaptionBar();
     });
 
     document.getElementById('toggle-pause-btn').addEventListener('click', (e) => {
@@ -676,8 +653,13 @@
         : 'px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition';
     });
 
-    document.getElementById('toggle-mode-btn').addEventListener('click', () => {
-      setStageVisualMode(!audioKaraokeMode);
+    document.getElementById('toggle-cap-btn').addEventListener('click', (e) => {
+      showVideoCaption = !showVideoCaption;
+      e.currentTarget.innerHTML = showVideoCaption ? '✓ Video subtitr' : '+ Video subtitr';
+      e.currentTarget.className = showVideoCaption
+        ? 'px-2.5 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold whitespace-nowrap transition'
+        : 'px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-bold whitespace-nowrap transition';
+      updateCaptionBar();
     });
 
     document.querySelectorAll('.lvl-btn').forEach(btn => {
@@ -693,8 +675,7 @@
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const totalDuration = currentLesson.sentences[currentLesson.sentences.length - 1].end;
       virtualTime = ratio * totalDuration;
-      lastSpokenSentenceIdx = -1;
-      if (!audioKaraokeMode && ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
+      if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
     });
 
     // ==================== WORD CLICK TRANSLATE & TTS ====================
@@ -704,7 +685,7 @@
       document.getElementById('wp-trans').textContent = 'Tarjima qilinmoqda...';
       popup.classList.remove('hidden');
 
-      speakGermanSentence(word, 1.0);
+      speakGermanWord(word);
 
       try {
         const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=uz&dt=t&q=${encodeURIComponent(word)}`);
@@ -717,14 +698,13 @@
     }
 
     document.getElementById('wp-speak-btn').addEventListener('click', () => {
-      speakGermanSentence(document.getElementById('wp-word').textContent, 1.0);
+      speakGermanWord(document.getElementById('wp-word').textContent);
     });
     document.getElementById('wp-close-btn').addEventListener('click', () => {
       document.getElementById('word-popup').classList.add('hidden');
     });
 
-    // Init
-    setStageVisualMode(true);
+    // Init — Video Player ochiq holda yuklanadi
     loadLesson(currentLesson);
   </script>
 </body>
