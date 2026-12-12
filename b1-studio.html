@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TELC Deutsch B1 Studio — VIP Akademiya</title>
+  <title>TELC Deutsch B1 Studio — Bepul Akademiya</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,66 +30,8 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
   <div class="de-strip w-full"></div>
 
-  <!-- ==================== VIP PAYWALL OVERLAY ==================== -->
-  <div id="vip-paywall" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm overflow-y-auto px-4 py-6 flex items-center justify-center">
-    <div class="max-w-md w-full bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-5">
-      <div class="flex items-center justify-between">
-        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">👑 VIP BO‘LIM</span>
-        <a href="index.html" class="text-xs font-bold text-slate-500 hover:text-slate-900">← Ilovaga qaytish</a>
-      </div>
-
-      <div class="space-y-1.5">
-        <h2 class="text-xl font-extrabold text-slate-900">TELC Deutsch B1 Studio</h2>
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Imtihonga 100% tayyorgarlik uchun barcha 6 ta interaktiv bo‘lim bir joyda jamlangan:
-        </p>
-      </div>
-
-      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs text-slate-700">
-        <div>✅ <b>Lesen (Teil 1–3):</b> 6 ta to‘plam + tushuntirishlar</div>
-        <div>✅ <b>Sprachbausteine:</b> 60 ta bo‘shliq + o‘zbekcha izohlar</div>
-        <div>✅ <b>Hören (TELC 1:1):</b> Toza nemischa audio + transkript</div>
-        <div>✅ <b>Schreiben:</b> 10 ta real xat mavzusi + namuna javoblar</div>
-        <div>✅ <b>Sprechen:</b> Jonli mikrofon + 22 ta imtihon mavzusi</div>
-        <div>✅ <b>Grammatika:</b> To‘liq A2.1–B1.2 dasturi + xatolar testi</div>
-      </div>
-
-      <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <div class="text-xs opacity-90">Obuna narxi:</div>
-          <div class="text-2xl font-extrabold">49 900 so‘m</div>
-        </div>
-        <div class="text-right text-xs opacity-90">
-          To‘lov turi:<br /><b>Kartaga o‘tkazma</b>
-        </div>
-      </div>
-
-      <!-- User Telegram ID Box -->
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
-        <div class="text-xs font-bold text-amber-900">Sizning Telegram ID raqamingiz:</div>
-        <div class="flex items-center justify-between gap-2 bg-white border border-amber-300 rounded-xl px-3 py-2">
-          <code id="paywall-user-id" class="text-sm font-extrabold text-slate-900">Aniqlanmoqda...</code>
-          <button id="copy-id-btn" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Nusxalash</button>
-        </div>
-        <p class="text-[11px] text-amber-800 leading-snug">
-          1. Karta raqamini olish uchun <b>@telc_baxtiyor</b> ga yozing.<br />
-          2. <b>49 900 so‘m</b> to‘lov cheki bilan birga yuqoridagi <b>ID raqamingizni</b> yuboring — darhol ochib beriladi!
-        </p>
-      </div>
-
-      <div class="space-y-2">
-        <a id="tg-contact-link" href="https://t.me/telc_baxtiyor" target="_blank" class="block w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-center text-sm font-extrabold shadow-md transition">
-          ✈️ @telc_baxtiyor ga yozish (To‘lov qilish)
-        </a>
-        <a href="index.html" class="block w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-center text-xs font-bold transition">
-          ← Asosiy sahifaga qaytish
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MAIN VIP APP ==================== -->
-  <div id="vip-app-wrapper" class="hidden flex-1 flex flex-col">
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="vip-app-wrapper" class="flex-1 flex flex-col">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex items-center justify-between">
@@ -99,8 +41,8 @@
               B1
             </div>
             <div>
-              <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">TELC Deutsch B1 Studio 👑</h1>
-              <p class="text-[11px] text-slate-500">A2.1–B1.2 • VIP Akademiya</p>
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">TELC Deutsch B1 Studio 🇩🇪</h1>
+              <p class="text-[11px] text-slate-500">A2.1–B1.2 • To‘liq Tayyorgarlik</p>
             </div>
           </div>
           <div class="lg:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -125,7 +67,7 @@
       <section id="view-dashboard" class="space-y-6">
         <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div class="space-y-2 max-w-2xl">
-            <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+            <span class="inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
               TELC B1 To'liq Imtihon Tizimi
             </span>
             <h2 class="text-2xl font-bold">Barcha materiallar 6 ta mukammal bo'limga ajratildi.</h2>
@@ -523,12 +465,6 @@
   <audio id="horenTtsPlayer" preload="none" referrerpolicy="no-referrer"></audio>
 
   <script>
-    // ==================== VIP ACCESS CONTROL ====================
-    // To'lov qilgan o'quvchilarning Telegram ID raqamlarini shu ro'yxatga qo'shing:
-    const VIP_USERS = [ 8948739262 , 8993402924 , 
-      // Masalan: 123456789, 987654321
-    ];
-
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
@@ -540,42 +476,6 @@
         });
       }
     }
-
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    const currentUserId = tgUser ? Number(tgUser.id) : null;
-
-    function checkVipAccess() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const isOwnerPreview = urlParams.get('vip') === 'baxtiyor2026';
-
-      if (isOwnerPreview || (currentUserId && VIP_USERS.includes(currentUserId))) {
-        document.getElementById('vip-app-wrapper').classList.remove('hidden');
-        document.getElementById('vip-paywall').classList.add('hidden');
-        return true;
-      } else {
-        document.getElementById('vip-paywall').classList.remove('hidden');
-        document.getElementById('vip-app-wrapper').classList.add('hidden');
-        const idText = currentUserId ? String(currentUserId) : 'Telegram orqali kiring';
-        document.getElementById('paywall-user-id').textContent = idText;
-        if (currentUserId) {
-          const msg = encodeURIComponent(`Assalomu alaykum! TELC Deutsch B1 Studio (49 900 so'm) uchun to'lov qilmoqchiman.\nMening Telegram ID: ${currentUserId}`);
-          document.getElementById('tg-contact-link').href = `https://t.me/telc_baxtiyor?text=${msg}`;
-        }
-        return false;
-      }
-    }
-
-    document.getElementById('copy-id-btn').addEventListener('click', () => {
-      const txt = document.getElementById('paywall-user-id').textContent;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(() => {
-          document.getElementById('copy-id-btn').textContent = 'Nusxalandi ✓';
-          setTimeout(() => { document.getElementById('copy-id-btn').textContent = 'Nusxalash'; }, 1800);
-        });
-      }
-    });
-
-    const hasAccess = checkVipAccess();
 
     // ==================== STATE ====================
     const STORAGE_KEY = 'telc_b1_studio_v2';
@@ -1655,15 +1555,14 @@
       loadSchreibenPrompt(currentSchIndex);
     });
 
-    if (hasAccess) {
-      renderSprechen();
-      renderHoren(0);
-      renderSchreibenInit();
-      renderSprachbausteine(0);
-      renderGrammatika('a2');
-      renderLesen(0);
-      updateDashboardProgress();
-    }
+    // Hamma foydalanuvchilar uchun darhol ishga tushirish
+    renderSprechen();
+    renderHoren(0);
+    renderSchreibenInit();
+    renderSprachbausteine(0);
+    renderGrammatika('a2');
+    renderLesen(0);
+    updateDashboardProgress();
   </script>
 </body>
 </html>
