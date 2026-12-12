@@ -262,8 +262,20 @@
       cursor: pointer;
       transition: transform 0.15s, border-color 0.2s;
       box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      display: block;
     }
     .feature-box:active { transform: scale(0.97); }
+    .feature-box.span-2 {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(59, 130, 246, 0.03) 100%);
+      border-color: rgba(37, 99, 235, 0.3);
+    }
     .feature-icon { font-size: 22px; margin-bottom: 6px; }
     .feature-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
     .feature-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; }
@@ -703,6 +715,16 @@
           <div class="feature-title">Daraja testi (30)</div>
           <div class="feature-sub">A1–B2 aniq darajangizni aniqlang</div>
         </div>
+        <a class="feature-box span-2" href="shadowing.html">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div style="font-size:26px;">🎧</div>
+            <div>
+              <div class="feature-title">Shadowing Studio — Karaoke Video (<span class="dyn-lvl">A1</span>)</div>
+              <div class="feature-sub">So‘zma-so‘z karaoke subtitr, tarjima va talaffuz mashqi</div>
+            </div>
+          </div>
+          <span style="font-weight:800; color:var(--primary);">▶</span>
+        </a>
       </div>
 
       <div class="card">
@@ -1418,7 +1440,7 @@
           exam: "telc B1 • Teil 3 (Gemeinsam etwas planen)",
           title: "Bemor kursdoshni ko‘rishga borish (Kranken Freund besuchen)",
           deSpeak: "Unser Freund Markus liegt im Krankenhaus. Wann können wir ihn besuchen und was bringen wir mit?",
-          htmlPrompt: `Vaziyat: <b>„Unser Freund Markus liegt im Krankenhaus. Wann können wir ihn besuchen und was sollen wir mitbringen?“</b> <span class="sch-uz-hint">(Do‘stimiz Markus kasalxonada yotibdi. Uni qachon ko‘rishga boramiz va nima olib boramiz?)</span>`,
+          htmlPrompt: `Vaziyat: <b>„Unser Freund Markus liegt im Krankenhaus. Wann können wir ihn besuchen und was sollen wir wir mitbringen?“</b> <span class="sch-uz-hint">(Do‘stimiz Markus kasalxonada yotibdi. Uni qachon ko‘rishga boramiz va nima olib boramiz?)</span>`,
           redemittel: ["Ich schlage vor, dass wir...", "Hast du am Freitag Zeit?", "Wir könnten Obst und Bücher mitbringen.", "Das ist eine gute Idee!"]
         }
       ],
