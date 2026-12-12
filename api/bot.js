@@ -28,7 +28,7 @@ export default async function handler(req, res) {
         chat_id: CHANNEL,
         user_id: userId,
       });
-      if (!data.ok) return true; // Bot kanalga admin qilinmagan bo'lsa bloklab qo'ymaslik uchun
+      if (!data.ok) return true;
       const status = data.result?.status;
       return ["member", "administrator", "creator"].includes(status);
     } catch {
@@ -64,12 +64,11 @@ export default async function handler(req, res) {
           chat_id: chatId,
           text:
             `🇩🇪 <b>Deutsch mit Baxtiyor</b> platformasiga xush kelibsiz, <b>${firstName}</b>!\n\n` +
-            `Sprechen AI, Schreiben AI, Trenajyor va <b>B1 Vorbereitung</b> bo‘limlaridan foydalanish uchun pastdagi tugmani bosing 👇`,
+            `Sprechen AI, Schreiben AI, Trenajyor va imtihonga tayyorlov bo‘limlaridan foydalanish uchun pastdagi tugmani bosing 👇`,
           parse_mode: "HTML",
           reply_markup: {
             inline_keyboard: [
               [{ text: "🚀 Ilovani ochish", web_app: { url: WEBAPP_URL } }],
-              [{ text: "🔥 B1 Vorbereitung ni sinab ko‘rish", web_app: { url: `${WEBAPP_URL}/b1-studio.html` } }],
             ],
           },
         });
@@ -104,7 +103,6 @@ export default async function handler(req, res) {
             reply_markup: {
               inline_keyboard: [
                 [{ text: "🚀 Ilovani ochish", web_app: { url: WEBAPP_URL } }],
-                [{ text: "🔥 B1 Vorbereitung ni sinab ko‘rish", web_app: { url: `${WEBAPP_URL}/b1-studio.html` } }],
               ],
             },
           });
