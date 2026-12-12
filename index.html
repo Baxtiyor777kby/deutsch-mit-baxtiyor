@@ -53,11 +53,48 @@
       overflow-x: hidden;
     }
 
-    body > *:not(.container):not(.bottom-nav):not(script):not(#ttsPlayer) {
+    body > *:not(.container):not(.bottom-nav):not(#externalViewerOverlay):not(script):not(#ttsPlayer) {
       display: none !important;
       visibility: hidden !important;
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+
+    #externalViewerOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      flex-direction: column;
+    }
+    .ext-viewer-bar {
+      height: 48px;
+      background: #111827;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ext-back-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ext-back-btn:active { transform: scale(0.96); }
+    #externalViewerFrame {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #ffffff;
     }
 
     .container {
@@ -639,6 +676,14 @@
   </style>
 </head>
 <body>
+  <div id="externalViewerOverlay">
+    <div class="ext-viewer-bar">
+      <button class="ext-back-btn" onclick="closeExternalModule()">← Asosiy menyuga qaytish</button>
+      <span id="extViewerTitle" style="font-size:12.5px; font-weight:700; opacity:0.9;">Momente Lug‘at</span>
+    </div>
+    <iframe id="externalViewerFrame" src="about:blank"></iframe>
+  </div>
+
   <div class="container">
     <div class="topbar">
       <div class="brand">
@@ -744,7 +789,7 @@
 
       <div class="card">
         <div class="section-title"><span>📚 Momente Lug‘atlar Bazasi</span></div>
-        <div class="book-row" onclick="openExternalModule('https://telc-imtihon-a1.netlify.app')">
+        <div class="book-row" onclick="openExternalModule('https://telc-imtihon-a1.netlify.app', 'Momente A1 (Lektion 1–24)')">
           <div class="book-left">
             <span class="badge-lvl" style="background:#2563eb;">A1</span>
             <div>
@@ -752,9 +797,9 @@
               <div style="font-size:11.5px; color:var(--text-muted);">So‘zlar, kartochkalar va testlar</div>
             </div>
           </div>
-          <span>↗</span>
+          <span>▶</span>
         </div>
-        <div class="book-row" onclick="openExternalModule('https://telc-mit-baxtiyor-a2.netlify.app')">
+        <div class="book-row" onclick="openExternalModule('https://telc-mit-baxtiyor-a2.netlify.app', 'Momente A2 (Lektion 1–24)')">
           <div class="book-left">
             <span class="badge-lvl" style="background:#059669;">A2</span>
             <div>
@@ -762,9 +807,9 @@
               <div style="font-size:11.5px; color:var(--text-muted);">So‘zlar, kartochkalar va testlar</div>
             </div>
           </div>
-          <span>↗</span>
+          <span>▶</span>
         </div>
-        <div class="book-row" onclick="openExternalModule('https://telc-mit-baxtiyor.netlify.app')">
+        <div class="book-row" onclick="openExternalModule('https://telc-mit-baxtiyor.netlify.app', 'Momente B1 (Lektion 1–24)')">
           <div class="book-left">
             <span class="badge-lvl" style="background:#d97706;">B1</span>
             <div>
@@ -772,7 +817,7 @@
               <div style="font-size:11.5px; color:var(--text-muted);">So‘zlar, kartochkalar va testlar</div>
             </div>
           </div>
-          <span>↗</span>
+          <span>▶</span>
         </div>
       </div>
     </div>
@@ -1151,6 +1196,7 @@
         if (
           !el.classList.contains("container") &&
           !el.classList.contains("bottom-nav") &&
+          el.id !== "externalViewerOverlay" &&
           el.id !== "ttsPlayer" &&
           el.tagName !== "SCRIPT"
         ) {
@@ -1171,12 +1217,22 @@
       }
     }
 
-    function openExternalModule(url) {
-      if (tg && typeof tg.openLink === "function") {
-        tg.openLink(url);
-      } else {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
+    function openExternalModule(url, title) {
+      const overlay = document.getElementById("externalViewerOverlay");
+      const frame = document.getElementById("externalViewerFrame");
+      const titleEl = document.getElementById("extViewerTitle");
+      if (titleEl) titleEl.textContent = title || "Momente Lug‘at";
+      frame.src = url;
+      overlay.style.display = "flex";
+      if (tg && tg.BackButton) tg.BackButton.show();
+    }
+
+    function closeExternalModule() {
+      const overlay = document.getElementById("externalViewerOverlay");
+      const frame = document.getElementById("externalViewerFrame");
+      overlay.style.display = "none";
+      frame.src = "about:blank";
+      updateBackUI();
     }
 
     let pageHistory = ["home"];
@@ -1200,12 +1256,18 @@
       subTitle.textContent = pageSubtitles[currentPage] || "Universal nemis tili platformasi";
 
       if (tg && tg.BackButton) {
-        if (isHome) tg.BackButton.hide();
+        const extOpen = document.getElementById("externalViewerOverlay").style.display === "flex";
+        if (isHome && !extOpen) tg.BackButton.hide();
         else tg.BackButton.show();
       }
     }
 
     function goBack() {
+      const overlay = document.getElementById("externalViewerOverlay");
+      if (overlay && overlay.style.display === "flex") {
+        closeExternalModule();
+        return;
+      }
       if (pageHistory.length > 1) {
         pageHistory.pop();
         const prev = pageHistory[pageHistory.length - 1];
