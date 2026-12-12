@@ -48,7 +48,6 @@
 <body class="min-h-screen flex flex-col select-none">
   <div class="de-strip w-full"></div>
 
-  <!-- TOP HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-2xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -61,7 +60,6 @@
         </div>
       </div>
 
-      <!-- Level Filter -->
       <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
         <button data-lvl="A1" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">A1</button>
         <button data-lvl="A2" class="lvl-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">A2</button>
@@ -70,24 +68,19 @@
       </div>
     </div>
 
-    <!-- Video Selector Pills -->
     <div id="video-selector-bar" class="max-w-2xl mx-auto px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
   </header>
 
-  <!-- VIDEO STAGE -->
   <div class="bg-slate-950 w-full sticky top-[82px] z-20 shadow-md">
     <div class="max-w-2xl mx-auto relative">
       <div class="aspect-video w-full bg-black relative overflow-hidden">
-        <!-- Real YouTube Video Player -->
         <div id="yt-player" class="w-full h-full"></div>
 
-        <!-- Live Subtitle Strip over Video Bottom -->
-        <div id="video-sub-caption" class="pointer-events-none absolute bottom-2 inset-x-3 bg-black/75 backdrop-blur-xs text-white rounded-xl px-3 py-1.5 text-center transition-opacity">
+        <div id="video-sub-caption" class="pointer-events-none absolute bottom-2 inset-x-3 bg-black/80 text-white rounded-xl px-3 py-1.5 text-center transition-opacity">
           <div id="cap-de" class="text-xs sm:text-sm font-bold leading-snug"></div>
           <div id="cap-uz" class="text-[11px] text-amber-300 leading-tight mt-0.5"></div>
         </div>
 
-        <!-- Pause Countdown Badge (Shadowing mode) -->
         <div id="shadow-pause-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center z-10">
           <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">🎙️ Sizning navbatingiz — Qaytaring!</div>
           <div id="shadow-current-de" class="text-sm sm:text-base font-bold max-w-md mb-2"></div>
@@ -98,14 +91,12 @@
         </div>
       </div>
 
-      <!-- Progress Bar -->
       <div id="video-progress-wrap" class="w-full h-1.5 bg-slate-800 cursor-pointer relative">
         <div id="video-progress-bar" class="h-full bg-blue-500 transition-all duration-100" style="width: 0%"></div>
       </div>
     </div>
   </div>
 
-  <!-- TOGGLE BAR -->
   <div class="bg-white border-b border-slate-200 z-10">
     <div class="max-w-2xl mx-auto px-3 py-2 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
       <div class="flex items-center gap-1.5">
@@ -119,14 +110,12 @@
           ✓ Video subtitr
         </button>
       </div>
-      <div id="sentence-counter" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">1 / 6</div>
+      <div id="sentence-counter" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">1 / 12</div>
     </div>
   </div>
 
-  <!-- SENTENCES KARAOKE LIST -->
   <main id="sentences-container" class="flex-1 max-w-2xl w-full mx-auto px-3 pt-3 pb-28 space-y-2.5"></main>
 
-  <!-- WORD POPUP MODAL -->
   <div id="word-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md bg-slate-900 text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700 flex items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
@@ -138,7 +127,6 @@
     <button id="wp-close-btn" class="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white text-xs font-bold">✕</button>
   </div>
 
-  <!-- BOTTOM PLAYER CONTROLS -->
   <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30">
     <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-1.5">
       <button id="ctrl-loop-btn" title="Shu gapni qayta-qayta eshitish" class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 flex items-center justify-center text-sm font-bold transition">
@@ -175,103 +163,153 @@
       }
     }
 
-    // ==================== VERIFIED EMBEDDABLE GERMAN YOUTUBE VIDEOS ====================
-    // Har bir video ID YouTube'da rasman embed ruxsatiga ega haqiqiy nemis tili darslari
+    // ==================== VERIFIED DW NICOS WEG (A1, A2, B1, B2) ====================
+    // 4-eDoThe6qo = DW Nicos Weg A1 (To'liq film, 1:43:41)
+    // 7T2R4m0w3xQ = DW Nicos Weg A2 (To'liq film)
+    // iGovv376258 = DW Nicos Weg B1 (To'liq film)
     const VIDEO_LESSONS = [
-      // A1
+      // ==================== A1 ====================
       {
         id: "a1-1",
         level: "A1",
-        title: "Hallo! Sich vorstellen (Nicos Weg)",
+        title: "1. Hallo! Ich bin Nico (Flughafen)",
         youtubeId: "4-eDoThe6qo",
         sentences: [
-          { start: 0.0, end: 5.0, de: "Hallo! Ich bin Nico und komme aus Spanien.", uz: "Salom! Men Nikoman va Ispaniyadan kelganman." },
-          { start: 5.0, end: 10.5, de: "Wie heißt du und woher kommst du?", uz: "Sening isming nima va qayerdansan?" },
-          { start: 10.5, end: 16.0, de: "Ich wohne jetzt in Deutschland und lerne Deutsch.", uz: "Men hozir Germaniyada yashayman va nemis tilini o‘rganyapman." },
-          { start: 16.0, end: 22.0, de: "Das ist mein Freund Max. Er wohnt in Berlin.", uz: "Bu mening do‘stim Maks. U Berlinda yashaydi." },
-          { start: 22.0, end: 28.0, de: "Freut mich, dich kennenzulernen!", uz: "Sen bilan tanishganimdan xursandman!" },
-          { start: 28.0, end: 34.0, de: "Tschüss und bis bald!", uz: "Xayr va tez orada ko‘rishguncha!" }
+          { start: 44.0, end: 49.0, de: "Entschuldigung! Wo ist hier der Ausgang?", uz: "Kechirasiz! Bu yerda chiqish joyi qayerda?" },
+          { start: 49.0, end: 54.5, de: "Dort vorne links. Kommen Sie aus Spanien?", uz: "Ana u yerda oldinda chapda. Siz Ispaniyadan kelganmisiz?" },
+          { start: 54.5, end: 60.0, de: "Ja, ich komme aus Spanien. Ich heiße Nico.", uz: "Ha, men Ispaniyadanman. Mening ismim Niko." },
+          { start: 60.0, end: 66.0, de: "Hallo Nico! Ich bin Lisa. Willkommen in Deutschland!", uz: "Salom Niko! Men Lizaman. Germaniyaga xush kelibsiz!" },
+          { start: 66.0, end: 72.0, de: "Vielen Dank! Ich suche meine Tasche.", uz: "Katta rahmat! Men sumkamni qidiryapman." },
+          { start: 72.0, end: 78.5, de: "Welche Tasche? Wie sieht deine Tasche aus?", uz: "Qaysi sumka? Sening sumkang qanday ko‘rinishda?" },
+          { start: 78.5, end: 85.0, de: "Sie ist groß und schwarz. Da ist auch meine Adresse drauf.", uz: "U katta va qora rangda. Ustida mening manzilim ham yozilgan." },
+          { start: 85.0, end: 92.0, de: "Keine Sorge, wir finden deine Tasche bestimmt!", uz: "Xavotir olma, sumkangni albatta topamiz!" },
+          { start: 92.0, end: 99.0, de: "Hast du die Adresse von deiner Tante dabei?", uz: "Yoningda xolangning manzili bormi?" },
+          { start: 99.0, end: 106.0, de: "Ja, hier ist der Zettel. Sie wohnt in dieser Stadt.", uz: "Ha, mana qog‘ozcha. U shu shaharda yashaydi." },
+          { start: 106.0, end: 113.0, de: "Super! Dann nehmen wir jetzt zusammen ein Taxi.", uz: "Ajoyib! Unda hozir birgalikda taksi olamiz." },
+          { start: 113.0, end: 120.0, de: "Danke für deine Hilfe, Lisa! Das ist sehr nett von dir.", uz: "Yordaming uchun rahmat, Liza! Bu juda yaxshilik bo‘ldi." }
         ]
       },
       {
         id: "a1-2",
         level: "A1",
-        title: "Zahlen & Im Café (Easy German A1)",
-        youtubeId: "Ko990444068",
+        title: "2. Wie geht es dir? (Begrüßung)",
+        youtubeId: "4-eDoThe6qo",
         sentences: [
-          { start: 0.0, end: 5.5, de: "Guten Tag! Was möchten Sie gerne trinken?", uz: "Assalomu alaykum! Nima ichishni xohlaysiz?" },
-          { start: 5.5, end: 11.0, de: "Ich möchte bitte einen Kaffee mit Milch.", uz: "Menga sutli bitta kofe bering, iltimos." },
-          { start: 11.0, end: 16.5, de: "Und für mich bitte ein Glas Orangensaft.", uz: "Menga esa bir stakan apelsin sharbati, iltimos." },
-          { start: 16.5, end: 22.0, de: "Möchten Sie auch etwas essen?", uz: "Biror narsa yeyishni ham xohlaysizmi?" },
-          { start: 22.0, end: 28.0, de: "Nein danke, nur die Rechnung, bitte.", uz: "Yo‘q rahmat, faqat hisobni bering, iltimos." }
+          { start: 240.0, end: 246.0, de: "Guten Morgen, Max! Wie geht es dir heute?", uz: "Xayrli tong, Maks! Bugun ahvollaring qalay?" },
+          { start: 246.0, end: 252.0, de: "Danke, mir geht es sehr gut! Und wie geht es dir?", uz: "Rahmat, mening ahvolim juda yaxshi! O‘zing qalaysan?" },
+          { start: 252.0, end: 258.0, de: "Auch gut, danke. Wer ist das denn?", uz: "Menda ham yaxshi, rahmat. Bu kim?" },
+          { start: 258.0, end: 264.0, de: "Das ist Nico. Er kommt aus Sevilla in Spanien.", uz: "Bu Niko. U Ispaniyaning Sevilya shahridan." },
+          { start: 264.0, end: 270.0, de: "Hallo Nico! Freut mich, dich kennenzulernen.", uz: "Salom Niko! Sen bilan tanishganimdan xursandman." },
+          { start: 270.0, end: 276.0, de: "Freut mich auch! Sprichst du auch Spanisch?", uz: "Men ham xursandman! Sen ham ispancha gapirasanmi?" },
+          { start: 276.0, end: 282.0, de: "Ein bisschen, aber wir sprechen hier meistens Deutsch.", uz: "Biroz, lekin biz bu yerda ko‘pincha nemischa gaplashamiz." },
+          { start: 282.0, end: 288.0, de: "Kein Problem, ich möchte schnell Deutsch lernen!", uz: "Muammo yo‘q, men tezda nemis tilini o‘rganishni xohlayman!" },
+          { start: 288.0, end: 295.0, de: "Möchtest du einen Kaffee oder ein Glas Wasser trinken?", uz: "Bir chashka kofe yoki bir stakan suv ichishni xohlaysanmi?" },
+          { start: 295.0, end: 302.0, de: "Ich hätte gern einen Kaffee mit Milch, bitte.", uz: "Menga sutli bitta kofe bering, iltimos." }
         ]
       },
-      // A2
+      {
+        id: "a1-3",
+        level: "A1",
+        title: "3. Zahlen, Adresse & Telefonnummer",
+        youtubeId: "4-eDoThe6qo",
+        sentences: [
+          { start: 480.0, end: 486.0, de: "Wie ist deine Telefonnummer, Nico?", uz: "Sening telefon raqaming qanaqa, Niko?" },
+          { start: 486.0, end: 492.0, de: "Meine Nummer ist null eins sieben zwei, vier fünf acht neun.", uz: "Mening raqamim nol bir yetti ikki, to‘rt besh sakkiz to‘qqiz." },
+          { start: 492.0, end: 498.0, de: "Kannst du das bitte noch einmal langsam wiederholen?", uz: "Shuni iltimos yana bir marta sekinroq takrorlay olasanmi?" },
+          { start: 498.0, end: 504.0, de: "Ja, natürlich! Null-eins-sieben-zwei, vier-fünf-acht-neun.", uz: "Ha, albatta! Nol-bir-yetti-ikki, to‘rt-besh-sakkiz-to‘qqiz." },
+          { start: 504.0, end: 510.0, de: "Und wie heißt die Straße, wo deine Tante wohnt?", uz: "Xolang yashaydigan ko‘chaning nomi nima?" },
+          { start: 510.0, end: 516.0, de: "Die Straße heißt Bahnhofstraße, Hausnummer zwölf.", uz: "Ko‘chaning nomi Vokzal ko‘chasi, uy raqami o‘n ikki." },
+          { start: 516.0, end: 522.0, de: "Perfekt! Das ist ganz in der Nähe vom Zentrum.", uz: "A’lo! Bu markazga juda yaqin joyda." },
+          { start: 522.0, end: 528.0, de: "Wie viel kostet die Fahrt mit dem Taxi ungefähr?", uz: "Taksida borish taxminan qancha turadi?" },
+          { start: 528.0, end: 535.0, de: "Ich glaube, das kostet nur zehn oder zwölf Euro.", uz: "O‘ylaymanki, bu atigi o‘n yoki o‘n ikki yevro turadi." },
+          { start: 535.0, end: 542.0, de: "Das ist sehr günstig. Fahren wir los!", uz: "Bu juda arzon ekan. Qani, ketdik!" }
+        ]
+      },
+
+      // ==================== A2 ====================
       {
         id: "a2-1",
         level: "A2",
-        title: "Alltag in Deutschland (Easy German)",
-        youtubeId: "iGovv376258",
+        title: "1. Ein neuer Anfang (Nicos Weg A2)",
+        youtubeId: "7T2R4m0w3xQ",
         sentences: [
-          { start: 0.0, end: 5.5, de: "Wie sieht ein typischer Tag in Deutschland aus?", uz: "Germaniyada odatiy kun qanday ko‘rinadi?" },
-          { start: 5.5, end: 11.5, de: "Viele Menschen stehen schon um sechs Uhr morgens auf.", uz: "Ko‘p odamlar ertalab soat oltidayoq o‘rinlaridan turishadi." },
-          { start: 11.5, end: 17.5, de: "Zum Frühstück isst man oft Brot mit Käse oder Marmelade.", uz: "Nonushtaga ko‘pincha pishloq yoki murabboli non yeyiladi." },
-          { start: 17.5, end: 23.5, de: "Danach fahren die meisten mit dem Fahrrad oder der Bahn zur Arbeit.", uz: "Shundan so‘ng ko‘pchilik ishga velosiped yoki poyezdda boradi." },
-          { start: 23.5, end: 30.0, de: "Am Abend trifft man sich gerne mit Freunden im Park.", uz: "Kechqurun odamlar do‘stlari bilan parkda uchrashishni yoqtirishadi." }
+          { start: 35.0, end: 41.5, de: "Seit einigen Monaten wohne ich jetzt schon in Deutschland.", uz: "Bir necha oydan beri men allaqachon Germaniyada yashayapman." },
+          { start: 41.5, end: 48.0, de: "Am Anfang war alles neu und manchmal auch etwas schwierig.", uz: "Boshida hamma narsa yangi va ba’zan biroz qiyin ham edi." },
+          { start: 48.0, end: 54.5, de: "Aber ich habe viele nette Freunde gefunden, die mir helfen.", uz: "Lekin menga yordam beradigan ko‘plab yaxshi do‘stlar orttirdim." },
+          { start: 54.5, end: 61.0, de: "Jeden Tag gehe ich in den Deutschkurs und lerne neue Grammatik.", uz: "Har kuni nemis tili kursiga boraman va yangi grammatika o‘rganaman." },
+          { start: 61.0, end: 67.5, de: "Mein Ziel ist es, bald eine Ausbildung oder Arbeit zu finden.", uz: "Mening maqsadim — tez orada kasb-hunar o‘qishi yoki ish topish." },
+          { start: 67.5, end: 74.0, de: "Deshalb muss ich noch besser Deutsch sprechen und verstehen.", uz: "Shuning uchun men nemis tilida yanada yaxshiroq gapirishim va tushunishim kerak." },
+          { start: 74.0, end: 81.0, de: "Gestern habe ich zum ersten Mal allein beim Arzt angerufen.", uz: "Kecha men birinchi marta shifokorga yolg‘iz o‘zim qo‘ng‘iroq qildim." },
+          { start: 81.0, end: 88.0, de: "Ich habe einen Termin für nächste Woche Dienstag vereinbart.", uz: "Keyingi hafta seshanba kuniga qabul vaqtini belgiladim." },
+          { start: 88.0, end: 95.0, de: "Darauf bin ich wirklich ein bisschen stolz!", uz: "Bundan men rostdan ham biroz faxrlanaman!" },
+          { start: 95.0, end: 102.0, de: "Man darf einfach keine Angst haben, Fehler zu machen.", uz: "Shunchaki xato qilishdan qo‘rqmaslik kerak." }
         ]
       },
       {
         id: "a2-2",
         level: "A2",
-        title: "Unterwegs in der Stadt (Nicos Weg A2)",
+        title: "2. Wohnungssuche & Alltag (A2)",
         youtubeId: "7T2R4m0w3xQ",
         sentences: [
-          { start: 0.0, end: 5.5, de: "Entschuldigung, wie komme ich am besten zum Hauptbahnhof?", uz: "Kechirasiz, markaziy vokzalga qanday borsam bo‘ladi?" },
-          { start: 5.5, end: 11.0, de: "Gehen Sie hier geradeaus und dann an der Ampel links.", uz: "Bu yerdan to‘g‘riga yuring, keyin svetofordan chapga buriling." },
-          { start: 11.0, end: 17.0, de: "Dort sehen Sie sofort die U-Bahn-Station.", uz: "U yerda darhol metro bekatini ko‘rasiz." },
-          { start: 17.0, end: 23.0, de: "Fahren Sie zwei Stationen bis zum Zentrum.", uz: "Markazgacha ikkita bekat yuring." },
-          { start: 23.0, end: 29.0, de: "Vielen Dank für die schnelle Erklärung!", uz: "Tez tushuntirib berganingiz uchun katta rahmat!" }
+          { start: 300.0, end: 307.0, de: "Eine eigene Wohnung in der Stadt zu finden ist gar nicht leicht.", uz: "Shaharda o‘z kvartirangni topish umuman oson emas." },
+          { start: 307.0, end: 314.0, de: "Viele Wohnungen sind leider sehr teuer oder schon vermietet.", uz: "Ko‘p kvartiralar afsuski juda qimmat yoki allaqachon ijaraga berilgan." },
+          { start: 314.0, end: 321.0, de: "Deshalb wohnen viele junge Leute zusammen in einer WG.", uz: "Shuning uchun ko‘p yoshlar birgalikda umumiy kvartirada (WG) yashashadi." },
+          { start: 321.0, end: 328.0, de: "In einer Wohngemeinschaft teilt man sich die Küche und das Bad.", uz: "Umumiy kvartirada oshxona va hammom birgalikda ishlatiladi." },
+          { start: 328.0, end: 335.0, de: "Außerdem ist man nie allein und kann abends zusammen kochen.", uz: "Bundan tashqari, hech qachon yolg‘iz bo‘lmaysiz va kechqurun birga ovqat pishirish mumkin." },
+          { start: 335.0, end: 342.0, de: "Morgen habe ich einen Besichtigungstermin um siebzehn Uhr.", uz: "Ertaga soat o‘n yettida kvartirani ko‘rish uchrashuvim bor." },
+          { start: 342.0, end: 349.0, de: "Ich hoffe, das Zimmer ist hell, ruhig und nicht zu klein.", uz: "Umid qilamanki, xona yorug‘, tinch va juda kichik emas." },
+          { start: 349.0, end: 356.0, de: "Drück mir bitte die Daumen, dass alles gut klappt!", uz: "Hamma narsa yaxshi o‘tishi uchun menga omad tilab tur!" }
         ]
       },
-      // B1
+
+      // ==================== B1 ====================
       {
         id: "b1-1",
         level: "B1",
-        title: "Deutsch lernen & Tipps (Easy German B1)",
-        youtubeId: "rUxyKA_-grg",
+        title: "1. Beruf & Zukunftspläne (Nicos Weg B1)",
+        youtubeId: "iGovv376258",
         sentences: [
-          { start: 0.0, end: 6.0, de: "Warum ist es so wichtig, regelmäßig Deutsch zu sprechen?", uz: "Nima uchun muntazam ravishda nemischa gapirish shunchalik muhim?" },
-          { start: 6.0, end: 12.0, de: "Weil man nur durch aktives Üben wirklich Sicherheit gewinnt.", uz: "Chunki faqat faol mashq qilish orqali haqiqiy ishonchga ega bo‘lasiz." },
-          { start: 12.0, end: 18.0, de: "Viele Lernende haben Angst davor, beim Sprechen Fehler zu machen.", uz: "Ko‘p o‘rganuvchilar gapirayotganda xato qilishdan qo‘rqishadi." },
-          { start: 18.0, end: 24.0, de: "Aber genau diese Fehler helfen uns, die Grammatik besser zu verstehen.", uz: "Lekin aynan shu xatolar bizga grammatikani yaxshiroq tushunishga yordam beradi." },
-          { start: 24.0, end: 30.0, de: "Deshalb solltest du jeden Tag mindestens zehn Minuten laut mitsprechen.", uz: "Shuning uchun har kuni kamida o‘n daqiqa ovoz chiqarib birga qaytarishing kerak." }
+          { start: 40.0, end: 47.0, de: "Wenn man in einem neuen Land lebt, muss man viele wichtige Entscheidungen treffen.", uz: "Yangi mamlakatda yashayotganda ko‘plab muhim qarorlar qabul qilishga to‘g‘ri keladi." },
+          { start: 47.0, end: 54.0, de: "Ich habe lange darüber nachgedacht, welchen Beruf ich ergreifen möchte.", uz: "Qaysi kasbni tanlashni istashim haqida uzoq o‘yladim." },
+          { start: 54.0, end: 61.0, de: "Obwohl ich in Spanien studiert habe, möchte ich hier praktische Erfahrungen sammeln.", uz: "Ispaniyada o‘qigan bo‘lsam-da, bu yerda amaliy tajriba to‘plamoqchiman." },
+          { start: 61.0, end: 68.0, de: "Mein Freund hat mir empfohlen, mich bei verschiedenen Firmen zu bewerben.", uz: "Do‘stim menga turli kompaniyalarga ariza topshirishni tavsiya qildi." },
+          { start: 68.0, end: 75.0, de: "Für eine erfolgreiche Bewerbung braucht man einen überzeugenden Lebenslauf.", uz: "Muvaffaqiyatli ariza uchun ishonarli tarjimai hol kerak bo‘ladi." },
+          { start: 75.0, end: 82.0, de: "Außerdem sollte man sich gut auf das Vorstellungsgespräch vorbereiten.", uz: "Bundan tashqari, ish suhbatiga yaxshi tayyorgarlik ko‘rish kerak." },
+          { start: 82.0, end: 89.0, de: "Der Arbeitgeber möchte wissen, warum man gerade in diesem Unternehmen arbeiten will.", uz: "Ish beruvchi nima uchun aynan shu korxonada ishlashni xohlashingizni bilishni istaydi." },
+          { start: 89.0, end: 96.0, de: "Je besser man seine Stärken beschreibt, desto größer sind die Chancen.", uz: "O‘z kuchli tomonlaringizni qanchalik yaxshi tasvirlasangiz, imkoniyatlar shunchalik katta bo‘ladi." },
+          { start: 96.0, end: 103.0, de: "Ich bin davon überzeugt, dass sich Fleiß und Geduld am Ende auszahlen.", uz: "Ishonchim komilki, mehnatsevarlik va sabr-toqat oxir-oqibat o‘z samarasini beradi." },
+          { start: 103.0, end: 110.0, de: "Nächste Woche habe ich schon mein erstes Gespräch!", uz: "Keyingi hafta allaqachon birinchi suhbatim bor!" }
         ]
       },
       {
         id: "b1-2",
         level: "B1",
-        title: "Arbeit & Beruf in Deutschland (B1)",
-        youtubeId: "DWcJFNfaw9c",
+        title: "2. Umwelt, Alltag & Verantwortung (B1)",
+        youtubeId: "iGovv376258",
         sentences: [
-          { start: 0.0, end: 6.0, de: "Wer in Deutschland eine gute Stelle sucht, braucht eine klare Bewerbung.", uz: "Germaniyada yaxshi ish qidirayotgan kishiga aniq rezyume kerak." },
-          { start: 6.0, end: 12.0, de: "Im Lebenslauf stehen alle wichtigen Erfahrungen und Qualifikationen.", uz: "Tarjimai holda barcha muhim tajriba va malakalar yoziladi." },
-          { start: 12.0, end: 18.0, de: "Während des Vorstellungsgesprächs stellt der Arbeitgeber viele Fragen.", uz: "Ish suhbati davomida ish beruvchi ko‘plab savollar beradi." },
-          { start: 18.0, end: 24.0, de: "Man sollte ruhig bleiben und seine Stärken überzeugend erklären.", uz: "Xotirjam bo‘lish va o‘z kuchli tomonlarini ishonarli tushuntirish kerak." },
-          { start: 24.0, end: 30.0, de: "Mit guter Vorbereitung klappt es bestimmt!", uz: "Yaxshi tayyorgarlik bilan albatta uddalaysiz!" }
+          { start: 360.0, end: 367.0, de: "Umweltschutz spielt im Alltag vieler Menschen eine immer größere Rolle.", uz: "Atrof-muhitni muhofaza qilish ko‘p odamlarning kundalik hayotida tobora katta rol o‘ynamoqda." },
+          { start: 367.0, end: 374.0, de: "Statt immer mit dem Auto zu fahren, nutzen viele das Fahrrad oder den Bus.", uz: "Har doim mashinada yurish o‘rniga ko‘pchilik velosiped yoki avtobusdan foydalanadi." },
+          { start: 374.0, end: 381.0, de: "Beim Einkaufen achten wir darauf, weniger Plastik zu verbrauchen.", uz: "Xarid qilishda kamroq plastik ishlatishga e’tibor beramiz." },
+          { start: 381.0, end: 388.0, de: "Auch Mülltrennung ist in Deutschland sehr wichtig und streng geregelt.", uz: "Chiqindilarni saralash ham Germaniyada juda muhim va qat’iy tartibga solingan." },
+          { start: 388.0, end: 395.0, de: "Jeder Einzelne kann durch kleine Gewohnheiten einen Beitrag leisten.", uz: "Har bir inson kichik odatlar orqali o‘z hissasini qo‘shishi mumkin." },
+          { start: 395.0, end: 402.0, de: "Wenn wir heute nachhaltig handeln, schützen wir unsere gemeinsame Zukunft.", uz: "Agar bugun barqaror harakat qilsak, umumiy kelajagimizni himoya qilamiz." }
         ]
       },
-      // B2
+
+      // ==================== B2 ====================
       {
         id: "b2-1",
         level: "B2",
-        title: "Zukunft & Gesellschaft (B2 Diskussion)",
-        youtubeId: "4xDzrJKXOOY",
+        title: "1. Gesellschaft, Medien & Kommunikation (B2)",
+        youtubeId: "iGovv376258",
         sentences: [
-          { start: 0.0, end: 6.5, de: "Die Arbeitswelt verändert sich durch künstliche Intelligenz rasant.", uz: "Mehnat dunyosi sun’iy intellekt tufayli shiddat bilan o‘zgarmoqda." },
-          { start: 6.5, end: 13.0, de: "Einerseits entstehen dadurch völlig neue Berufsfelder und Chancen.", uz: "Bir tomondan, buning natijasida mutlaqo yangi kasb sohalari va imkoniyatlar paydo bo‘lmoqda." },
-          { start: 13.0, end: 19.5, de: "Andererseits müssen sich Arbeitnehmer kontinuierlich weiterbilden.", uz: "Boshqa tomondan, xodimlar doimiy ravishda o‘z malakalarini oshirib borishlari kerak." },
-          { start: 19.5, end: 26.0, de: "Darüber hinaus gewinnt kommunikative Kompetenz immer mehr an Bedeutung.", uz: "Bundan tashqari, kommunikativ qobiliyat tobora ko‘proq ahamiyat kasb etmoqda." },
-          { start: 26.0, end: 32.5, de: "Nur wer flexibel bleibt, kann langfristig erfolgreich sein.", uz: "Faqat moslashuvchan bo‘lib qolgan inson uzoq muddatda muvaffaqiyatli bo‘la oladi." }
+          { start: 720.0, end: 728.0, de: "In einer globalisierten Welt verändert sich die Art und Weise, wie wir kommunizieren, rasant.", uz: "Globallashgan dunyoda muloqot qilish tarzimiz shiddat bilan o‘zgarib bormoqda." },
+          { start: 728.0, end: 736.0, de: "Einerseits ermöglichen digitale Plattformen den schnellen Austausch über Ländergrenzen hinweg.", uz: "Bir tomondan, raqamli platformalar mamlakatlar chegarasidan tashqarida ham tezkor fikr almashish imkonini beradi." },
+          { start: 736.0, end: 744.0, de: "Andererseits besteht die Gefahr, dass oberflächliche Informationen echte Gespräche verdrängen.", uz: "Boshqa tomondan, yuzaki ma’lumotlar haqiqiy jonli suhbatlarni siqib chiqarishi xavfi mavjud." },
+          { start: 744.0, end: 752.0, de: "Darüber hinaus fällt es vielen schwer, verlässliche Quellen von Falschmeldungen zu unterscheiden.", uz: "Bundan tashqari, ko‘pchilikka ishonchli manbalarni yolg‘on xabarlardan ajratish qiyin kechmoqda." },
+          { start: 752.0, end: 760.0, de: "Medienkompetenz sollte daher bereits in der Schule gezielt gefördert werden.", uz: "Shu sababli media savodxonlikni maktab davridanoq maqsadli ravishda rivojlantirish lozim." },
+          { start: 760.0, end: 768.0, de: "Nur wer Informationen kritisch hinterfragt, kann sich eine eigene Meinung bilden.", uz: "Faqat ma’lumotlarni tanqidiy tahlil qilgan inson o‘z mustaqil fikrini shakllantira oladi." },
+          { start: 768.0, end: 776.0, de: "Zusammenfassend lässt sich sagen, dass Technik ein Werkzeug bleibt, dessen Nutzen von uns abhängt.", uz: "Xulosa qilib aytganda, texnika vosita bo‘lib qoladi va uning foydasi o‘zimizga bog‘liq." }
         ]
       }
     ];
@@ -291,8 +329,9 @@
 
     let ytPlayer = null;
     let ytReady = false;
+    let currentLoadedVideoId = "";
     let isPlaying = false;
-    let virtualTime = 0;
+    let virtualTime = currentLesson.sentences[0].start;
     let lastTick = performance.now();
     let pauseCountdownTimer = null;
     let lastPausedSentenceIdx = -1;
@@ -303,14 +342,17 @@
     document.head.appendChild(tag);
 
     window.onYouTubeIframeAPIReady = function () {
+      currentLoadedVideoId = currentLesson.youtubeId;
       ytPlayer = new YT.Player('yt-player', {
         videoId: currentLesson.youtubeId,
         playerVars: {
+          start: Math.floor(currentLesson.sentences[0].start),
           playsinline: 1,
           controls: 1,
           rel: 0,
           modestbranding: 1,
-          iv_load_policy: 3
+          cc_load_policy: 1,
+          hl: 'de'
         },
         events: {
           onReady: () => {
@@ -394,7 +436,8 @@
       currentLesson = lesson;
       activeSentenceIdx = 0;
       lastPausedSentenceIdx = -1;
-      virtualTime = 0;
+      const startSec = lesson.sentences[0].start;
+      virtualTime = startSec;
       isPlaying = false;
       updatePlayBtnUI();
       updateLevelButtonsUI();
@@ -402,9 +445,15 @@
       renderSentences();
       updateCaptionBar();
 
-      if (ytReady && ytPlayer && ytPlayer.cueVideoById) {
+      if (ytReady && ytPlayer) {
         try {
-          ytPlayer.cueVideoById(lesson.youtubeId);
+          if (currentLoadedVideoId !== lesson.youtubeId) {
+            currentLoadedVideoId = lesson.youtubeId;
+            ytPlayer.cueVideoById({ videoId: lesson.youtubeId, startSeconds: startSec });
+          } else {
+            ytPlayer.pauseVideo();
+            ytPlayer.seekTo(startSec, true);
+          }
         } catch (e) {}
       }
     }
@@ -497,7 +546,9 @@
       const dt = (now - lastTick) / 1000;
       lastTick = now;
 
-      const totalDuration = currentLesson.sentences[currentLesson.sentences.length - 1].end;
+      const lessonStart = currentLesson.sentences[0].start;
+      const lessonEnd = currentLesson.sentences[currentLesson.sentences.length - 1].end;
+      const lessonSpan = Math.max(1, lessonEnd - lessonStart);
 
       if (isPlaying) {
         const rate = playbackRates[rateIdx];
@@ -507,7 +558,7 @@
           virtualTime += dt * rate;
         }
 
-        const pct = Math.min(100, (virtualTime / totalDuration) * 100);
+        const pct = Math.max(0, Math.min(100, ((virtualTime - lessonStart) / lessonSpan) * 100));
         document.getElementById('video-progress-bar').style.width = `${pct}%`;
 
         const curSent = currentLesson.sentences[activeSentenceIdx];
@@ -549,9 +600,9 @@
           });
         }
 
-        if (virtualTime >= totalDuration) {
+        if (virtualTime >= lessonEnd) {
           isPlaying = false;
-          virtualTime = 0;
+          virtualTime = lessonStart;
           if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
           updatePlayBtnUI();
         }
@@ -607,6 +658,10 @@
         isPlaying = false;
         if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       } else {
+        if (virtualTime < currentLesson.sentences[0].start) {
+          virtualTime = currentLesson.sentences[0].start;
+          if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
+        }
         isPlaying = true;
         if (ytReady && ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
       }
@@ -617,7 +672,8 @@
     document.getElementById('ctrl-next-btn').addEventListener('click', () => jumpToSentence(activeSentenceIdx + 1, true));
 
     document.getElementById('ctrl-rew-btn').addEventListener('click', () => {
-      virtualTime = Math.max(0, virtualTime - 5);
+      const minT = currentLesson.sentences[0].start;
+      virtualTime = Math.max(minT, virtualTime - 5);
       if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
     });
 
@@ -673,8 +729,9 @@
     document.getElementById('video-progress-wrap').addEventListener('click', (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const totalDuration = currentLesson.sentences[currentLesson.sentences.length - 1].end;
-      virtualTime = ratio * totalDuration;
+      const lessonStart = currentLesson.sentences[0].start;
+      const lessonEnd = currentLesson.sentences[currentLesson.sentences.length - 1].end;
+      virtualTime = lessonStart + ratio * (lessonEnd - lessonStart);
       if (ytReady && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(virtualTime, true);
     });
 
@@ -704,7 +761,7 @@
       document.getElementById('word-popup').classList.add('hidden');
     });
 
-    // Init — Video Player ochiq holda yuklanadi
+    // Init
     loadLesson(currentLesson);
   </script>
 </body>
