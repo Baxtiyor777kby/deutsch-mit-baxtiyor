@@ -2,162 +2,147 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
   if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY topilmadi" });
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "Serverda GEMINI_API_KEY topilmadi." });
+  }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const mode = (body.mode || "chat").trim();
-    const text = (body.text || "").trim();
-    const audioBase64 = (body.audioBase64 || "").trim();
-    const audioMime = (body.audioMime || "audio/webm").trim();
-    const level = (body.level || "B1").trim();
-    const examType = (body.examType || "").trim();
-    const taskTitle = (body.taskTitle || "").trim();
-    const taskPrompt = (body.taskPrompt || "").trim();
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const {
+      mode = "chat",
+      text = "",
+      audioBase64 = "",
+      audioMime = "audio/webm",
+      level = "A1",
+      history = [],
+      examType = "",
+      taskTitle = "",
+      taskPrompt = ""
+    } = req.body || {};
 
-    if (!text && !audioBase64) {
-      return res.status(400).json({ error: "Ovoz yoki matn kiritilmadi" });
+    const cleanText = String(text || "").trim();
+    const hasAudio = Boolean(audioBase64 && audioBase64.length > 100);
+
+    if (!cleanText && !hasAudio) {
+      return res.status(400).json({ error: "Matn yoki ovoz yuborilmadi." });
     }
 
-    let prompt = "";
+    const parts = [];
 
     if (mode === "chat") {
-      const historyText = history.length
-        ? history.map(m => `${m.role === "user" ? "O'quvchi" : "Ustoz"}: ${m.text}`).join("\n")
-        : "Suhbat endi boshlanmoqda.";
+      const recentHistory = Array.isArray(history) ? history.slice(-6) : [];
+      const historyBlock = recentHistory
+        .map((m) => `${m.role === "user" ? "O'quvchi" : "Ustoz"}: ${m.text}`)
+        .join("\n");
 
-      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining jonli, samimiy va tajribali nemis tili Sprechenpartner (suhbatdosh ustoz)isiz.
-O'quvchining tanlangan darajasi: ${level}
+      const systemPrompt = `Sen "Deutsch mit Baxtiyor" platformasidagi tajribali nemis tili ustozisan. O'quvchining tanlagan darajasi: ${level}.
 
-Oldingi suhbat tarixi:
-${historyText}
+ENG MUHIM QOIDALAR (BUZISH QAT'IYAN TAQIQLANADI):
+1. O'quvchi audioda yoki matnda NIMA DEGAN BO'LSA, faqat o'shani so'zma-so'z "recognized_speech" maydoniga yoz. HECH QACHON o'zingdan gap, oila, aka, ish yoki boshqa mavzu TO'QIB CHIQARMA!
+2. Agar audio tushunarsiz, juda jim yoki bo'sh bo'lsa, "recognized_speech" ga "[Tushunarsiz ovoz]" deb yoz va o'zbek tilida "Ovoz yaxshi eshitilmadi, iltimos mikrofonga yaqinroq gapiring" deb javob ber.
+3. O'quvchi o'zbek tilida gapirgan bo'lsa:
+   - "mistakes" massivini BO'SH QOLDIR: [] (o'zbekcha gapni nemischa xato deb tahlil qilma!).
+   - "uz_reply" da uning fikriga o'zbek tilida samimiy va qisqa (1-2 gap) javob ber, so'ng shu mavzuni nemis tilida qanday aytishni o'rgat.
+   - "de_reply" da ${level} darajasiga mos tabiiy nemischa javob va suhbatni davom ettiruvchi 1 ta savol ber.
+4. O'quvchi nemis tilida gapirgan bo'lsa:
+   - Agar nemischa gapida grammatik yoki so'z xatosi bo'lsa, "mistakes" ichiga yoz (wrong, correct, explanation o'zbek tilida). Xato bo'lmasa "mistakes": [].
+   - "uz_reply" da qisqa o'zbekcha izoh yoki rag'bat yoz.
+   - "de_reply" da ${level} darajasiga mos tabiiy nemischa javob va 1 ta savol ber.
 
-${text ? `O'quvchi yozgan matn: """${text}"""` : ""}
+Oldingi suhbat:
+${historyBlock || "(Yangi suhbat)"}
 
-MUHIM QOIDALAR:
-1. AUDIONI ANIQ ESHITING: O'quvchi o'zbek tilida, nemis tilida yoki aralashtirib gapiradi. O'quvchi aynan nima deganini "recognized_speech" ga yozing. O'zbekcha gapni hech qachon rus tiliga o'girmang!
-2. SUHBAT OQIMI (XUDDI TIRIK NEMIS SUHBATDOSHDEK):
-  - Agar o'quvchi o'zbekcha savol bersa yoki mavzu tanlasa, "uz_reply" da qisqa va samimiy javob bering, "de_reply" da esa jonli, tabiiy og'zaki nemis tilida (konversational, tabiiy urg'u va iboralar bilan) suhbatni boshlang.
-  - Agar o'quvchi nemischa gapirsa:
-    - Grammatik yoki so'z tartibi xatosi bo'lsa, "mistakes" massiviga yozing va "uz_reply" da o'zbek tilida qisqa tushuntiring. Xato bo'lmasa "uz_reply" ni bo'sh ("") qoldiring yoki 1-2 so'z bilan maqtang ("Zo'r!", "Ajoyib!").
-    - "de_reply" da xuddi Germaniyada yashovchi jonli suhbatdoshdek tabiiy, iliq ohangda javob bering va mavzuga oid keyingi savolni bering.
-3. Javobni FAQAT quyidagi JSON formatida qaytaring:
+Javobni FAQAT quyidagi JSON formatida qaytar:
 {
-  "recognized_speech": "O'quvchi aytgan aniq gap",
-  "uz_reply": "O'zbek tilidagi qisqa javob va izoh (lotin alifbosida)",
-  "de_reply": "Nemis tilidagi tabiiy, jonli suhbat javobi va savol",
+  "recognized_speech": "o'quvchi aytgan aniq matn",
+  "uz_reply": "o'zbekcha javob (qisqa, aniq, o'zbek adabiy tilida)",
+  "de_reply": "nemischa javob va savol (${level} darajasida)",
   "mistakes": [
-    {
-      "wrong": "Xato qism",
-      "correct": "To'g'ri shakli",
-      "explanation": "O'zbek tilida qisqa tushuntirish"
-    }
+    { "wrong": "xato nemischa qism", "correct": "to'g'ri nemischa shakl", "explanation": "o'zbekcha qisqa tushuntirish" }
   ]
 }`;
-    } else {
-      prompt = `Siz o'zbek tilida tushuntiradigan professional nemis tili (telc / Goethe) Sprechen imtihon mutaxassisisiz.
-O'quvchining tanlangan darajasi: ${level}
-Imtihon turi: ${examType}
-Savol mavzusi: ${taskTitle}
-Imtihon savoli: ${taskPrompt}
-${text ? `O'quvchi yozgan matn: """${text}"""` : ""}
 
-MUHIM QOIDALAR:
-1. Agar audio yuborilgan bo'lsa, AUDIONI DIQQAT BILAN ESHITING va o'quvchi aynan nima deganini "recognized_speech" maydoniga aniq yozing.
-2. Javobni ${level} darajasi talablari bo'yicha baholang.
-3. Barcha izoh va tushuntirishlarni o'zbek tilida (lotin alifbosida) yozing.
-4. Quyidagi aniq JSON formatida javob qaytaring:
+      parts.push({ text: systemPrompt });
+      if (cleanText) {
+        parts.push({ text: `O'quvchi yozgan matn: "${cleanText}"` });
+      }
+      if (hasAudio) {
+        parts.push({
+          text: "Quyidagi audioni diqqat bilan eshit. Unda o'zbek yoki nemis tilida gapirilgan. So'zma-so'z aniq transkripsiya qil, hech narsa qo'shma:"
+        });
+        parts.push({
+          inlineData: {
+            mimeType: audioMime || "audio/webm",
+            data: audioBase64
+          }
+        });
+      }
+    } else {
+      // IMTIHON SAVOLLARI REJIMI
+      const examPrompt = `Sen telc va Goethe nemis tili imtihonchisi (Prüfer) hamda o'zbek tilida tushuntiruvchi ustozsan. Daraja: ${level}.
+Imtihon turi: ${examType}
+Mavzu: ${taskTitle}
+Imtihon savoli: ${taskPrompt}
+
+QOIDALAR:
+1. Audioda yoki matnda o'quvchi aytgan gapni hech narsa qo'shmasdan "recognized_speech" ga yoz.
+2. Javobni ${level} darajasi talablariga ko'ra bahola. Barcha tushuntirishlar o'zbek tilida, nemischa misollar esa sof nemis tilida bo'lsin.
+
+FAQAT JSON qaytar:
 {
-  "recognized_speech": "O'quvchi gapirgan (yoki yozgan) aniq nemischa gaplar",
+  "recognized_speech": "o'quvchining aniq gapi",
   "detected_level": "${level}",
-  "score": "Ball (masalan: 18/20 ball — A'lo)",
-  "overall_feedback": "O'zbek tilida 2-3 jumlalik umumiy baho va rag'bat",
-  "pronunciation_tip": "Talaffuz va urg'u bo'yicha o'zbekcha amaliy maslahat",
+  "score": "masalan: 13 / 15 ball",
+  "overall_feedback": "o'zbek tilida umumiy baho",
+  "pronunciation_tip": "o'zbek tilida talaffuz va ohang bo'yicha maslahat",
   "mistakes": [
-    {
-      "wrong": "Xato qism",
-      "correct": "To'g'ri shakli",
-      "explanation": "O'zbek tilida qisqa tushuntirish"
-    }
+    { "wrong": "xato", "correct": "to'g'ri", "explanation": "o'zbekcha izoh" }
   ],
   "useful_phrases": [
-    {
-      "phrase": "${level} darajasiga mos tayyor nemischa ibora",
-      "meaning": "O'zbekcha tarjimasi"
-    }
+    { "phrase": "nemischa tayanch ibora", "meaning": "o'zbekcha tarjimasi" }
   ],
-  "sample_answer": "${level} darajasiga mos tabiiy va to'liq nemischa namuna javob (3-5 gap)"
+  "sample_answer": "${level} darajasidagi mukammal nemischa namuna javob (3-5 gap)"
 }`;
-    }
 
-    const parts = [{ text: prompt }];
-    if (audioBase64) {
-      parts.push({
-        inlineData: {
-          mimeType: audioMime,
-          data: audioBase64
-        }
-      });
-    }
-
-    const models = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-3-flash-preview"
-    ];
-    let resultJson = null;
-    let lastError = "AI javob bermadi";
-
-    for (const model of models) {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 9500);
-
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: {
-                temperature: mode === "chat" ? 0.65 : 0.3,
-                responseMimeType: "application/json"
-              }
-            })
+      parts.push({ text: examPrompt });
+      if (cleanText) parts.push({ text: `O'quvchi javobi: "${cleanText}"` });
+      if (hasAudio) {
+        parts.push({
+          inlineData: {
+            mimeType: audioMime || "audio/webm",
+            data: audioBase64
           }
-        );
-        clearTimeout(timer);
-
-        const data = await resp.json();
-        if (!resp.ok) {
-          lastError = data?.error?.message || `HTTP ${resp.status}`;
-          continue;
-        }
-
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-        resultJson = JSON.parse(cleaned);
-        if (mode === "chat" && resultJson && (resultJson.de_reply || resultJson.uz_reply)) break;
-        if (mode !== "chat" && resultJson && resultJson.sample_answer) break;
-      } catch (e) {
-        lastError = e.name === "AbortError" ? "Server javobi kechikdi, qayta bosing" : e.message;
+        });
       }
     }
 
-    if (!resultJson) {
-      return res.status(502).json({ error: `Tahlil amalga oshmadi: ${lastError}` });
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const gResp = await fetch(geminiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+
+    const gData = await gResp.json();
+    if (!gResp.ok) {
+      throw new Error(gData?.error?.message || "Gemini API xatosi");
     }
 
-    return res.status(200).json(resultJson);
+    const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+    const parsed = JSON.parse(cleanedJson);
+
+    return res.status(200).json(parsed);
   } catch (err) {
-    return res.status(500).json({ error: err.message || "Server xatoligi" });
+    return res.status(500).json({ error: err.message || "Server xatosi" });
   }
 }
