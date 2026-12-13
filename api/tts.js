@@ -35,19 +35,22 @@ export default async function handler(req, res) {
   if (!text) return res.status(400).json({ error: "Matn bo'sh" });
   if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY topilmadi" });
 
+  // Nemischa uchun jonli suhbatdosh ohangi (robotdek o'qimasligi uchun)
   const langInstruction = lang === "uz"
-    ? "Read this Uzbek text aloud naturally and clearly with authentic Uzbek pronunciation. Only read the exact text:"
-    : "Read this German text aloud naturally and clearly with authentic native German pronunciation. Only read the exact text:";
+    ? "Speak this Uzbek sentence warmly, naturally, and expressively like a friendly Uzbek teacher. Do not translate or add words, only say:"
+    : "Speak this German sentence like a real, friendly native speaker from Germany in a natural everyday conversation — with authentic German melody, natural pauses, stress, and warmth (NOT robotic reading). Only say:";
+
+  // Nemischa uchun Aoede (tabiiy suhbat ohangi), o'zbekcha uchun Puck
+  const voiceName = lang === "uz" ? "Puck" : "Aoede";
 
   const models = [
-    "gemini-2.5-flash-preview-tts",
-    "gemini-2.5-pro-preview-tts"
+    "gemini-2.5-flash-preview-tts"
   ];
 
   for (const model of models) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 9000);
+      const timer = setTimeout(() => controller.abort(), 9500);
 
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -56,13 +59,13 @@ export default async function handler(req, res) {
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `${langInstruction}\n\n${text}` }] }],
+            contents: [{ parts: [{ text: `${langInstruction}\n"${text}"` }] }],
             generationConfig: {
               responseModalities: ["AUDIO"],
               speechConfig: {
                 voiceConfig: {
                   prebuiltVoiceConfig: {
-                    voiceName: "Charon"
+                    voiceName
                   }
                 }
               }
