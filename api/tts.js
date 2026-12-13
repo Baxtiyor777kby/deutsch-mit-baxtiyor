@@ -7,8 +7,12 @@ export default async function handler(req, res) {
   const text = String(req.query.text || "").trim().slice(0, 200);
   if (!text) return res.status(400).json({ error: "Matn bo'sh" });
 
+  // Faqat ruxsat etilgan tillar: nemischa (de) va o'zbekcha (uz)
+  const rawLang = String(req.query.lang || "de").toLowerCase().trim();
+  const lang = rawLang === "uz" ? "uz" : "de";
+
   try {
-    const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(text)}`;
+    const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(text)}`;
     const upstream = await fetch(url, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
