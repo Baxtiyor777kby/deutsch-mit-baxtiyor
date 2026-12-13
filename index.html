@@ -342,6 +342,37 @@
     }
     .btn-sm { padding: 6px 11px; font-size: 12px; width: auto; }
 
+    .mic-lang-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      background: var(--surface-2);
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+    .mic-lang-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .mic-lang-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mic-lang-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
     .mic-btn {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff;
@@ -917,9 +948,17 @@
           <div class="chat-box" id="sprChatHistoryBox"></div>
         </div>
 
+        <div class="mic-lang-row">
+          <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">🎙️ Gapirish tili:</span>
+          <div class="mic-lang-btns">
+            <button type="button" id="mic-lang-de" class="mic-lang-pill active" onclick="setMicLang('de')">🇩🇪 Nemischa</button>
+            <button type="button" id="mic-lang-uz" class="mic-lang-pill" onclick="setMicLang('uz')">🇺🇿 O‘zbekcha</button>
+          </div>
+        </div>
+
         <button type="button" id="sprMicBtn" class="btn mic-btn" onclick="toggleSprechenMic()">🎙️ Mikrofon bilan gapirish</button>
         <div id="sprMicStatus" style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-bottom:8px;">
-          Mikrofon tugmasini bosing — nemischa yoki o‘zbekcha gapiring, to‘xtatmaguningizcha yozadi!
+          Mikrofon tugmasini bosing — gapirganingiz to‘g‘ridan-to‘g‘ri AI ustozga yuboriladi!
         </div>
 
         <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin-bottom:7px; text-align:center;">
@@ -1860,6 +1899,7 @@
 
     // ==================== SPRECHEN AI (IMTIHON + ERKIN SUHBAT) ====================
     let sprMode = "exam";
+    let micLang = "de";
     let freeChatHistory = [
       {
         role: "ai",
@@ -1879,6 +1919,15 @@
     let recordedAudioMime = "audio/webm";
     const rewardedSprechen = new Set();
 
+    function setMicLang(lang) {
+      micLang = lang === "uz" ? "uz" : "de";
+      document.getElementById("mic-lang-de").classList.toggle("active", micLang === "de");
+      document.getElementById("mic-lang-uz").classList.toggle("active", micLang === "uz");
+      if (isRecording) {
+        stopAllRecording();
+      }
+    }
+
     function setSprechenMode(mode) {
       sprMode = mode;
       stopAllRecording();
@@ -1891,6 +1940,10 @@
       document.getElementById("sprResetChatBtn").style.display = mode === "chat" ? "inline-flex" : "none";
       document.getElementById("sprResultBox").style.display = "none";
       document.getElementById("sprErrorMsg").style.display = "none";
+
+      if (mode === "exam") {
+        setMicLang("de");
+      }
 
       document.getElementById("sprSubmitBtn").textContent =
         mode === "chat" ? "💬 Suhbatga yuborish" : "✨ AI Ustozga tekshirtirish";
@@ -1988,7 +2041,7 @@
 
     function speakMySprechen() {
       const txt = document.getElementById("sprInput").value.trim();
-      if (txt) speakWord(txt);
+      if (txt) speakWord(txt, micLang);
     }
 
     function clearSprechen() {
@@ -2034,15 +2087,22 @@
       btn.classList.add("recording");
       btn.textContent = "⏹️ Gapirib bo‘ldim (To‘xtatish)";
       statusEl.style.color = "var(--primary)";
-      statusEl.textContent = "Mikrofon yoqildi — nemischa yoki o‘zbekcha bemalol gapiring...";
+      statusEl.textContent = micLang === "uz"
+        ? "🇺🇿 O‘zbekcha mikrofon yoqildi — bemalol gapiring, AI ovozingizni eshitadi..."
+        : "🇩🇪 Nemischa mikrofon yoqildi — bemalol gapiring...";
 
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioChunks = [];
-          const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
-          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-          recordedAudioMime = mediaRecorder.mimeType || "audio/webm";
+          const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? "audio/webm;codecs=opus"
+            : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+          const recOpts = mimeType
+            ? { mimeType, audioBitsPerSecond: 24000 }
+            : { audioBitsPerSecond: 24000 };
+          mediaRecorder = new MediaRecorder(stream, recOpts);
+          recordedAudioMime = (mediaRecorder.mimeType || "audio/webm").split(";")[0];
 
           mediaRecorder.ondataavailable = (e) => {
             if (e.data && e.data.size > 0) audioChunks.push(e.data);
@@ -2073,7 +2133,7 @@
       if (SpeechRec) {
         baseTranscript = document.getElementById("sprInput").value.trim();
         recognition = new SpeechRec();
-        recognition.lang = "de-DE";
+        recognition.lang = micLang === "uz" ? "uz-UZ" : "de-DE";
         recognition.continuous = true;
         recognition.interimResults = true;
 
@@ -2121,15 +2181,16 @@
     async function runSprechenCheck() {
       if (isRecording) {
         stopAllRecording();
-        await new Promise(r => setTimeout(r, 350));
+        await new Promise(r => setTimeout(r, 400));
       }
 
-      const text = document.getElementById("sprInput").value.trim();
+      const typedOrRecText = document.getElementById("sprInput").value.trim();
+      const textToSend = (micLang === "uz" && recordedAudioBase64) ? "" : typedOrRecText;
       const errBox = document.getElementById("sprErrorMsg");
       const resBox = document.getElementById("sprResultBox");
       const btn = document.getElementById("sprSubmitBtn");
 
-      if (!text && !recordedAudioBase64) {
+      if (!typedOrRecText && !recordedAudioBase64) {
         errBox.textContent = "Iltimos, avval mikrofonga gapiring yoki javobingizni yozing.";
         errBox.style.display = "block";
         return;
@@ -2151,7 +2212,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               mode: "chat",
-              text,
+              text: textToSend,
               audioBase64: recordedAudioBase64,
               audioMime: recordedAudioMime,
               level: state.level,
@@ -2164,7 +2225,7 @@
             throw new Error(data.error || "Javob olinmadi. Qayta urinib ko‘ring.");
           }
 
-          const userSaid = (data.recognized_speech || text || "🎙️ Ovozli xabar").trim();
+          const userSaid = (data.recognized_speech || typedOrRecText || "🎙️ Ovozli xabar").trim();
           freeChatHistory.push({ role: "user", text: userSaid });
           freeChatHistory.push({
             role: "ai",
@@ -2204,7 +2265,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mode: "exam",
-            text,
+            text: typedOrRecText,
             audioBase64: recordedAudioBase64,
             audioMime: recordedAudioMime,
             level: state.level,
@@ -2223,7 +2284,7 @@
           document.getElementById("sprRecognizedText").textContent = data.recognized_speech;
           document.getElementById("sprInput").value = data.recognized_speech;
         } else {
-          document.getElementById("sprRecognizedText").textContent = text;
+          document.getElementById("sprRecognizedText").textContent = typedOrRecText;
         }
 
         document.getElementById("sprResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
@@ -2263,7 +2324,7 @@
         document.getElementById("sprSampleText").textContent = data.sample_answer;
         resBox.style.display = "block";
 
-        const basis = (data.recognized_speech || text || "audio").slice(0, 50).toLowerCase();
+        const basis = (data.recognized_speech || typedOrRecText || "audio").slice(0, 50).toLowerCase();
         const rKey = `spr:${state.level}:${basis}`;
         if (!rewardedSprechen.has(rKey)) {
           rewardedSprechen.add(rKey);
