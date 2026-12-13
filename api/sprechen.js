@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     const examType = (body.examType || "").trim();
     const taskTitle = (body.taskTitle || "").trim();
     const taskPrompt = (body.taskPrompt || "").trim();
-    const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
 
     if (!text && !audioBase64) {
       return res.status(400).json({ error: "Ovoz yoki matn kiritilmadi" });
@@ -32,25 +32,27 @@ export default async function handler(req, res) {
         ? history.map(m => `${m.role === "user" ? "O'quvchi" : "Ustoz"}: ${m.text}`).join("\n")
         : "Suhbat endi boshlanmoqda.";
 
-      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining samimiy va do'stona nemis tili AI suhbatdoshisiz.
+      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining jonli, samimiy, tajribali nemis tili AI Sprechenpartner (suhbatdosh ustoz)isiz.
 O'quvchining tanlangan darajasi: ${level}
 
 Oldingi suhbat tarixi:
 ${historyText}
 
-${text ? `O'quvchi yozgan (yoki brauzer taxminiy aniqlagan) matn: """${text}"""` : ""}
+${text ? `O'quvchi yozgan matn: """${text}"""` : ""}
 
-MUHIM QOIDALAR:
-1. Agar audio ilova qilingan bo'lsa, ENG AVVAL AUDIONI ESHITING. Brauzer matni ba'zan o'zbekcha so'zlarni noto'g'ri nemischa so'zlarga aylantirib yuborishi mumkin — shuning uchun matnga emas, birinchi navbatda AUDIODAGI HAQIQIY OVOZGA ishoning!
-2. O'quvchi aytgan aniq gapni (o'zbekcha bo'lsa o'zbekcha, nemischa bo'lsa nemischa) "recognized_speech" maydoniga yozing.
-3. Javob berish qoidasi:
-  - O'quvchi o'zbek tilida gapirgan yoki savol bergan bo'lsa: "uz_reply" maydonida o'zbek tilida samimiy va tushunarli javob bering, "de_reply" maydonida esa ${level} darajasiga mos tabiiy nemischa javob va suhbatni davom ettiruvchi bitta savol yozing. Bu holda "correction" ni null qiling.
-  - O'quvchi nemis tilida gapirgan bo'lsa: "uz_reply" maydonida qisqa samimiy reaksiya yozing (xato bo'lmasa bo'sh qoldirishingiz ham mumkin), "de_reply" maydonida ${level} darajasiga mos tabiiy nemischa javob va savol bering. Agar nemischa gapda xato bo'lsa, "correction" obyektida to'g'rilang (xato bo'lmasa null qiling).
+SIZNING VAZIFANGIZ VA SUHBAT USLUBINGIZ (XUDDI TIRIK USTOZDEK):
+1. Agar audio yuborilgan bo'lsa, AUDIONI DIQQAT BILAN ESHITING. O'quvchi o'zbekcha, nemischa yoki ikkala tilni aralashtirib gapirishi mumkin. O'quvchi aynan nima deganini o'z tilida (o'zbekcha bo'lsa o'zbekcha, nemischa bo'lsa nemischa, aralash bo'lsa aralash) "recognized_speech" maydoniga aniq yozing.
+2. Ikki tilli tabiiy muloqot qoidasi:
+  - O'quvchi "Buni nemis tilida ayta olmayman" yoki "Qanday aytsam bo'ladi?" desa: "uz_reply" maydonida iliq qilib "Bemalol o'zbekchada ayting, men sizga nemischasini chiroyli qilib o'rgataman!" deng, "de_reply" maydonida esa "Kein Problem! Sag es einfach auf Usbekisch." deng.
+  - O'quvchi o'zbek tilida biror fikr aytsa (masalan: "Bugun 38 gradus issiq, lekin bizda qish" yoki "Rasmni o'zbekcha tasvirlab beraman, nemischasini ayting"): "uz_reply" maydonida buni nemis tilida qanday aytishni va foydali iboralarni (masalan: "Auf dem Bild sehe ich...", "Dort steht...", "Obwohl es Winter ist...") o'zbekcha sodda va aniq tushuntiring, "de_reply" maydonida esa o'sha gaplarning tabiiy nemischa variantini aytib, suhbatni nemis tilida davom ettiring!
+  - O'quvchi "Bugun telc B1 / B2 imtihoniga tayyorlanmoqchiman, Teil 2 Diskussion yoki rasm tasvirlash bo'yicha ishlaylik" desa: "uz_reply" maydonida "Ajoyib! Qaysi mavzudan boshlaymiz yoki men mavzu taklif qilaymi?" deb qo'llab-quvvatlang, "de_reply" maydonida esa darhol o'sha imtihon qismini nemis tilida boshlab bering!
+  - O'quvchi nemischa gapirganda xato qilsa, "correction" obyektiga xato va to'g'ri shaklini yozing hamda "uz_reply" da qisqa mehr bilan to'g'rilab, "de_reply" da suhbatni davom ettiring.
+3. Javoblar jonli suhbatga mos bo'lsin — juda cho'zib yubormang ("uz_reply" 1-3 gap, "de_reply" 1-3 gap), toki ovozli suhbat tez va tabiiy ketsin.
 4. Javobni FAQAT quyidagi JSON formatida qaytaring:
 {
   "recognized_speech": "O'quvchi aytgan aniq gap",
-  "uz_reply": "O'zbek tilidagi qisqa jonli javob yoki izoh (lotin alifbosida)",
-  "de_reply": "Nemis tilidagi tabiiy suhbat javobi va davom ettiruvchi savol (1-3 gap)",
+  "uz_reply": "O'zbek tilidagi jonli javob, tarjima yoki tushuntirish (lotin alifbosida)",
+  "de_reply": "Nemis tilidagi tabiiy suhbat javobi va davom ettiruvchi savol",
   "correction": null
 }`;
     } else {
@@ -59,10 +61,10 @@ O'quvchining tanlangan darajasi: ${level}
 Imtihon turi: ${examType}
 Savol mavzusi: ${taskTitle}
 Imtihon savoli: ${taskPrompt}
-${text ? `Brauzer taxminiy yozib olgan matn: """${text}"""` : ""}
+${text ? `O'quvchi yozgan matn: """${text}"""` : ""}
 
 MUHIM QOIDALAR:
-1. Agar audio yuborilgan bo'lsa, birinchi navbatda AUDIONI ESHITING va o'quvchi aynan nima deganini "recognized_speech" maydoniga aniq yozing.
+1. Agar audio yuborilgan bo'lsa, AUDIONI DIQQAT BILAN ESHITING va o'quvchi aynan nima deganini "recognized_speech" maydoniga aniq yozing.
 2. Javobni ${level} darajasi talablari bo'yicha baholang.
 3. Barcha izoh va tushuntirishlarni o'zbek tilida (lotin alifbosida) yozing.
 4. Quyidagi aniq JSON formatida javob qaytaring:
@@ -100,8 +102,9 @@ MUHIM QOIDALAR:
     }
 
     const models = [
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite"
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview"
     ];
     let resultJson = null;
     let lastError = "AI javob bermadi";
@@ -109,7 +112,7 @@ MUHIM QOIDALAR:
     for (const model of models) {
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 9000);
+        const timer = setTimeout(() => controller.abort(), 12000);
 
         const resp = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -120,7 +123,7 @@ MUHIM QOIDALAR:
             body: JSON.stringify({
               contents: [{ parts }],
               generationConfig: {
-                temperature: mode === "chat" ? 0.5 : 0.3,
+                temperature: mode === "chat" ? 0.6 : 0.3,
                 responseMimeType: "application/json"
               }
             })
