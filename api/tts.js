@@ -12,14 +12,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Matn bo'sh" });
   }
 
-  // 1-USUL: Sof O'zbek (MadinaNeural) va Nemis (KatjaNeural) neyron ovozlari
   try {
     const audioBuffer = await synthesizeEdgeTTS(text, lang);
     res.setHeader("Content-Type", "audio/mpeg");
     res.setHeader("Cache-Control", "public, max-age=86400");
     return res.status(200).send(audioBuffer);
   } catch (edgeErr) {
-    // 2-USUL (zaxira): Google TTS
     try {
       const tl = lang === "uz" ? "uz" : "de";
       const gUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(text)}`;
@@ -53,9 +51,10 @@ async function synthesizeEdgeTTS(text, lang) {
   const connId = crypto.randomBytes(16).toString("hex");
   const url = `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${trustedClientToken}&ConnectionId=${connId}`;
 
-  const voice = lang === "uz" ? "uz-UZ-MadinaNeural" : "de-DE-KatjaNeural";
+  // Videodagidek tirik erkak ustoz ovozi: O'zbek (SardorNeural) va Nemis (ConradNeural)
+  const voice = lang === "uz" ? "uz-UZ-SardorNeural" : "de-DE-ConradNeural";
   const xmlLang = lang === "uz" ? "uz-UZ" : "de-DE";
-  const rate = lang === "uz" ? "+0%" : "-4%";
+  const rate = lang === "uz" ? "+4%" : "-2%";
 
   return new Promise((resolve, reject) => {
     const ws = new WebSocketImpl(url, {
