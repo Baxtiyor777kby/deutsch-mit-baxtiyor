@@ -24,36 +24,43 @@ function pcmToWavBuffer(pcmBase64, sampleRate = 24000) {
   return Buffer.concat([header, pcmBuf]);
 }
 
+async function fetchFallbackMp3(text, lang) {
+  const tl = lang === "uz" ? "tr" : "de"; // o'zbekcha uchun eng yaqin fonetik fallback, nemischa uchun sof de
+  const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(text.slice(0, 200))}`;
+  const resp = await fetch(url, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36"
+    }
+  });
+  if (!resp.ok) return null;
+  const arr = await resp.arrayBuffer();
+  return Buffer.from(arr);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.method === "OPTIONS") return res.status(200).end();
 
   const apiKey = process.env.GEMINI_API_KEY;
-  const text = String(req.query.text || "").trim().slice(0, 600);
+  const text = String(req.query.text || "").trim().slice(0, 500);
   const lang = req.query.lang === "uz" ? "uz" : "de";
 
   if (!text) return res.status(400).json({ error: "Matn bo'sh" });
-  if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY topilmadi" });
 
-  // Nemischa uchun jonli suhbatdosh ohangi (robotdek o'qimasligi uchun)
-  const langInstruction = lang === "uz"
-    ? "Speak this Uzbek sentence warmly, naturally, and expressively like a friendly Uzbek teacher. Do not translate or add words, only say:"
-    : "Speak this German sentence like a real, friendly native speaker from Germany in a natural everyday conversation — with authentic German melody, natural pauses, stress, and warmth (NOT robotic reading). Only say:";
+  // 1. Gemini Native Neural Voice (eng tabiiy nemis/o'zbek ovozi)
+  if (apiKey) {
+    const langInstruction = lang === "uz"
+      ? "Speak this Uzbek sentence warmly and clearly like a friendly Uzbek teacher. Only say:"
+      : "Speak this German sentence naturally like a native speaker from Germany in everyday conversation. Only say:";
 
-  // Nemischa uchun Aoede (tabiiy suhbat ohangi), o'zbekcha uchun Puck
-  const voiceName = lang === "uz" ? "Puck" : "Aoede";
+    const voiceName = lang === "uz" ? "Puck" : "Aoede";
 
-  const models = [
-    "gemini-2.5-flash-preview-tts"
-  ];
-
-  for (const model of models) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 9500);
+      const timer = setTimeout(() => controller.abort(), 7500);
 
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -64,9 +71,7 @@ export default async function handler(req, res) {
               responseModalities: ["AUDIO"],
               speechConfig: {
                 voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName
-                  }
+                  prebuiltVoiceConfig: { voiceName }
                 }
               }
             }
@@ -75,27 +80,38 @@ export default async function handler(req, res) {
       );
       clearTimeout(timer);
 
-      if (!resp.ok) continue;
-      const data = await resp.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      for (const p of parts) {
-        if (p?.inlineData?.data) {
-          const mime = p.inlineData.mimeType || "audio/L16;rate=24000";
-          if (mime.includes("L16") || mime.includes("pcm")) {
-            const rateMatch = mime.match(/rate=(\d+)/);
-            const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-            const wavBuf = pcmToWavBuffer(p.inlineData.data, rate);
-            res.setHeader("Content-Type", "audio/wav");
+      if (resp.ok) {
+        const data = await resp.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        for (const p of parts) {
+          if (p?.inlineData?.data) {
+            const mime = p.inlineData.mimeType || "audio/L16;rate=24000";
+            if (mime.includes("L16") || mime.includes("pcm")) {
+              const rateMatch = mime.match(/rate=(\d+)/);
+              const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const wavBuf = pcmToWavBuffer(p.inlineData.data, rate);
+              res.setHeader("Content-Type", "audio/wav");
+              res.setHeader("Cache-Control", "public, max-age=86400");
+              return res.status(200).send(wavBuf);
+            }
+            res.setHeader("Content-Type", mime);
             res.setHeader("Cache-Control", "public, max-age=86400");
-            return res.status(200).send(wavBuf);
+            return res.status(200).send(Buffer.from(p.inlineData.data, "base64"));
           }
-          res.setHeader("Content-Type", mime);
-          res.setHeader("Cache-Control", "public, max-age=86400");
-          return res.status(200).send(Buffer.from(p.inlineData.data, "base64"));
         }
       }
     } catch (e) {}
   }
+
+  // 2. Zaxira MP3 ovoz (hech qachon jim qolmasligi uchun)
+  try {
+    const mp3Buf = await fetchFallbackMp3(text, lang);
+    if (mp3Buf && mp3Buf.length > 100) {
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.status(200).send(mp3Buf);
+    }
+  } catch (e) {}
 
   return res.status(502).json({ error: "Ovoz yaratib bo'lmadi" });
 }
