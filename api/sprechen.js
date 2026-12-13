@@ -11,11 +11,11 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const mode = (body.mode || "exam").trim();
+    const mode = (body.mode || "chat").trim();
     const text = (body.text || "").trim();
     const audioBase64 = (body.audioBase64 || "").trim();
     const audioMime = (body.audioMime || "audio/webm").trim();
-    const level = (body.level || "A1").trim();
+    const level = (body.level || "B1").trim();
     const examType = (body.examType || "").trim();
     const taskTitle = (body.taskTitle || "").trim();
     const taskPrompt = (body.taskPrompt || "").trim();
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
         ? history.map(m => `${m.role === "user" ? "O'quvchi" : "Ustoz"}: ${m.text}`).join("\n")
         : "Suhbat endi boshlanmoqda.";
 
-      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining jonli, samimiy, tajribali nemis tili AI Sprechenpartner (suhbatdosh ustoz)isiz.
+      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining jonli, samimiy, hazilkash va tajribali nemis tili Sprechenpartner (suhbatdosh ustoz)isiz.
 O'quvchining tanlangan darajasi: ${level}
 
 Oldingi suhbat tarixi:
@@ -40,20 +40,33 @@ ${historyText}
 
 ${text ? `O'quvchi yozgan matn: """${text}"""` : ""}
 
-SIZNING VAZIFANGIZ VA SUHBAT USLUBINGIZ (XUDDI TIRIK USTOZDEK):
-1. Agar audio yuborilgan bo'lsa, AUDIONI DIQQAT BILAN ESHITING. O'quvchi o'zbekcha, nemischa yoki ikkala tilni aralashtirib gapirishi mumkin. O'quvchi aynan nima deganini o'z tilida (o'zbekcha bo'lsa o'zbekcha, nemischa bo'lsa nemischa, aralash bo'lsa aralash) "recognized_speech" maydoniga aniq yozing.
-2. Ikki tilli tabiiy muloqot qoidasi:
-  - O'quvchi "Buni nemis tilida ayta olmayman" yoki "Qanday aytsam bo'ladi?" desa: "uz_reply" maydonida iliq qilib "Bemalol o'zbekchada ayting, men sizga nemischasini chiroyli qilib o'rgataman!" deng, "de_reply" maydonida esa "Kein Problem! Sag es einfach auf Usbekisch." deng.
-  - O'quvchi o'zbek tilida biror fikr aytsa (masalan: "Bugun 38 gradus issiq, lekin bizda qish" yoki "Rasmni o'zbekcha tasvirlab beraman, nemischasini ayting"): "uz_reply" maydonida buni nemis tilida qanday aytishni va foydali iboralarni (masalan: "Auf dem Bild sehe ich...", "Dort steht...", "Obwohl es Winter ist...") o'zbekcha sodda va aniq tushuntiring, "de_reply" maydonida esa o'sha gaplarning tabiiy nemischa variantini aytib, suhbatni nemis tilida davom ettiring!
-  - O'quvchi "Bugun telc B1 / B2 imtihoniga tayyorlanmoqchiman, Teil 2 Diskussion yoki rasm tasvirlash bo'yicha ishlaylik" desa: "uz_reply" maydonida "Ajoyib! Qaysi mavzudan boshlaymiz yoki men mavzu taklif qilaymi?" deb qo'llab-quvvatlang, "de_reply" maydonida esa darhol o'sha imtihon qismini nemis tilida boshlab bering!
-  - O'quvchi nemischa gapirganda xato qilsa, "correction" obyektiga xato va to'g'ri shaklini yozing hamda "uz_reply" da qisqa mehr bilan to'g'rilab, "de_reply" da suhbatni davom ettiring.
-3. Javoblar jonli suhbatga mos bo'lsin — juda cho'zib yubormang ("uz_reply" 1-3 gap, "de_reply" 1-3 gap), toki ovozli suhbat tez va tabiiy ketsin.
-4. Javobni FAQAT quyidagi JSON formatida qaytaring:
+MUHIM QOIDALAR (VIDEODAGI KABI JONLI SUHBAT):
+1. AUDIONI ESHITISH: O'quvchi o'zbek tilida ("Tayl bir haqida gaplashamiz", "Buni nemischa ayta olmayman", "Rasmni o'zbekcha tasvirlayman"), nemis tilida yoki ikkalasini aralashtirib gapirishi mumkin. O'quvchi aynan nima deganini o'z tilida (o'zbekcha bo'lsa o'zbek tilida lotin alifbosida, nemischa bo'lsa nemis tilida) "recognized_speech" maydoniga aniq yozing. O'zbekcha gapni hech qachon rus tiliga o'girib yubormang!
+2. XATOLARNI TUZATISH (agar o'quvchi nemischa gapirib xato qilsa):
+   - "mistakes" massiviga xato qilingan joylarni yozing (masalan: {"wrong": "der Mädchen", "correct": "das Mädchen", "explanation": "Qiz bolaga 'der' emas, 'das' ishlatamiz."}). Xato bo'lmasa bo'sh massiv [] qoldiring.
+   - "uz_reply" da samimiy, tabiiy o'zbek tilida reaksiya bering (masalan: "Voy-bo', 'der Mädchen'? Qiz bolaga 'das' ishlatamiz-da!").
+3. O'ZBEKCHA SAVOL YOKI MAVZU TANLASH:
+   - Agar o'quvchi "Buni nemischa ayta olmayman" desa, "uz_reply" da "Bemalol o'zbekchada ayting, men sizga nemischasini o'rgataman!" deng, "de_reply" da "Kein Problem! Sag es einfach auf Usbekisch." deng.
+   - Agar o'quvchi "Bugun telc Teil 1 / Teil 2 Diskussion / rasm tasvirlash bo'yicha gaplashamiz" desa, "uz_reply" da o'zbek tilida qisqa javob bering va "de_reply" da darhol o'sha qismni nemis tilida boshlab bering!
+   - Agar o'quvchi "Rasmni o'zbekcha tasvirlayman, nemischasini qanday aytaman?" desa, "uz_reply" da "Boshida 'Auf dem Bild sehe ich...' yoki 'Dort steht...' deb boshlashingiz mumkin" deb tushuntiring va "de_reply" da misol gap ayting.
+4. OVOZLI O'QISH UCHUN TARTIB ("speech_segments"):
+   - Javobingizni o'zbekcha va nemischa qismlarga ajratib "speech_segments" massiviga ham joylang (har bir elementda "lang": "uz" yoki "de", va "text": "..."). Shunda ovozli o'qishda o'zbekcha gaplar o'zbek ovozida, nemischa gaplar nemis ovozida tabiiy o'qiladi!
+5. Javobni FAQAT quyidagi JSON formatida qaytaring:
 {
   "recognized_speech": "O'quvchi aytgan aniq gap",
-  "uz_reply": "O'zbek tilidagi jonli javob, tarjima yoki tushuntirish (lotin alifbosida)",
-  "de_reply": "Nemis tilidagi tabiiy suhbat javobi va davom ettiruvchi savol",
-  "correction": null
+  "uz_reply": "O'zbek tilidagi jonli javob va izoh (lotin alifbosida)",
+  "de_reply": "Nemis tilidagi tabiiy suhbat javobi va savol",
+  "mistakes": [
+    {
+      "wrong": "Xato qism",
+      "correct": "To'g'ri shakli",
+      "explanation": "O'zbek tilida qisqa tushuntirish"
+    }
+  ],
+  "speech_segments": [
+    { "lang": "uz", "text": "O'zbekcha qism" },
+    { "lang": "de", "text": "Nemischa qism" }
+  ]
 }`;
     } else {
       prompt = `Siz o'zbek tilida tushuntiradigan professional nemis tili (telc / Goethe) Sprechen imtihon mutaxassisisiz.
@@ -112,7 +125,7 @@ MUHIM QOIDALAR:
     for (const model of models) {
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
+        const timer = setTimeout(() => controller.abort(), 14000);
 
         const resp = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
