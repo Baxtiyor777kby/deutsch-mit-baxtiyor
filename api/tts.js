@@ -1,152 +1,98 @@
-import crypto from "crypto";
+function pcmToWavBuffer(pcmBase64, sampleRate = 24000) {
+  const pcmBuf = Buffer.from(pcmBase64, "base64");
+  const numChannels = 1;
+  const bitsPerSample = 16;
+  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+  const blockAlign = (numChannels * bitsPerSample) / 8;
+  const dataSize = pcmBuf.length;
 
-const TRUSTED_CLIENT_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
-const CHROMIUM_FULL_VERSION = "130.0.2849.68";
-const CHROMIUM_MAJOR_VERSION = "130";
-const SEC_MS_GEC_VERSION = `1-${CHROMIUM_FULL_VERSION}`;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + dataSize, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(numChannels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(dataSize, 40);
 
-function generateSecMsGec() {
-  const ticks = BigInt(Math.floor(Date.now() / 1000) + 11644473600) * 10000000n;
-  const roundedTicks = ticks - (ticks % 3000000000n);
-  const strToHash = `${roundedTicks}${TRUSTED_CLIENT_TOKEN}`;
-  return crypto.createHash("sha256").update(strToHash, "ascii").digest("hex").toUpperCase();
-}
-
-function escapeXml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-function synthesizeEdgeTts(text, lang) {
-  return new Promise((resolve, reject) => {
-    const WebSocketImpl = globalThis.WebSocket;
-    if (!WebSocketImpl) {
-      return reject(new Error("WebSocket mavjud emas"));
-    }
-
-    const voice = lang === "uz" ? "uz-UZ-SardorNeural" : "de-DE-ConradNeural";
-    const xmlLang = lang === "uz" ? "uz-UZ" : "de-DE";
-    const rate = lang === "uz" ? "+4%" : "-4%";
-
-    const reqId = crypto.randomUUID().replace(/-/g, "");
-    const secMsGec = generateSecMsGec();
-    const wsUrl =
-      `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1` +
-      `?TrustedClientToken=${TRUSTED_CLIENT_TOKEN}` +
-      `&Sec-MS-GEC=${secMsGec}` +
-      `&Sec-MS-GEC-Version=${SEC_MS_GEC_VERSION}` +
-      `&ConnectionId=${reqId}`;
-
-    const ws = new WebSocketImpl(wsUrl);
-    ws.binaryType = "arraybuffer";
-    const audioChunks = [];
-    let settled = false;
-
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        try { ws.close(); } catch (e) {}
-        reject(new Error("TTS timeout"));
-      }
-    }, 9000);
-
-    ws.onopen = () => {
-      const configMsg =
-        `X-Timestamp:${new Date().toISOString()}\r\n` +
-        `Content-Type:application/json; charset=utf-8\r\n` +
-        `Path:speech.config\r\n\r\n` +
-        JSON.stringify({
-          context: {
-            synthesis: {
-              audio: {
-                metadataoptions: { sentenceBoundaryEnabled: "false", wordBoundaryEnabled: "false" },
-                outputFormat: "audio-24khz-48kbitrate-mono-mp3"
-              }
-            }
-          }
-        });
-      ws.send(configMsg);
-
-      const ssml =
-        `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${xmlLang}'>` +
-        `<voice name='${voice}'><prosody pitch='+0Hz' rate='${rate}'>${escapeXml(text)}</prosody></voice>` +
-        `</speak>`;
-
-      const ssmlMsg =
-        `X-RequestId:${reqId}\r\n` +
-        `Content-Type:application/ssml+xml\r\n` +
-        `X-Timestamp:${new Date().toISOString()}\r\n` +
-        `Path:ssml\r\n\r\n` +
-        ssml;
-      ws.send(ssmlMsg);
-    };
-
-    ws.onmessage = (event) => {
-      if (typeof event.data === "string") {
-        if (event.data.includes("Path:turn.end")) {
-          clearTimeout(timer);
-          settled = true;
-          try { ws.close(); } catch (e) {}
-          resolve(Buffer.concat(audioChunks));
-        }
-      } else if (event.data instanceof ArrayBuffer) {
-        const buf = Buffer.from(event.data);
-        if (buf.length > 2) {
-          const headerLen = buf.readUInt16BE(0);
-          const audioData = buf.subarray(2 + headerLen);
-          if (audioData.length > 0) audioChunks.push(audioData);
-        }
-      }
-    };
-
-    ws.onerror = () => {
-      if (!settled) {
-        clearTimeout(timer);
-        settled = true;
-        reject(new Error("Edge TTS ulanish xatosi"));
-      }
-    };
-
-    ws.onclose = () => {
-      if (!settled) {
-        clearTimeout(timer);
-        settled = true;
-        if (audioChunks.length > 0) resolve(Buffer.concat(audioChunks));
-        else reject(new Error("Audio olinmadi"));
-      }
-    };
-  });
+  return Buffer.concat([header, pcmBuf]);
 }
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.method === "OPTIONS") return res.status(200).end();
 
-  const text = String(req.query.text || "").trim().slice(0, 400);
+  const apiKey = process.env.GEMINI_API_KEY;
+  const text = String(req.query.text || "").trim().slice(0, 600);
   const lang = req.query.lang === "uz" ? "uz" : "de";
 
   if (!text) return res.status(400).json({ error: "Matn bo'sh" });
+  if (!apiKey) return res.status(500).json({ error: "GEMINI_API_KEY topilmadi" });
 
-  try {
-    const mp3Buffer = await synthesizeEdgeTts(text, lang);
-    res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Cache-Control", "public, max-age=86400");
-    return res.status(200).send(mp3Buffer);
-  } catch (err) {
-    // Zaxira sifatida Google TTS
+  const langInstruction = lang === "uz"
+    ? "Read this Uzbek text aloud naturally and clearly with authentic Uzbek pronunciation. Only read the exact text:"
+    : "Read this German text aloud naturally and clearly with authentic native German pronunciation. Only read the exact text:";
+
+  const models = [
+    "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-pro-preview-tts"
+  ];
+
+  for (const model of models) {
     try {
-      const gUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(text)}`;
-      const gResp = await fetch(gUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
-      if (gResp.ok) {
-        const arrBuf = await gResp.arrayBuffer();
-        res.setHeader("Content-Type", "audio/mpeg");
-        return res.status(200).send(Buffer.from(arrBuf));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${langInstruction}\n\n${text}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: "Charon"
+                  }
+                }
+              }
+            }
+          })
+        }
+      );
+      clearTimeout(timer);
+
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      for (const p of parts) {
+        if (p?.inlineData?.data) {
+          const mime = p.inlineData.mimeType || "audio/L16;rate=24000";
+          if (mime.includes("L16") || mime.includes("pcm")) {
+            const rateMatch = mime.match(/rate=(\d+)/);
+            const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            const wavBuf = pcmToWavBuffer(p.inlineData.data, rate);
+            res.setHeader("Content-Type", "audio/wav");
+            res.setHeader("Cache-Control", "public, max-age=86400");
+            return res.status(200).send(wavBuf);
+          }
+          res.setHeader("Content-Type", mime);
+          res.setHeader("Cache-Control", "public, max-age=86400");
+          return res.status(200).send(Buffer.from(p.inlineData.data, "base64"));
+        }
       }
     } catch (e) {}
-    return res.status(502).json({ error: err.message });
   }
+
+  return res.status(502).json({ error: "Ovoz yaratib bo'lmadi" });
 }
