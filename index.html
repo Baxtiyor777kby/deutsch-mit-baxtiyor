@@ -342,39 +342,53 @@
     }
     .btn-sm { padding: 6px 11px; font-size: 12px; width: auto; }
 
-    .mic-btn {
+    /* Videodagi kabi katta dumaloq mikrofon tugmasi */
+    .voice-orb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+    .voice-orb-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+      transition: transform 0.18s, background 0.2s;
+    }
+    .voice-orb-btn:active { transform: scale(0.93); }
+    .voice-orb-btn.recording {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #fff;
-      font-size: 14px;
-      padding: 13px 14px;
-      margin-bottom: 8px;
+      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.22);
+      animation: pulseOrb 1.3s infinite;
     }
-    .mic-btn.recording {
-      background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-      animation: pulseRec 1.2s infinite;
+    .voice-orb-btn.speaking {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.22);
     }
-    .mic-btn.thinking {
-      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    .voice-orb-btn.thinking {
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
     }
-    @keyframes pulseRec {
-      0% { opacity: 1; }
-      50% { opacity: 0.72; }
-      100% { opacity: 1; }
+    @keyframes pulseOrb {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
-
-    .live-meter-wrap {
-      height: 6px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
-      display: none;
-    }
-    .live-meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #10b981, #3b82f6);
-      transition: width 0.08s linear;
+    .voice-orb-label {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
     }
 
     .redemittel-pill {
@@ -401,14 +415,14 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .chat-msg {
-      max-width: 88%;
+      max-width: 90%;
       padding: 10px 12px;
       border-radius: 13px;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.48;
       word-break: break-word;
     }
     .chat-msg.user {
@@ -443,7 +457,7 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -908,13 +922,13 @@
 
       <div id="practice-sprechen" class="card">
         <div class="section-title">
-          <span>🗣️ Sprechen AI (<span class="dyn-lvl">A1</span>)</span>
+          <span>🗣️ Sprechenpartner (<span class="dyn-lvl">A1</span>)</span>
           <button id="sprNextExamBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="nextSprechenTask()">Keyingi savol →</button>
           <button id="sprResetChatBtn" class="btn btn-outline btn-sm" onclick="resetFreeChat()">🔄 Yangi suhbat</button>
         </div>
 
         <div class="seg-tabs" style="margin-bottom:10px;">
-          <button class="seg-tab active" id="spr-mode-chat" onclick="setSprechenMode('chat')">📞 Sprechenpartner (Jonli)</button>
+          <button class="seg-tab active" id="spr-mode-chat" onclick="setSprechenMode('chat')">🎙️ Sprechenpartner</button>
           <button class="seg-tab" id="spr-mode-exam" onclick="setSprechenMode('exam')">📋 Imtihon savollari</button>
         </div>
 
@@ -935,19 +949,17 @@
           </div>
         </div>
 
-        <button type="button" id="sprMicBtn" class="btn mic-btn" onclick="toggleSprechenMic()">📞 Jonli suhbatni boshlash</button>
-        <div id="liveMeterWrap" class="live-meter-wrap">
-          <div id="liveMeterFill" class="live-meter-fill"></div>
-        </div>
-        <div id="sprMicStatus" style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-bottom:8px;">
-          Bir marta bosing — gapirib bo‘lishingiz bilan AI ustoz avtomatik javob beradi va suhbat davom etadi!
+        <!-- Videodagidek: Tugmani bosib gapini oxirigacha bo'linmasdan gapirish -->
+        <div class="voice-orb-wrap">
+          <button type="button" id="sprOrbBtn" class="voice-orb-btn" onclick="handleVoiceOrbClick()">🎙️</button>
+          <div id="sprOrbLabel" class="voice-orb-label">Javob berish uchun bosing</div>
         </div>
 
-        <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin-bottom:7px; text-align:center;">
+        <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin:6px 0; text-align:center;">
           🎧 Ovoz yozib olindi! Tekshirtirish tugmasini bosing.
         </div>
 
-        <textarea id="sprInput" class="tr-textarea" style="min-height:68px;" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); runSprechenCheck();}" placeholder="Yoki shu yerga o‘zbekcha / nemischa yozib yuboring..."></textarea>
+        <textarea id="sprInput" class="tr-textarea" style="min-height:60px; margin-top:6px;" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); runSprechenCheck();}" placeholder="Yoki shu yerga o‘zbekcha / nemischa yozib yuboring..."></textarea>
 
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0 0;">
           <button type="button" class="btn btn-outline btn-sm" onclick="clearSprechen()">Tozalash</button>
@@ -1365,7 +1377,7 @@
     }
 
     function closeWebApp() {
-      stopLiveCall();
+      stopAllVoice();
       if (tg && tg.close) {
         tg.close();
       } else if (window.history.length > 1) {
@@ -1376,7 +1388,7 @@
     }
 
     function switchPage(pageId, isBack = false) {
-      if (pageId !== "practice") stopLiveCall();
+      if (pageId !== "practice") stopAllVoice();
       if (!isBack && pageId !== currentPage) {
         if (pageId === "home") {
           pageHistory = ["home"];
@@ -1410,6 +1422,21 @@
     document.addEventListener("click", unlockWebViewAudio, { passive: true });
 
     let speakQueueId = 0;
+    let isAiSpeaking = false;
+
+    function stopTtsPlayback() {
+      speakQueueId++;
+      isAiSpeaking = false;
+      const player = document.getElementById("ttsPlayer");
+      if (player) {
+        player.pause();
+        player.src = "";
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      setOrbState("idle");
+    }
 
     function speakSequence(segments, onAllFinished = null) {
       if (!Array.isArray(segments) || !segments.length) {
@@ -1420,6 +1447,8 @@
       const player = document.getElementById("ttsPlayer");
       player.pause();
       const myJob = ++speakQueueId;
+      isAiSpeaking = true;
+      setOrbState("speaking");
 
       const queue = [];
       for (const seg of segments) {
@@ -1431,11 +1460,11 @@
         for (const part of rawParts) {
           const p = part.trim();
           if (!p) continue;
-          if ((buf + " " + p).trim().length <= 165) {
+          if ((buf + " " + p).trim().length <= 180) {
             buf = (buf + " " + p).trim();
           } else {
             if (buf) queue.push({ text: buf, lang });
-            buf = p.slice(0, 165);
+            buf = p.slice(0, 180);
           }
         }
         if (buf) queue.push({ text: buf, lang });
@@ -1445,19 +1474,16 @@
       function playNext() {
         if (myJob !== speakQueueId) return;
         if (idx >= queue.length) {
+          isAiSpeaking = false;
+          setOrbState("idle");
           if (onAllFinished) onAllFinished();
           return;
         }
         const item = queue[idx++];
-        const urls = item.lang === "de"
-          ? [
-              `/api/tts?lang=de&text=${encodeURIComponent(item.text)}`,
-              `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&q=${encodeURIComponent(item.text)}`
-            ]
-          : [
-              `/api/tts?lang=uz&text=${encodeURIComponent(item.text)}`,
-              `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=uz&q=${encodeURIComponent(item.text)}`
-            ];
+        const urls = [
+          `/api/tts?lang=${item.lang}&text=${encodeURIComponent(item.text)}`,
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${item.lang}&q=${encodeURIComponent(item.text)}`
+        ];
 
         let uIdx = 0;
         function tryUrl() {
@@ -1872,7 +1898,7 @@
     }
 
     function openPracticeTab(tab) {
-      if (tab !== "sprechen") stopLiveCall();
+      if (tab !== "sprechen") stopAllVoice();
       switchPage("practice");
       ["sprechen", "schreiben", "trainer", "test"].forEach(t => {
         document.getElementById(`practice-${t}`).style.display = t === tab ? "block" : "none";
@@ -1887,36 +1913,60 @@
       });
     }
 
-    // ==================== SPRECHENPARTNER (JONLI HANDS-FREE + IMTIHON) ====================
+    // ==================== SPRECHENPARTNER (VIDEODAGI KABI) ====================
     let sprMode = "chat";
     let freeChatHistory = [
       {
         role: "ai",
-        uz: "Salom! Men sizning jonli Sprechenpartneringizman. O‘zbekcha yoki nemischa gapiring, bilmagan joyingizni so‘rang — men ham ovoz chiqarib javob beraman!",
-        de: "Hallo! Schön, dass du da bist. Wie geht’s dir? Worüber möchtest du heute sprechen?",
-        correction: null
+        uz: "Xo‘sh, bugun nima haqida gaplashamiz? O‘zbekcha yoki nemischa gapiring, bilmagan joyingizni so‘rang!",
+        de: "Worüber wollen wir reden? Boshla, gapir-chi!",
+        mistakes: [],
+        segments: [
+          { lang: "uz", text: "Xo'sh, bugun nima haqida gaplashamiz? O'zbekcha yoki nemischa gapiring, bilmagan joyingizni so'rang!" },
+          { lang: "de", text: "Worüber wollen wir reden?" }
+        ]
       }
     ];
     let lastSprSample = "";
-    let isLiveCallActive = false;
     let isRecording = false;
-    let isProcessingTurn = false;
-    let liveStream = null;
-    let audioCtx = null;
-    let analyserNode = null;
-    let vadRafId = null;
+    let isSendingVoice = false;
     let mediaRecorder = null;
     let audioChunks = [];
     let recordedAudioBase64 = "";
     let recordedAudioMime = "audio/webm";
-    let speechDetectedInTurn = false;
-    let lastSpeechTimestamp = 0;
-    let turnStartTimestamp = 0;
     const rewardedSprechen = new Set();
+
+    function setOrbState(stateName) {
+      const orb = document.getElementById("sprOrbBtn");
+      const lbl = document.getElementById("sprOrbLabel");
+      if (!orb || !lbl) return;
+
+      orb.classList.remove("recording", "speaking", "thinking");
+      if (stateName === "recording") {
+        orb.classList.add("recording");
+        orb.textContent = "✅";
+        lbl.style.color = "var(--success)";
+        lbl.textContent = "Gapiryapsiz... Tugatgach yuborish uchun bosing";
+      } else if (stateName === "thinking") {
+        orb.classList.add("thinking");
+        orb.textContent = "⏳";
+        lbl.style.color = "var(--accent)";
+        lbl.textContent = "Ustoz eshitmoqda va javob tayyorlamoqda...";
+      } else if (stateName === "speaking") {
+        orb.classList.add("speaking");
+        orb.textContent = "✋";
+        lbl.style.color = "var(--primary)";
+        lbl.textContent = "Ustoz gapiryapti... (To‘xtatish uchun bosing)";
+      } else {
+        orb.textContent = "🎙️";
+        lbl.style.color = "var(--text-muted)";
+        lbl.textContent = "Javob berish uchun bosing";
+      }
+    }
 
     function setSprechenMode(mode) {
       sprMode = mode;
-      stopLiveCall();
+      stopAllVoice();
       document.getElementById("spr-mode-chat").classList.toggle("active", mode === "chat");
       document.getElementById("spr-mode-exam").classList.toggle("active", mode === "exam");
 
@@ -1926,9 +1976,6 @@
       document.getElementById("sprNextExamBtn").style.display = mode === "exam" ? "inline-flex" : "none";
       document.getElementById("sprResultBox").style.display = "none";
       document.getElementById("sprErrorMsg").style.display = "none";
-
-      const micBtn = document.getElementById("sprMicBtn");
-      micBtn.textContent = mode === "chat" ? "📞 Jonli suhbatni boshlash" : "🎙️ Ovoz yozish";
       document.getElementById("sprSubmitBtn").textContent =
         mode === "chat" ? "💬 Yuborish" : "✨ AI Ustozga tekshirtirish";
 
@@ -1943,52 +1990,59 @@
         if (m.role === "user") {
           return `<div class="chat-msg user">${escapeHtml(m.text)}</div>`;
         }
-        const corrHtml = m.correction && m.correction.wrong
-          ? `<div class="chat-correction">
-               <div style="color:var(--danger);">❌ <s>${escapeHtml(m.correction.wrong)}</s></div>
-               <div style="color:var(--success); font-weight:700;">✅ ${escapeHtml(m.correction.correct)}</div>
-               <div style="color:var(--text-muted); margin-top:2px;">${escapeHtml(m.correction.explanation || "")}</div>
-             </div>`
+        const mistakesHtml = Array.isArray(m.mistakes) && m.mistakes.length > 0
+          ? m.mistakes.map(mk => `
+              <div class="chat-correction">
+                <div><span style="color:var(--danger);"><s>${escapeHtml(mk.wrong)}</s></span> → <span style="color:var(--success); font-weight:700;">${escapeHtml(mk.correct)}</span></div>
+                <div style="color:var(--text-muted); margin-top:2px;">${escapeHtml(mk.explanation || "")}</div>
+              </div>
+            `).join("")
           : "";
 
         return `<div class="chat-msg ai">
-          ${m.uz ? `<div style="font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">${escapeHtml(m.uz)}</div>` : ""}
-          ${m.de ? `<div style="font-weight:700; color:var(--text);">${escapeHtml(m.de)}</div>` : ""}
-          ${corrHtml}
+          ${m.uz ? `<div style="font-size:13px; color:var(--text); margin-bottom:4px;">${escapeHtml(m.uz)}</div>` : ""}
+          ${m.de ? `<div style="font-weight:700; color:var(--primary);">${escapeHtml(m.de)}</div>` : ""}
+          ${mistakesHtml}
           <div class="chat-actions">
-            ${m.de ? `<button type="button" class="chat-audio-tag" onclick="playChatBubble(${idx}, 'de')">🔊 Nemischa</button>` : ""}
-            ${m.uz ? `<button type="button" class="chat-audio-tag" onclick="playChatBubble(${idx}, 'uz')">🔊 O‘zbekcha</button>` : ""}
+            <button type="button" class="chat-audio-tag" onclick="playChatBubble(${idx}, 'all')">🔊 Eshitish</button>
           </div>
         </div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    function playChatBubble(index, lang) {
+    function playChatBubble(index) {
       const item = freeChatHistory[index];
       if (!item) return;
-      if (lang === "de" && item.de) speakWord(item.de, "de");
-      if (lang === "uz" && item.uz) speakWord(item.uz, "uz");
+      if (Array.isArray(item.segments) && item.segments.length > 0) {
+        speakSequence(item.segments);
+      } else {
+        const seq = [];
+        if (item.uz) seq.push({ lang: "uz", text: item.uz });
+        if (item.de) seq.push({ lang: "de", text: item.de });
+        speakSequence(seq);
+      }
     }
 
     function resetFreeChat() {
-      stopLiveCall();
+      stopAllVoice();
       freeChatHistory = [
         {
           role: "ai",
-          uz: "Yangi suhbat boshlandi! Salom, bugun qaysi mavzuda gaplashamiz yoki qaysi imtihon qismini mashq qilamiz?",
-          de: "Hallo! Schön, dass du da bist. Wie geht’s dir? Womit fangen wir an?",
-          correction: null
+          uz: "Yangi suhbat boshlandi! Xo‘sh, bugun nima haqida gaplashamiz?",
+          de: "Worüber wollen wir heute reden?",
+          mistakes: [],
+          segments: [
+            { lang: "uz", text: "Yangi suhbat boshlandi! Xo'sh, bugun nima haqida gaplashamiz?" },
+            { lang: "de", text: "Worüber wollen wir heute reden?" }
+          ]
         }
       ];
       recordedAudioBase64 = "";
       document.getElementById("sprAudioReadyBadge").style.display = "none";
       document.getElementById("sprInput").value = "";
       renderFreeChatHistory();
-      speakSequence([
-        { text: freeChatHistory[0].uz, lang: "uz" },
-        { text: freeChatHistory[0].de, lang: "de" }
-      ]);
+      speakSequence(freeChatHistory[0].segments);
     }
 
     function renderSprechenTask() {
@@ -2018,13 +2072,13 @@
     }
 
     function nextSprechenTask() {
-      stopLiveCall();
+      stopAllVoice();
       idxMap.spr++;
       renderSprechenTask();
     }
 
     function clearSprechen() {
-      stopLiveCall();
+      stopAllVoice();
       document.getElementById("sprInput").value = "";
       document.getElementById("sprResultBox").style.display = "none";
       document.getElementById("sprErrorMsg").style.display = "none";
@@ -2033,217 +2087,117 @@
       lastSprSample = "";
     }
 
-    function stopLiveCall() {
-      isLiveCallActive = false;
+    function stopAllVoice() {
+      stopTtsPlayback();
       isRecording = false;
-      isProcessingTurn = false;
-      if (vadRafId) {
-        cancelAnimationFrame(vadRafId);
-        vadRafId = null;
-      }
+      isSendingVoice = false;
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
         try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (e) {}
       }
-      if (liveStream) {
-        liveStream.getTracks().forEach(t => t.stop());
-        liveStream = null;
-      }
-      if (audioCtx) {
-        try { audioCtx.close(); } catch (e) {}
-        audioCtx = null;
-      }
-      const btn = document.getElementById("sprMicBtn");
-      btn.classList.remove("recording", "thinking");
-      btn.textContent = sprMode === "chat" ? "📞 Jonli suhbatni boshlash" : "🎙️ Ovoz yozish";
-      document.getElementById("liveMeterWrap").style.display = "none";
+      setOrbState("idle");
     }
 
-    async function toggleSprechenMic() {
-      const statusEl = document.getElementById("sprMicStatus");
-      const btn = document.getElementById("sprMicBtn");
-
-      if (isLiveCallActive || isRecording) {
-        if (sprMode === "exam" && isRecording && mediaRecorder && mediaRecorder.state !== "inactive") {
-          isRecording = false;
-          btn.classList.remove("recording");
-          btn.textContent = "🎙️ Ovoz yozish";
-          statusEl.style.color = "var(--text-muted)";
-          statusEl.textContent = "Ovoz yozildi. Tekshirtirish tugmasini bosing.";
-          mediaRecorder.stop();
-          return;
-        }
-        stopLiveCall();
-        statusEl.style.color = "var(--text-muted)";
-        statusEl.textContent = "Jonli suhbat yakunlandi.";
+    async function handleVoiceOrbClick() {
+      // 1. Agar AI gapirayotgan bo'lsa -> uni to'xtatib darhol gapirishni boshlaymiz!
+      if (isAiSpeaking) {
+        stopTtsPlayback();
+        await startVoiceRecording();
         return;
       }
 
+      // 2. Agar o'quvchi gapirib bo'lib tugmani bossa -> yozishni tugatib AI ga yuboramiz!
+      if (isRecording) {
+        finishVoiceRecordingAndSend();
+        return;
+      }
+
+      // 3. Bo'sh turgan bo'lsa -> yozishni boshlaymiz!
+      if (!isSendingVoice) {
+        await startVoiceRecording();
+      }
+    }
+
+    async function startVoiceRecording() {
+      const errBox = document.getElementById("sprErrorMsg");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mikrofon qo‘llab-quvvatlanmadi — matn maydoniga yozing.";
+        errBox.textContent = "Mikrofon qo‘llab-quvvatlanmadi — matn maydoniga yozing.";
+        errBox.style.display = "block";
         return;
       }
 
       try {
-        liveStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
 
-        if (sprMode === "exam") {
-          isRecording = true;
-          recordedAudioBase64 = "";
-          document.getElementById("sprAudioReadyBadge").style.display = "none";
-          btn.classList.add("recording");
-          btn.textContent = "⏹️ Gapirib bo‘ldim (To‘xtatish)";
-          statusEl.style.color = "var(--primary)";
-          statusEl.textContent = "🎙️ Javobingiz yozilmoqda...";
+        isRecording = true;
+        recordedAudioBase64 = "";
+        errBox.style.display = "none";
+        document.getElementById("sprAudioReadyBadge").style.display = "none";
+        setOrbState("recording");
 
-          audioChunks = [];
-          const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-            ? "audio/webm;codecs=opus"
-            : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
-          mediaRecorder = new MediaRecorder(liveStream, mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
-          recordedAudioMime = (mediaRecorder.mimeType || "audio/webm").split(";")[0];
-          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-          mediaRecorder.onstop = () => {
-            if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
-            if (audioChunks.length > 0) {
-              const blob = new Blob(audioChunks, { type: recordedAudioMime });
-              const reader = new FileReader();
-              reader.onloadend = () => {
-                const res = reader.result || "";
-                const cIdx = res.indexOf(",");
-                if (cIdx !== -1) {
-                  recordedAudioBase64 = res.slice(cIdx + 1);
+        audioChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+        mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+        recordedAudioMime = (mediaRecorder.mimeType || "audio/webm").split(";")[0];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: recordedAudioMime });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const res = reader.result || "";
+              const cIdx = res.indexOf(",");
+              if (cIdx !== -1) {
+                recordedAudioBase64 = res.slice(cIdx + 1);
+                if (sprMode === "chat") {
+                  sendVoiceToChat(recordedAudioBase64, recordedAudioMime);
+                } else {
                   document.getElementById("sprAudioReadyBadge").style.display = "block";
+                  setOrbState("idle");
                 }
-              };
-              reader.readAsDataURL(blob);
-            }
-          };
-          mediaRecorder.start();
-          return;
-        }
-
-        // JONLI HANDS-FREE SPRECHENPARTNER REJIMI
-        isLiveCallActive = true;
-        btn.classList.add("recording");
-        btn.textContent = "⏹️ Suhbatni tugatish";
-        document.getElementById("liveMeterWrap").style.display = "block";
-
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioCtx();
-        const source = audioCtx.createMediaStreamSource(liveStream);
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 512;
-        source.connect(analyserNode);
-
-        startListeningTurn();
-      } catch (err) {
-        stopLiveCall();
-        statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Mikrofonga ruxsat berilmadi — matn maydoniga yozing.";
-      }
-    }
-
-    function startListeningTurn() {
-      if (!isLiveCallActive || !liveStream) return;
-
-      isProcessingTurn = false;
-      isRecording = true;
-      speechDetectedInTurn = false;
-      turnStartTimestamp = Date.now();
-      lastSpeechTimestamp = Date.now();
-
-      const btn = document.getElementById("sprMicBtn");
-      const statusEl = document.getElementById("sprMicStatus");
-      btn.classList.remove("thinking");
-      btn.classList.add("recording");
-      btn.textContent = "⏹️ Suhbatni tugatish";
-      statusEl.style.color = "var(--success)";
-      statusEl.textContent = "🟢 Sizni eshityapman — o‘zbekcha yoki nemischa gapiring...";
-
-      audioChunks = [];
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
-      mediaRecorder = new MediaRecorder(liveStream, mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
-      recordedAudioMime = (mediaRecorder.mimeType || "audio/webm").split(";")[0];
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) audioChunks.push(e.data);
-      };
-
-      mediaRecorder.onstop = () => {
-        if (!isLiveCallActive || !speechDetectedInTurn || audioChunks.length === 0) return;
-        const blob = new Blob(audioChunks, { type: recordedAudioMime });
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const res = reader.result || "";
-          const cIdx = res.indexOf(",");
-          if (cIdx !== -1 && isLiveCallActive) {
-            const b64 = res.slice(cIdx + 1);
-            sendLiveVoiceTurn(b64, recordedAudioMime);
+              }
+            };
+            reader.readAsDataURL(blob);
+          } else {
+            isSendingVoice = false;
+            setOrbState("idle");
           }
         };
-        reader.readAsDataURL(blob);
-      };
 
-      mediaRecorder.start();
-      monitorVadLoop();
-    }
-
-    function monitorVadLoop() {
-      if (!isLiveCallActive || !isRecording || isProcessingTurn || !analyserNode) return;
-
-      const dataArr = new Uint8Array(analyserNode.frequencyBinCount);
-      analyserNode.getByteTimeDomainData(dataArr);
-      let sum = 0;
-      for (let i = 0; i < dataArr.length; i++) {
-        const v = (dataArr[i] - 128) / 128;
-        sum += v * v;
-      }
-      const rms = Math.sqrt(sum / dataArr.length);
-      const levelPct = Math.min(100, Math.round(rms * 450));
-      document.getElementById("liveMeterFill").style.width = `${levelPct}%`;
-
-      const now = Date.now();
-      if (rms > 0.032) {
-        speechDetectedInTurn = true;
-        lastSpeechTimestamp = now;
-        document.getElementById("sprMicStatus").textContent = "🗣️ Gapiryapsiz... (tugatgach 1.4 soniya kuting)";
-      } else if (speechDetectedInTurn && (now - lastSpeechTimestamp > 1400)) {
-        // O'quvchi gapini tugatdi — avtomatik yuborish!
+        mediaRecorder.start();
+      } catch (err) {
         isRecording = false;
-        isProcessingTurn = true;
-        document.getElementById("liveMeterFill").style.width = "0%";
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
-        }
-        return;
-      } else if (!speechDetectedInTurn && (now - turnStartTimestamp > 18000)) {
-        // Uzoq jimlik bo'lsa buferni yangilash
-        turnStartTimestamp = now;
-        audioChunks = [];
+        setOrbState("idle");
+        errBox.textContent = "Mikrofonga ruxsat berilmadi — matn maydoniga yozing.";
+        errBox.style.display = "block";
       }
-
-      vadRafId = requestAnimationFrame(monitorVadLoop);
     }
 
-    async function sendLiveVoiceTurn(audioB64, audioMimeType) {
-      const btn = document.getElementById("sprMicBtn");
-      const statusEl = document.getElementById("sprMicStatus");
-      const errBox = document.getElementById("sprErrorMsg");
+    function finishVoiceRecordingAndSend() {
+      isRecording = false;
+      if (sprMode === "chat") {
+        isSendingVoice = true;
+        setOrbState("thinking");
+      } else {
+        setOrbState("idle");
+      }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+    }
 
-      errBox.style.display = "none";
-      btn.classList.remove("recording");
-      btn.classList.add("thinking");
-      statusEl.style.color = "var(--accent)";
-      statusEl.textContent = "⏳ AI ustoz o‘ylamoqda va javob tayyorlamoqda...";
+    async function sendVoiceToChat(b64, mime) {
+      const errBox = document.getElementById("sprErrorMsg");
+      isSendingVoice = true;
+      setOrbState("thinking");
 
       try {
         const compactHistory = freeChatHistory.map(m => ({
@@ -2257,8 +2211,8 @@
           body: JSON.stringify({
             mode: "chat",
             text: "",
-            audioBase64: audioB64,
-            audioMime: audioMimeType,
+            audioBase64: b64,
+            audioMime: mime,
             level: state.level,
             history: compactHistory
           })
@@ -2270,36 +2224,35 @@
         }
 
         const userSaid = (data.recognized_speech || "🎙️ Ovozli xabar").trim();
+        const segs = Array.isArray(data.speech_segments) && data.speech_segments.length
+          ? data.speech_segments
+          : [
+              ...(data.uz_reply ? [{ lang: "uz", text: data.uz_reply }] : []),
+              ...(data.de_reply ? [{ lang: "de", text: data.de_reply }] : [])
+            ];
+
         freeChatHistory.push({ role: "user", text: userSaid });
         freeChatHistory.push({
           role: "ai",
           uz: data.uz_reply || "",
           de: data.de_reply || "",
-          correction: data.correction || null
+          mistakes: Array.isArray(data.mistakes) ? data.mistakes : [],
+          segments: segs
         });
+
+        recordedAudioBase64 = "";
         renderFreeChatHistory();
 
         state.sprechenDone = (state.sprechenDone || 0) + 1;
         addXP(5);
 
-        const seq = [];
-        if (data.uz_reply) seq.push({ text: data.uz_reply, lang: "uz" });
-        if (data.de_reply) seq.push({ text: data.de_reply, lang: "de" });
-
-        statusEl.style.color = "var(--primary)";
-        statusEl.textContent = "🔊 AI ustoz gapirmoqda... (tugagach mikrofon o‘zi yonadi)";
-
-        speakSequence(seq, () => {
-          if (isLiveCallActive) {
-            setTimeout(() => startListeningTurn(), 250);
-          }
-        });
+        isSendingVoice = false;
+        speakSequence(segs);
       } catch (err) {
+        isSendingVoice = false;
+        setOrbState("idle");
         errBox.textContent = "❌ " + err.message;
         errBox.style.display = "block";
-        if (isLiveCallActive) {
-          setTimeout(() => startListeningTurn(), 1200);
-        }
       }
     }
 
@@ -2320,6 +2273,7 @@
 
       if (sprMode === "chat") {
         btn.textContent = "⏳ Yuborilmoqda...";
+        setOrbState("thinking");
         try {
           const compactHistory = freeChatHistory.map(m => ({
             role: m.role,
@@ -2345,12 +2299,20 @@
           }
 
           const userSaid = (data.recognized_speech || typedText || "🎙️ Ovozli xabar").trim();
+          const segs = Array.isArray(data.speech_segments) && data.speech_segments.length
+            ? data.speech_segments
+            : [
+                ...(data.uz_reply ? [{ lang: "uz", text: data.uz_reply }] : []),
+                ...(data.de_reply ? [{ lang: "de", text: data.de_reply }] : [])
+              ];
+
           freeChatHistory.push({ role: "user", text: userSaid });
           freeChatHistory.push({
             role: "ai",
             uz: data.uz_reply || "",
             de: data.de_reply || "",
-            correction: data.correction || null
+            mistakes: Array.isArray(data.mistakes) ? data.mistakes : [],
+            segments: segs
           });
 
           recordedAudioBase64 = "";
@@ -2358,14 +2320,12 @@
           document.getElementById("sprInput").value = "";
           renderFreeChatHistory();
 
-          const seq = [];
-          if (data.uz_reply) seq.push({ text: data.uz_reply, lang: "uz" });
-          if (data.de_reply) seq.push({ text: data.de_reply, lang: "de" });
-          if (seq.length) speakSequence(seq);
+          speakSequence(segs);
 
           state.sprechenDone = (state.sprechenDone || 0) + 1;
           addXP(5);
         } catch (err) {
+          setOrbState("idle");
           errBox.textContent = "❌ " + err.message;
           errBox.style.display = "block";
         } finally {
