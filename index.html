@@ -951,7 +951,7 @@
 
         <div class="voice-orb-wrap">
           <button type="button" id="sprOrbBtn" class="voice-orb-btn" onclick="handleVoiceOrbClick()">🎙️</button>
-          <div id="sprOrbLabel" class="voice-orb-label">Javob berish uchun bosing</div>
+          <div id="sprOrbLabel" class="voice-orb-label">Jonli suhbatni boshlash uchun bosing</div>
         </div>
 
         <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin:6px 0; text-align:center;">
@@ -1405,31 +1405,50 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    let audioUnlocked = false;
-    function unlockWebViewAudio() {
-      if (audioUnlocked) return;
-      try {
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      if (!sharedAudioCtx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const ctx = new AudioCtx();
-          if (ctx.state === "suspended") ctx.resume();
-        }
-        audioUnlocked = true;
-      } catch (e) {}
+        if (AudioCtx) sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function unlockWebViewAudio() {
+      getAudioCtx();
+      const player = document.getElementById("ttsPlayer");
+      if (player && !player.dataset.unlocked) {
+        player.dataset.unlocked = "1";
+        player.muted = true;
+        player.play().then(() => {
+          player.pause();
+          player.muted = false;
+        }).catch(() => {
+          player.muted = false;
+        });
+      }
     }
     document.addEventListener("touchstart", unlockWebViewAudio, { passive: true });
     document.addEventListener("click", unlockWebViewAudio, { passive: true });
 
     let speakQueueId = 0;
     let isAiSpeaking = false;
+    let activeAudioSource = null;
 
     function stopTtsPlayback() {
       speakQueueId++;
       isAiSpeaking = false;
+      if (activeAudioSource) {
+        try { activeAudioSource.stop(); } catch (e) {}
+        activeAudioSource = null;
+      }
       const player = document.getElementById("ttsPlayer");
       if (player) {
         player.pause();
-        player.src = "";
+        player.removeAttribute("src");
       }
       if ("speechSynthesis" in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
@@ -1437,41 +1456,37 @@
       setOrbState("idle");
     }
 
-    function playDirectAudio(base64, mime = "audio/wav") {
-      if (!base64) return false;
-      unlockWebViewAudio();
-      stopTtsPlayback();
-      const player = document.getElementById("ttsPlayer");
-      isAiSpeaking = true;
-      setOrbState("speaking");
-      player.src = `data:${mime};base64,${base64}`;
-      player.onended = () => {
-        isAiSpeaking = false;
-        setOrbState("idle");
-      };
-      player.onerror = () => {
-        isAiSpeaking = false;
-        setOrbState("idle");
-      };
-      const p = player.play();
-      if (p !== undefined) {
-        p.catch(() => {
-          isAiSpeaking = false;
-          setOrbState("idle");
-        });
-      }
-      return true;
+    async function playUrlViaWebAudio(url, myJob) {
+      const ctx = getAudioCtx();
+      if (!ctx) throw new Error("No AudioContext");
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("TTS HTTP " + resp.status);
+      const arrBuf = await resp.arrayBuffer();
+      if (myJob !== speakQueueId) return;
+      const audioBuf = await ctx.decodeAudioData(arrBuf);
+      if (myJob !== speakQueueId) return;
+
+      return new Promise((resolve) => {
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(ctx.destination);
+        activeAudioSource = src;
+        src.onended = () => {
+          if (activeAudioSource === src) activeAudioSource = null;
+          resolve();
+        };
+        src.start(0);
+      });
     }
 
-    function speakSequence(segments, onAllFinished = null) {
+    async function speakSequence(segments, onAllFinished = null) {
       if (!Array.isArray(segments) || !segments.length) {
         if (onAllFinished) onAllFinished();
         return;
       }
       unlockWebViewAudio();
-      const player = document.getElementById("ttsPlayer");
-      player.pause();
-      const myJob = ++speakQueueId;
+      stopTtsPlayback();
+      const myJob = speakQueueId;
       isAiSpeaking = true;
       setOrbState("speaking");
 
@@ -1479,61 +1494,37 @@
       for (const seg of segments) {
         const lang = seg.lang === "uz" ? "uz" : "de";
         const clean = String(seg.text || "").replace(/\s+/g, " ").trim();
-        if (clean) queue.push({ text: clean.slice(0, 550), lang });
+        if (clean) queue.push({ text: clean.slice(0, 480), lang });
       }
 
-      let idx = 0;
-      function playNext() {
+      for (const item of queue) {
         if (myJob !== speakQueueId) return;
-        if (idx >= queue.length) {
-          isAiSpeaking = false;
-          setOrbState("idle");
-          if (onAllFinished) onAllFinished();
-          return;
-        }
-        const item = queue[idx++];
-        player.src = `/api/tts?lang=${item.lang}&text=${encodeURIComponent(item.text)}`;
-        player.onended = () => playNext();
-        player.onerror = () => {
-          if (item.lang === "de") fallbackSpeak(item.text, playNext);
-          else playNext();
-        };
-        const p = player.play();
-        if (p !== undefined) {
-          p.catch(() => {
-            if (item.lang === "de") fallbackSpeak(item.text, playNext);
-            else playNext();
+        const url = `/api/tts?lang=${item.lang}&text=${encodeURIComponent(item.text)}`;
+        try {
+          await playUrlViaWebAudio(url, myJob);
+        } catch (err) {
+          if (myJob !== speakQueueId) return;
+          await new Promise((resolve) => {
+            const player = document.getElementById("ttsPlayer");
+            player.src = url;
+            player.onended = resolve;
+            player.onerror = resolve;
+            const p = player.play();
+            if (p !== undefined) p.catch(resolve);
           });
         }
       }
 
-      playNext();
+      if (myJob === speakQueueId) {
+        isAiSpeaking = false;
+        setOrbState("idle");
+        if (onAllFinished) onAllFinished();
+      }
     }
 
     function speakWord(text, lang = "de") {
       if (!text) return;
       speakSequence([{ text, lang }]);
-    }
-
-    function fallbackSpeak(text, onDone) {
-      if (!("speechSynthesis" in window)) {
-        if (onDone) onDone();
-        return;
-      }
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "de-DE";
-        u.rate = 0.92;
-        const voices = window.speechSynthesis.getVoices();
-        const deVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
-        if (deVoice) u.voice = deVoice;
-        u.onend = () => { if (onDone) onDone(); };
-        u.onerror = () => { if (onDone) onDone(); };
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        if (onDone) onDone();
-      }
     }
 
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -1916,16 +1907,17 @@
       });
     }
 
-    // ==================== SPRECHENPARTNER ====================
+    // ==================== SPRECHENPARTNER (JONLI SUHBAT + AUTO-VAD) ====================
     let sprMode = "chat";
+    let liveConversationActive = false;
+    let vadTimer = null;
+    let vadAnimFrame = null;
     let freeChatHistory = [
       {
         role: "ai",
         uz: "Assalomu alaykum! Bugun nima haqida gaplashamiz? O‘zbekcha yoki nemischa bemalol gapiring!",
         de: "Hallo! Worüber wollen wir heute sprechen?",
         mistakes: [],
-        audioBase64: "",
-        audioMime: "audio/wav",
         segments: [
           { lang: "uz", text: "Assalomu alaykum! Bugun nima haqida gaplashamiz? O'zbekcha yoki nemischa bemalol gapiring!" },
           { lang: "de", text: "Hallo! Worüber wollen wir heute sprechen?" }
@@ -1949,9 +1941,11 @@
       orb.classList.remove("recording", "speaking", "thinking");
       if (stateName === "recording") {
         orb.classList.add("recording");
-        orb.textContent = "✅";
+        orb.textContent = "🎙️";
         lbl.style.color = "var(--success)";
-        lbl.textContent = "Gapiryapsiz... Tugatgach yuborish uchun bosing";
+        lbl.textContent = sprMode === "chat"
+          ? "Eshityapman... Gapirib bo‘lsangiz o‘zi yuboradi (yoki bosing)"
+          : "Gapiryapsiz... Tugatgach bosing";
       } else if (stateName === "thinking") {
         orb.classList.add("thinking");
         orb.textContent = "⏳";
@@ -1959,18 +1953,21 @@
         lbl.textContent = "Ustoz eshitmoqda va javob tayyorlamoqda...";
       } else if (stateName === "speaking") {
         orb.classList.add("speaking");
-        orb.textContent = "✋";
+        orb.textContent = "🔊";
         lbl.style.color = "var(--primary)";
-        lbl.textContent = "Ustoz gapiryapti... (To‘xtatish uchun bosing)";
+        lbl.textContent = "Ustoz gapiryapti... (Bo‘lish uchun bosing)";
       } else {
         orb.textContent = "🎙️";
         lbl.style.color = "var(--text-muted)";
-        lbl.textContent = "Javob berish uchun bosing";
+        lbl.textContent = sprMode === "chat"
+          ? "Jonli suhbatni boshlash uchun bosing"
+          : "Javob berish uchun bosing";
       }
     }
 
     function setSprechenMode(mode) {
       sprMode = mode;
+      liveConversationActive = false;
       stopAllVoice();
       document.getElementById("spr-mode-chat").classList.toggle("active", mode === "chat");
       document.getElementById("spr-mode-exam").classList.toggle("active", mode === "exam");
@@ -2019,10 +2016,6 @@
     function playChatBubble(index) {
       const item = freeChatHistory[index];
       if (!item) return;
-      if (item.audioBase64) {
-        playDirectAudio(item.audioBase64, item.audioMime || "audio/wav");
-        return;
-      }
       if (Array.isArray(item.segments) && item.segments.length > 0) {
         speakSequence(item.segments);
       } else {
@@ -2034,6 +2027,7 @@
     }
 
     function resetFreeChat() {
+      liveConversationActive = false;
       stopAllVoice();
       freeChatHistory = [
         {
@@ -2041,8 +2035,6 @@
           uz: "Yangi suhbat boshlandi! Bugun nima haqida gaplashamiz?",
           de: "Worüber wollen wir heute sprechen?",
           mistakes: [],
-          audioBase64: "",
-          audioMime: "audio/wav",
           segments: [
             { lang: "uz", text: "Yangi suhbat boshlandi! Bugun nima haqida gaplashamiz?" },
             { lang: "de", text: "Worüber wollen wir heute sprechen?" }
@@ -2079,7 +2071,7 @@
 
     function speakSprechenPrompt() {
       const task = sprechenTasksByLevel[state.level][idxMap.spr % sprechenTasksByLevel[state.level].length];
-      speakWord(task.deSpeak);
+      speakWord(task.deSpeak, "de");
     }
 
     function nextSprechenTask() {
@@ -2089,6 +2081,7 @@
     }
 
     function clearSprechen() {
+      liveConversationActive = false;
       stopAllVoice();
       document.getElementById("sprInput").value = "";
       document.getElementById("sprResultBox").style.display = "none";
@@ -2098,7 +2091,13 @@
       lastSprSample = "";
     }
 
+    function stopVadMonitor() {
+      if (vadTimer) { clearTimeout(vadTimer); vadTimer = null; }
+      if (vadAnimFrame) { cancelAnimationFrame(vadAnimFrame); vadAnimFrame = null; }
+    }
+
     function stopAllVoice() {
+      stopVadMonitor();
       stopTtsPlayback();
       isRecording = false;
       isSendingVoice = false;
@@ -2109,6 +2108,11 @@
     }
 
     async function handleVoiceOrbClick() {
+      unlockWebViewAudio();
+      if (sprMode === "chat") {
+        liveConversationActive = true;
+      }
+
       if (isAiSpeaking) {
         stopTtsPlayback();
         await startVoiceRecording();
@@ -2123,6 +2127,44 @@
       if (!isSendingVoice) {
         await startVoiceRecording();
       }
+    }
+
+    function startSilenceDetector(stream) {
+      if (sprMode !== "chat") return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        let hasSpoken = false;
+        let silenceStart = null;
+        const recordStartedAt = Date.now();
+
+        function checkVolume() {
+          if (!isRecording) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+
+          if (avg > 14) {
+            hasSpoken = true;
+            silenceStart = null;
+          } else if (hasSpoken && Date.now() - recordStartedAt > 1200) {
+            if (!silenceStart) silenceStart = Date.now();
+            else if (Date.now() - silenceStart > 1650) {
+              finishVoiceRecordingAndSend();
+              return;
+            }
+          }
+          vadAnimFrame = requestAnimationFrame(checkVolume);
+        }
+        vadAnimFrame = requestAnimationFrame(checkVolume);
+      } catch (e) {}
     }
 
     async function startVoiceRecording() {
@@ -2148,7 +2190,10 @@
         const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
           ? "audio/webm;codecs=opus"
           : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
-        mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+        mediaRecorder = new MediaRecorder(
+          stream,
+          mimeType ? { mimeType, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 }
+        );
         recordedAudioMime = (mediaRecorder.mimeType || "audio/webm").split(";")[0];
 
         mediaRecorder.ondataavailable = (e) => {
@@ -2156,6 +2201,7 @@
         };
 
         mediaRecorder.onstop = () => {
+          stopVadMonitor();
           stream.getTracks().forEach(t => t.stop());
           if (audioChunks.length > 0) {
             const blob = new Blob(audioChunks, { type: recordedAudioMime });
@@ -2180,9 +2226,11 @@
           }
         };
 
-        mediaRecorder.start();
+        mediaRecorder.start(200);
+        startSilenceDetector(stream);
       } catch (err) {
         isRecording = false;
+        liveConversationActive = false;
         setOrbState("idle");
         errBox.textContent = "Mikrofonga ruxsat berilmadi — matn maydoniga yozing.";
         errBox.style.display = "block";
@@ -2190,6 +2238,7 @@
     }
 
     function finishVoiceRecordingAndSend() {
+      stopVadMonitor();
       isRecording = false;
       if (sprMode === "chat") {
         isSendingVoice = true;
@@ -2243,8 +2292,6 @@
           uz: data.uz_reply || "",
           de: data.de_reply || "",
           mistakes: Array.isArray(data.mistakes) ? data.mistakes : [],
-          audioBase64: data.tts_audio_base64 || "",
-          audioMime: data.tts_audio_mime || "audio/wav",
           segments: segs
         });
 
@@ -2255,11 +2302,11 @@
         addXP(5);
 
         isSendingVoice = false;
-        if (data.tts_audio_base64) {
-          playDirectAudio(data.tts_audio_base64, data.tts_audio_mime || "audio/wav");
-        } else {
-          speakSequence(segs);
-        }
+        speakSequence(segs, () => {
+          if (liveConversationActive && sprMode === "chat" && currentPage === "practice") {
+            startVoiceRecording();
+          }
+        });
       } catch (err) {
         isSendingVoice = false;
         setOrbState("idle");
@@ -2280,6 +2327,7 @@
         return;
       }
 
+      unlockWebViewAudio();
       errBox.style.display = "none";
       btn.disabled = true;
 
@@ -2322,8 +2370,6 @@
             uz: data.uz_reply || "",
             de: data.de_reply || "",
             mistakes: Array.isArray(data.mistakes) ? data.mistakes : [],
-            audioBase64: data.tts_audio_base64 || "",
-            audioMime: data.tts_audio_mime || "audio/wav",
             segments: segs
           });
 
@@ -2332,11 +2378,7 @@
           document.getElementById("sprInput").value = "";
           renderFreeChatHistory();
 
-          if (data.tts_audio_base64) {
-            playDirectAudio(data.tts_audio_base64, data.tts_audio_mime || "audio/wav");
-          } else {
-            speakSequence(segs);
-          }
+          speakSequence(segs);
 
           state.sprechenDone = (state.sprechenDone || 0) + 1;
           addXP(5);
@@ -2408,7 +2450,7 @@
                 <div style="font-weight:800; color:var(--primary);">${escapeHtml(p.phrase)}</div>
                 <div style="color:var(--text-muted);">${escapeHtml(p.meaning)}</div>
               </div>
-              <button class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="speakWord('${String(p.phrase || "").replace(/'/g, "\\'")}')">🔊</button>
+              <button class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="speakWord('${String(p.phrase || "").replace(/'/g, "\\'")}', 'de')">🔊</button>
             </div>
           `).join("");
         } else {
@@ -2437,7 +2479,7 @@
     }
 
     function speakSprSample() {
-      if (lastSprSample) speakWord(lastSprSample);
+      if (lastSprSample) speakWord(lastSprSample, "de");
     }
 
     // ==================== TRENAJYOR LOGIC ====================
