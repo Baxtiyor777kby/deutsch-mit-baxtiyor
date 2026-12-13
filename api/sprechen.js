@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     const examType = (body.examType || "").trim();
     const taskTitle = (body.taskTitle || "").trim();
     const taskPrompt = (body.taskPrompt || "").trim();
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
 
     if (!text && !audioBase64) {
       return res.status(400).json({ error: "Ovoz yoki matn kiritilmadi" });
@@ -32,30 +32,26 @@ export default async function handler(req, res) {
         ? history.map(m => `${m.role === "user" ? "O'quvchi" : "Ustoz"}: ${m.text}`).join("\n")
         : "Suhbat endi boshlanmoqda.";
 
-      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining samimiy, jonli va do'stona nemis tili AI suhbatdoshisiz.
+      prompt = `Siz "Deutsch mit Baxtiyor" ilovasining samimiy va do'stona nemis tili AI suhbatdoshisiz.
 O'quvchining tanlangan darajasi: ${level}
 
 Oldingi suhbat tarixi:
 ${historyText}
 
-${text ? `O'quvchi yozgan / mikrofon orqali taxminan olingan matn: """${text}"""` : ""}
+${text ? `O'quvchi yozgan (yoki brauzer taxminiy aniqlagan) matn: """${text}"""` : ""}
 
 MUHIM QOIDALAR:
-1. Agar audio yuborilgan bo'lsa, birinchi navbatda AUDIONI DIQQAT BILAN ESHITING va o'quvchi aynan nima deganini (nemischa yoki o'zbekcha) "recognized_speech" maydoniga aniq yozing.
-2. O'quvchi nemischa, o'zbekcha yoki aralash gapirishi mumkin:
-   - Agar o'quvchi "Salom" yoki o'zbekcha savol bersa, siz ham samimiy o'zbek tilida ("uz_reply") javob bering va nemischa gapirishga undab, nemis tilida ("de_reply") suhbatni davom ettiring!
-   - Agar o'quvchi nemischa gapirsa, "uz_reply" maydonida qisqa samimiy reaksiya yoki kerak bo'lsa tushuntirish yozing (xatosiz bo'lsa bo'sh qoldirishingiz ham mumkin), "de_reply" maydonida esa ${level} darajasiga mos tabiiy nemischa javob va suhbatni davom ettiruvchi bitta savol bering.
-3. Agar o'quvchining nemischa gapida artikl, fe'l, so'z tartibi yoki talaffuz/imlo xatosi bo'lsa, "correction" obyektiga yozing (xato bo'lmasa null qiling).
+1. Agar audio ilova qilingan bo'lsa, ENG AVVAL AUDIONI ESHITING. Brauzer matni ba'zan o'zbekcha so'zlarni noto'g'ri nemischa so'zlarga aylantirib yuborishi mumkin — shuning uchun matnga emas, birinchi navbatda AUDIODAGI HAQIQIY OVOZGA ishoning!
+2. O'quvchi aytgan aniq gapni (o'zbekcha bo'lsa o'zbekcha, nemischa bo'lsa nemischa) "recognized_speech" maydoniga yozing.
+3. Javob berish qoidasi:
+  - O'quvchi o'zbek tilida gapirgan yoki savol bergan bo'lsa: "uz_reply" maydonida o'zbek tilida samimiy va tushunarli javob bering, "de_reply" maydonida esa ${level} darajasiga mos tabiiy nemischa javob va suhbatni davom ettiruvchi bitta savol yozing. Bu holda "correction" ni null qiling.
+  - O'quvchi nemis tilida gapirgan bo'lsa: "uz_reply" maydonida qisqa samimiy reaksiya yozing (xato bo'lmasa bo'sh qoldirishingiz ham mumkin), "de_reply" maydonida ${level} darajasiga mos tabiiy nemischa javob va savol bering. Agar nemischa gapda xato bo'lsa, "correction" obyektida to'g'rilang (xato bo'lmasa null qiling).
 4. Javobni FAQAT quyidagi JSON formatida qaytaring:
 {
   "recognized_speech": "O'quvchi aytgan aniq gap",
-  "uz_reply": "O'zbek tilidagi qisqa jonli javob yoki izoh (lotin alifbosida, kerak bo'lmasa bo'sh satr)",
+  "uz_reply": "O'zbek tilidagi qisqa jonli javob yoki izoh (lotin alifbosida)",
   "de_reply": "Nemis tilidagi tabiiy suhbat javobi va davom ettiruvchi savol (1-3 gap)",
-  "correction": {
-    "wrong": "Xato yozilgan/aytilgan gap",
-    "correct": "To'g'ri nemischa shakli",
-    "explanation": "O'zbekcha qisqa izoh"
-  }
+  "correction": null
 }`;
     } else {
       prompt = `Siz o'zbek tilida tushuntiradigan professional nemis tili (telc / Goethe) Sprechen imtihon mutaxassisisiz.
@@ -66,10 +62,10 @@ Imtihon savoli: ${taskPrompt}
 ${text ? `Brauzer taxminiy yozib olgan matn: """${text}"""` : ""}
 
 MUHIM QOIDALAR:
-1. Agar audio yuborilgan bo'lsa, birinchi navbatda AUDIONI DIQQAT BILAN ESHITING. O'quvchi aynan nima deganini "recognized_speech" maydoniga to'g'ri nemischa yozuvda yozing.
-2. Javobni aynan ${level} darajasi talablari bo'yicha baholang (A1 bo'lsa sodda gaplar yetarli, B2 bo'lsa murakkab argumentatsiya kutiladi).
+1. Agar audio yuborilgan bo'lsa, birinchi navbatda AUDIONI ESHITING va o'quvchi aynan nima deganini "recognized_speech" maydoniga aniq yozing.
+2. Javobni ${level} darajasi talablari bo'yicha baholang.
 3. Barcha izoh va tushuntirishlarni o'zbek tilida (lotin alifbosida) yozing.
-4. Quyidagi aniq JSON formatida javob qaytaring (boshqa matn qo'shmang):
+4. Quyidagi aniq JSON formatida javob qaytaring:
 {
   "recognized_speech": "O'quvchi gapirgan (yoki yozgan) aniq nemischa gaplar",
   "detected_level": "${level}",
@@ -104,10 +100,8 @@ MUHIM QOIDALAR:
     }
 
     const models = [
-      "gemini-3.5-flash",
-      "gemini-3.5-flash-lite",
-      "gemini-3-flash-preview",
-      "gemini-3.1-flash-lite-preview"
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite"
     ];
     let resultJson = null;
     let lastError = "AI javob bermadi";
@@ -115,7 +109,7 @@ MUHIM QOIDALAR:
     for (const model of models) {
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 22000);
+        const timer = setTimeout(() => controller.abort(), 9000);
 
         const resp = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
@@ -126,7 +120,7 @@ MUHIM QOIDALAR:
             body: JSON.stringify({
               contents: [{ parts }],
               generationConfig: {
-                temperature: mode === "chat" ? 0.55 : 0.35,
+                temperature: mode === "chat" ? 0.5 : 0.3,
                 responseMimeType: "application/json"
               }
             })
@@ -146,7 +140,7 @@ MUHIM QOIDALAR:
         if (mode === "chat" && resultJson && (resultJson.de_reply || resultJson.uz_reply)) break;
         if (mode !== "chat" && resultJson && resultJson.sample_answer) break;
       } catch (e) {
-        lastError = e.message;
+        lastError = e.name === "AbortError" ? "Server javobi kechikdi, qayta bosing" : e.message;
       }
     }
 
