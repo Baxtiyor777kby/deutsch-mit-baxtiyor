@@ -951,7 +951,7 @@
 
         <div class="voice-orb-wrap">
           <button type="button" id="sprOrbBtn" class="voice-orb-btn" onclick="handleVoiceOrbClick()">🎙️</button>
-          <div id="sprOrbLabel" class="voice-orb-label">Jonli suhbatni boshlash uchun bosing</div>
+          <div id="sprOrbLabel" class="voice-orb-label">Javob berish uchun bosing</div>
         </div>
 
         <div id="sprAudioReadyBadge" style="display:none; background:rgba(16,185,129,0.12); color:var(--success); padding:6px 10px; border-radius:9px; font-size:11.5px; font-weight:700; margin:6px 0; text-align:center;">
@@ -1907,11 +1907,8 @@
       });
     }
 
-    // ==================== SPRECHENPARTNER (JONLI SUHBAT + AUTO-VAD) ====================
+    // ==================== SPRECHENPARTNER (BOSIB GAPIRISH + YUBORISH) ====================
     let sprMode = "chat";
-    let liveConversationActive = false;
-    let vadTimer = null;
-    let vadAnimFrame = null;
     let freeChatHistory = [
       {
         role: "ai",
@@ -1941,10 +1938,10 @@
       orb.classList.remove("recording", "speaking", "thinking");
       if (stateName === "recording") {
         orb.classList.add("recording");
-        orb.textContent = "🎙️";
+        orb.textContent = "⏹️";
         lbl.style.color = "var(--success)";
         lbl.textContent = sprMode === "chat"
-          ? "Eshityapman... Gapirib bo‘lsangiz o‘zi yuboradi (yoki bosing)"
+          ? "Eshityapman... Gapirib bo‘lgach yuborish uchun bosing"
           : "Gapiryapsiz... Tugatgach bosing";
       } else if (stateName === "thinking") {
         orb.classList.add("thinking");
@@ -1955,19 +1952,16 @@
         orb.classList.add("speaking");
         orb.textContent = "🔊";
         lbl.style.color = "var(--primary)";
-        lbl.textContent = "Ustoz gapiryapti... (Bo‘lish uchun bosing)";
+        lbl.textContent = "Ustoz gapiryapti... (To‘xtatish uchun bosing)";
       } else {
         orb.textContent = "🎙️";
         lbl.style.color = "var(--text-muted)";
-        lbl.textContent = sprMode === "chat"
-          ? "Jonli suhbatni boshlash uchun bosing"
-          : "Javob berish uchun bosing";
+        lbl.textContent = "Javob berish uchun bosing";
       }
     }
 
     function setSprechenMode(mode) {
       sprMode = mode;
-      liveConversationActive = false;
       stopAllVoice();
       document.getElementById("spr-mode-chat").classList.toggle("active", mode === "chat");
       document.getElementById("spr-mode-exam").classList.toggle("active", mode === "exam");
@@ -2027,7 +2021,6 @@
     }
 
     function resetFreeChat() {
-      liveConversationActive = false;
       stopAllVoice();
       freeChatHistory = [
         {
@@ -2081,7 +2074,6 @@
     }
 
     function clearSprechen() {
-      liveConversationActive = false;
       stopAllVoice();
       document.getElementById("sprInput").value = "";
       document.getElementById("sprResultBox").style.display = "none";
@@ -2091,13 +2083,7 @@
       lastSprSample = "";
     }
 
-    function stopVadMonitor() {
-      if (vadTimer) { clearTimeout(vadTimer); vadTimer = null; }
-      if (vadAnimFrame) { cancelAnimationFrame(vadAnimFrame); vadAnimFrame = null; }
-    }
-
     function stopAllVoice() {
-      stopVadMonitor();
       stopTtsPlayback();
       isRecording = false;
       isSendingVoice = false;
@@ -2109,9 +2095,6 @@
 
     async function handleVoiceOrbClick() {
       unlockWebViewAudio();
-      if (sprMode === "chat") {
-        liveConversationActive = true;
-      }
 
       if (isAiSpeaking) {
         stopTtsPlayback();
@@ -2127,44 +2110,6 @@
       if (!isSendingVoice) {
         await startVoiceRecording();
       }
-    }
-
-    function startSilenceDetector(stream) {
-      if (sprMode !== "chat") return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const source = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 512;
-        source.connect(analyser);
-
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        let hasSpoken = false;
-        let silenceStart = null;
-        const recordStartedAt = Date.now();
-
-        function checkVolume() {
-          if (!isRecording) return;
-          analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-          const avg = sum / dataArray.length;
-
-          if (avg > 14) {
-            hasSpoken = true;
-            silenceStart = null;
-          } else if (hasSpoken && Date.now() - recordStartedAt > 1200) {
-            if (!silenceStart) silenceStart = Date.now();
-            else if (Date.now() - silenceStart > 1650) {
-              finishVoiceRecordingAndSend();
-              return;
-            }
-          }
-          vadAnimFrame = requestAnimationFrame(checkVolume);
-        }
-        vadAnimFrame = requestAnimationFrame(checkVolume);
-      } catch (e) {}
     }
 
     async function startVoiceRecording() {
@@ -2201,7 +2146,6 @@
         };
 
         mediaRecorder.onstop = () => {
-          stopVadMonitor();
           stream.getTracks().forEach(t => t.stop());
           if (audioChunks.length > 0) {
             const blob = new Blob(audioChunks, { type: recordedAudioMime });
@@ -2227,10 +2171,8 @@
         };
 
         mediaRecorder.start(200);
-        startSilenceDetector(stream);
       } catch (err) {
         isRecording = false;
-        liveConversationActive = false;
         setOrbState("idle");
         errBox.textContent = "Mikrofonga ruxsat berilmadi — matn maydoniga yozing.";
         errBox.style.display = "block";
@@ -2238,7 +2180,6 @@
     }
 
     function finishVoiceRecordingAndSend() {
-      stopVadMonitor();
       isRecording = false;
       if (sprMode === "chat") {
         isSendingVoice = true;
@@ -2302,11 +2243,7 @@
         addXP(5);
 
         isSendingVoice = false;
-        speakSequence(segs, () => {
-          if (liveConversationActive && sprMode === "chat" && currentPage === "practice") {
-            startVoiceRecording();
-          }
-        });
+        speakSequence(segs);
       } catch (err) {
         isSendingVoice = false;
         setOrbState("idle");
