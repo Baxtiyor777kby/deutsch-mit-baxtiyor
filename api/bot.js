@@ -35,9 +35,10 @@ function openApp(text, path, privateChat) {
 
 function home(firstName, privateChat) {
   return {
-    text: `🇩🇪 <b>Deutsch mit Baxtiyor</b>\n\nSalom, ${escapeHtml(firstName)}! Bugun nimani mashq qilamiz?\n\nStudiyada gapirish, yozish va tinglashni mashq qiling. Artikl va tarjima uchun shu chatga <code>buch</code> kabi nemischa ot yuboring.`,
+    text: `🇩🇪 <b>Deutsch mit Baxtiyor</b>\n\nSalom, ${escapeHtml(firstName)}!\n\n<i>Ovoz yoki matn bilan gapiring. Nemischa javob oling va xatolaringizni o‘zbekcha tushunib oling.</i>\n\nArtikl, tarjima va misol uchun <code>Buch</code> kabi ot yuboring.`,
     rows: [
-      [openApp("📚 Deutschstudio’ni ochish", "/", privateChat)],
+      [openApp("🎙 Sprechen studiyasi", "/?open=speak", privateChat)],
+      [openApp("⏱ B1 Sprechen Sprint", "/?open=sprint", privateChat), openApp("📚 Barcha mashqlar", "/", privateChat)],
       [openApp("telc B1", "/?exam=B1", privateChat), openApp("telc B2", "/?exam=B2", privateChat)],
       [button("🔎 Artikel", "artikel"), button("📖 Kun so‘zi", "daily_word")],
       [button("⚡ B1 tezkor mashq", "q:0"), openApp("🔒 Video darsliklar", "/?open=videos", privateChat)],
@@ -48,7 +49,7 @@ function home(firstName, privateChat) {
 
 function helpPage() {
   return {
-    text: "<b>Qayerdan boshlayman?</b>\n\n📘 <b>telc B1 / B2</b> — tanlangan daraja uchun imtihon mashqlari.\n⚡ <b>Tezkor mashq</b> — javobni bosing va o‘zbekcha izohni o‘qing.\n🚀 <b>Ilovani ochish</b> — darajangizni tanlang. Momente lug‘atlari, Sprechen va Schreiben mashqlari shu yerda.\n\n/menu — bosh menyu\n/mashq — tezkor mashq\n/artikel Buch — artikl va tarjima\n/kun — kun so‘zi\n/help — yordam",
+    text: "<b>Qayerdan boshlayman?</b>\n\n🎙 <b>Sprechen</b> — nemischa, o‘zbekcha yoki ruscha savol va javoblar.\n⏱ <b>B1 Sprechen Sprint</b> — telc og‘zaki mashqining uch qismi.\n📘 <b>telc B1 / B2</b> — tanlangan daraja uchun imtihon mashqlari.\n⚡ <b>Tezkor mashq</b> — javobni bosing va o‘zbekcha izohni o‘qing.\n🚀 <b>Ilovani ochish</b> — darajangizni tanlang. Momente lug‘atlari, Sprechen va Schreiben mashqlari shu yerda.\n\n/menu — bosh menyu\n/sprechen — gapirish studiyasi\n/sprint — B1 vaqtli mashq\n/mashq — tezkor mashq\n/artikel Buch — artikl va tarjima\n/kun — kun so‘zi\n/help — yordam",
     rows: [[button("⚡ Mashqni boshlash", "q:0")], [menu]],
   };
 }
@@ -103,6 +104,13 @@ async function articleReply(query) {
 }
 
 function pageFor(action, name, privateChat) {
+  if (action === "speak" || action === "sprint") {
+    const sprint = action === "sprint";
+    const title = sprint ? "B1 Sprechen Sprint" : "Sprechen studiyasi";
+    const description = sprint ? "Tanishish, mavzu bo‘yicha suhbat va birgalikda reja tuzish. Har qismga 60 soniya."
+      : "Istalgan mavzuda suhbatlashing yoki imtihon savoliga javob tayyorlang. Matn, mikrofon yoki audio fayldan foydalaning.";
+    return { text: `<b>${title}</b>\n\n${description}`, rows: [[openApp(title, `/?open=${action}`, privateChat)], [menu]] };
+  }
   if (action === "artikel") return articleHelp();
   if (action === "buch_demo" || action === "daily_word") {
     const entry = action === "daily_word" ? dailyNoun(new Date(Date.now() + 5 * 3600_000)) : findNouns("buch")[0];
@@ -129,6 +137,7 @@ async function telegram(token, method, payload) {
   if (method === "editMessageText" && data.error_code === 400 && /message is not modified/i.test(data.description || "")) return;
   const error = new Error(method);
   error.status = data.error_code || response.status;
+  error.description = data.description || '';
   throw error;
 }
 
@@ -160,10 +169,15 @@ export default async function handler(req, res) {
   const from = cb ? cb.from : message?.from;
   if (!message?.chat || !from?.id) return res.status(200).json({ ok: true });
   const privateChat = message.chat.type === "private";
-  const input = (message.text || "").trim();
+  const input = typeof message.text === 'string' ? message.text.trim() : '';
   const command = /^\/([a-z_]+)(?:@[a-z0-9_]+)?(?:\s+([\s\S]*))?$/i.exec(input);
   const name = command?.[1].toLowerCase();
   const query = command?.[2]?.trim();
+  const target = input.match(/^\/[a-z_]+@([a-z0-9_]+)/i)?.[1].toLowerCase();
+  const botName = (process.env.TELEGRAM_BOT_USERNAME || 'Telc_imtihoni_bot').replace(/^@/, '').toLowerCase();
+  if (!cb && (target && target !== botName || !privateChat && !command || !input && !message.voice)) {
+    return res.status(200).json({ ok: true });
+  }
   try {
     if (!cb && ((name === "artikel" && query) || (privateChat && !command && isNounQuery(input) && (findNouns(input).length || !/\s/.test(input))))) {
       const text = await articleReply(query || input);
@@ -174,16 +188,22 @@ export default async function handler(req, res) {
       // A tap on an already-expired button can still be followed by a valid menu update.
       try { await telegram(token, "answerCallbackQuery", { callback_query_id: cb.id }); } catch { /* best effort */ }
     }
-    const action = cb ? cb.data : ({ help: "help", mashq: "q:0", artikel: "artikel", kun: "daily_word" })[name];
+    const action = cb ? cb.data : ({ help: "help", mashq: "q:0", sprechen: "speak", sprint: "sprint", artikel: "artikel", kun: "daily_word" })[name];
     const state = ["artikel", "buch_demo", "daily_word"].includes(action) ? "member" : await membership(token, from.id);
-    const page = state === "guest" ? gatedPage()
+    const page = !cb && message.voice && state !== 'guest' ? pageFor('speak', '', privateChat) : state === "guest" ? gatedPage()
       : pageFor(action || "home", from.first_name || "do‘stim", message.chat.type === "private");
     const payload = {
       chat_id: message.chat.id, text: page.text, parse_mode: "HTML",
       reply_markup: { inline_keyboard: page.rows },
     };
     if (cb) payload.message_id = message.message_id;
-    await telegram(token, cb ? "editMessageText" : "sendMessage", payload);
+    try {
+      await telegram(token, cb ? "editMessageText" : "sendMessage", payload);
+    } catch (error) {
+      if (!cb || error.status !== 400 || !/message (?:to edit not found|can.t be edited)/i.test(error.description)) throw error;
+      const { message_id, ...replacement } = payload;
+      await telegram(token, "sendMessage", replacement);
+    }
   } catch (error) {
     console.error("Telegram xabarini yangilashda xato", error.status || "network");
     if (![400, 403].includes(error.status)) return res.status(503).json({ ok: false });

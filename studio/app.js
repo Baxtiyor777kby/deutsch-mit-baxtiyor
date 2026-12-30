@@ -1,4 +1,5 @@
 import { topics } from './speaking-topics.js';
+import { remainingSeconds, speakingParts, sprintSeconds } from './flight.js';
 import { findNouns, isNounQuery, dailyNoun, nounCount } from './artikel.js';
 import { makeRecorder, prepareAudio } from './recorder.js';
 import { videoLessons } from './studio-video.js';
@@ -40,6 +41,7 @@ function chooseLevel(){return '<label class="levelpick"><span class="roundlevel"
 function header(){document.documentElement.dataset.theme=s.theme;
 const name=tg?.initDataUnsafe?.user?.first_name;
 $('#top').innerHTML='<div class="wrap topbar"><a class="brand" href="#home" aria-label="Deutsch mit Baxtiyor, bosh sahifa"><img src="'+markUrl+'" alt=""><span><strong>Deutschstudio</strong><small>Mit Baxtiyor</small></span></a><nav class="navset" aria-label="Asosiy menyu">'+navHtml()+'</nav><div class="actions">'+ib('theme',s.theme==='dark'?'sun':'moon',s.theme==='dark'?'Kunduzgi ko‘rinish':'Tungi ko‘rinish')+'<a href="#profile" class="circle avatar" aria-label="Profilni ochish">'+(name?esc([...name][0].toUpperCase()):icon('profile',18))+'</a></div></div>';$('#mobile').innerHTML=navHtml();
+document.querySelector('meta[name=theme-color]')?.setAttribute('content',s.theme==='dark'?'#0b100e':'#f1f5f0');
 if(tg?.BackButton){if(route==='home')tg.BackButton.hide();else tg.BackButton.show();}}
 const tile=(r,i,t,sub,color)=>'<a href="#'+r+'" class="tile"><span class="tileicon '+color+'">'+icon(i,25)+'</span><span><strong>'+t+'</strong><small>'+sub+'</small></span><span class="chev">'+icon('chevron',15)+'</span></a>';
 const row=(r,i,t,sub,color='sage')=>'<a href="#'+r+'" class="actionrow"><span class="tileicon '+color+'">'+icon(i)+'</span><span><strong>'+t+'</strong><small>'+sub+'</small></span>'+icon('chevron',16)+'</a>';
@@ -47,9 +49,9 @@ function goalPanel(){const xp=s.days[today()]||0,pct=Math.min(100,Math.round(xp/
 return '<section class="panel"><div class="panelhead"><h2>Kunlik maqsad</h2>'+icon('target',21)+'</div><div class="goal"><div class="ring" style="--progress:'+pct+'%"><b>'+pct+'%</b></div><div><strong>'+xp+' / '+s.goal+' XP</strong><small>'+(pct===100?'Bugungi maqsad bajarildi':(s.goal-xp)+' XP qoldi')+'</small></div></div><div class="week">'+weekday.map((name,i)=>{let d=dayOffset(i-n);return '<span class="'+(i===n?'today ':'')+(s.days[dayKey(d)]?'earned':'')+'" aria-label="'+weekLong[d.getDay()]+', '+(s.days[dayKey(d)]||0)+' XP">'+name+'<i>'+(s.days[dayKey(d)]?icon('check',14):d.getDate())+'</i></span>';}).join('')+'</div></section>';}
 function phrasePanel(){const w=allPhrase();return '<section class="panel phrase"><div class="spread"><span class="overline">'+icon('book',15)+' Kun iborasi</span>'+saveBtn(w)+'</div><blockquote lang="de">'+esc(w.de)+'</blockquote><p>'+esc(w.uz)+'</p><p class="example" lang="de">'+esc(w.example)+'</p><div class="phrase-actions">'+textBtn('phrase-audio','Tinglash','audio')+textBtn('phrase-next','Keyingi ibora','repeat')+'</div></section>';}
 function examLinks(){return '<div class="examgrid">'+['B1','B2'].map(l=>'<a href="#exam/'+l+'" class="examlink"><span>'+l+'</span><div><b>telc Deutsch '+l+'</b><small>5 ta ko‘nikma</small></div>'+icon('chevron',15)+'</a>').join('')+'</div>';}
-function home(){return '<div class="intro"><div><div class="eyeline">'+icon('calendar',14)+timeDate()+'</div><h1>O‘quv studiyasi</h1><p>Bugun nemis tilida nimani mashq qilamiz?</p></div>'+chooseLevel()+'</div><div class="layout"><div class="stack"><section class="hero"><div class="photo"></div><div class="herotext"><div class="eyeline">'+icon('headphones',15)+' Kun mashg‘uloti</div><h2 lang="de">Ein Tag in Berlin</h2><p>Berlinda yo‘l topish va uchrashuvni rejalash uchun uchta qisqa mashq.</p><div class="herocontrols">'+btn('daily','Mashqni boshlash','play')+'<span class="meta"><span>'+icon('clock',14)+'3 daqiqa</span></span></div></div><span class="pin">'+icon('pin',12)+' BERLIN</span></section><section><div class="sectiontitle"><h2>Mashq maydoni</h2><a class="textbtn" href="#practice">Barcha mashqlar '+icon('chevron',14)+'</a></div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div><div class="studio-tools">'+row('artikel','search','Artikel qidirish','der, die, das · tarjima va misol','sage')+row('review','repeat','Takrorlash','Suhbatda tuzatilgan gaplar','lilac')+'</div></section><section><div class="sectiontitle"><h2>Imtihonga tayyorgarlik</h2></div>'+examLinks()+'</section></div><aside class="stack aside">'+goalPanel()+phrasePanel()+'</aside></div><div class="foot"><span><span class="flagmark"></span> Deutsch mit Baxtiyor</span><a href="https://t.me/telc_mit_baxtiyor" target="_blank" rel="noopener">Telegram kanali</a></div>';}
+function home(){return '<div class="intro"><div><div class="eyeline">'+icon('calendar',14)+timeDate()+'</div><h1>O‘quv studiyasi</h1><p>Bugun nemis tilida nimani mashq qilamiz?</p></div>'+chooseLevel()+'</div><div class="layout"><div class="stack"><section class="hero"><div class="photo"></div><div class="herotext"><div class="eyeline">'+icon('headphones',15)+' Kun mashg‘uloti</div><h2 lang="de">Ein Tag in Berlin</h2><p>Berlinda yo‘l topish va uchrashuvni rejalash uchun uchta qisqa mashq.</p><div class="herocontrols">'+btn('daily','Mashqni boshlash','play')+'<span class="meta"><span>'+icon('clock',14)+'3 daqiqa</span></span></div></div><span class="pin">'+icon('pin',12)+' BERLIN</span></section><section><div class="sectiontitle"><h2>Mashq maydoni</h2><a class="textbtn" href="#practice">Barcha mashqlar '+icon('chevron',14)+'</a></div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div><div class="studio-tools">'+row('artikel','search','Artikel qidirish','der, die, das · tarjima va misol','sage')+row('review','repeat','Takrorlash','Suhbatda tuzatilgan gaplar','lilac')+row('sprint','clock','B1 Sprechen Sprint','3 qism × 60 soniya','peach')+'</div></section><section><div class="sectiontitle"><h2>Imtihonga tayyorgarlik</h2></div>'+examLinks()+'</section></div><aside class="stack aside">'+goalPanel()+phrasePanel()+'</aside></div><div class="foot"><span><span class="flagmark"></span> Deutsch mit Baxtiyor</span><a href="https://t.me/telc_mit_baxtiyor" target="_blank" rel="noopener">Telegram kanali</a></div>';}
 function page(title,desc,body,back='practice'){return '<div class="pagearea"><div class="pagehead"><button class="backbtn" data-go="'+back+'">'+icon('back',16)+'Orqaga</button><div class="spread"><h1>'+title+'</h1></div>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+body+'</div>';}
-function practice(){return page('Mashqlar','Darajangizga mos mashg‘ulotni tanlang.','<div class="box"><div class="sectiontitle"><h2>Til ko‘nikmalari</h2>'+chooseLevel()+'</div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div></div><div class="box flow"><h2>Sinov va tayyorgarlik</h2>'+row('placement','quiz','Darajani aniqlash','A1–B2 · 30 savol · taxminiy natija','butter')+examLinks()+row('speak/'+s.level+'/training','mic','Imtihon savollari','Ovozli javob, AI tahlili va Redemittel','sage')+'<a class="textbtn" href="'+production+'/klassik.html">Avvalgi mashqlar to‘plami</a></div>','home');}
+function practice(){return page('Mashqlar','Darajangizga mos mashg‘ulotni tanlang.','<div class="box"><div class="sectiontitle"><h2>Til ko‘nikmalari</h2>'+chooseLevel()+'</div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div></div><div class="box flow"><h2>Sinov va tayyorgarlik</h2>'+row('placement','quiz','Darajani aniqlash','A1–B2 · 30 savol · taxminiy natija','butter')+examLinks()+row('sprint','clock','B1 Sprechen Sprint','3 qism × 60 soniya','peach')+row('speak/'+s.level+'/training','mic','Imtihon savollari','Ovozli javob, AI tahlili va Redemittel','sage')+'<a class="textbtn" href="'+production+'/klassik.html">Avvalgi mashqlar to‘plami</a></div>','home');}
 function initQuiz(kind,l=s.level){const raw=kind==='placement'?levels.flatMap(k=>grammar[k]):kind==='daily'?berlin[l]:kind==='examQuiz'?exam[l]:shuffle(grammar[l]);
 quiz={kind,level:l,rows:raw.map(q=>({...q,choices:shuffle(q.choices)})),index:0,answers:[],chosen:null,done:false,xp:0};}
 function quizView(){const kind=route,l=validLevel(parts[1]||s.level);if(!quiz||quiz.kind!==kind||quiz.level!==l)initQuiz(kind,l);const q=quiz;const titles={daily:'Ein Tag in Berlin',grammar:'Grammatik',placement:'Darajani aniqlash',examQuiz:'telc Deutsch '+l};
@@ -59,7 +61,7 @@ const item=q.rows[q.index];return page(titles[kind],kind==='placement'?'Har bir 
 function answerQuiz(i){if(!quiz||quiz.done||quiz.chosen!==null)return;const item=quiz.rows[quiz.index];if(item.choices[i]===undefined)return;quiz.chosen=item.choices[i];quiz.answers.push(quiz.chosen===item.answer);render();announce(quiz.chosen===item.answer?'To‘g‘ri':'To‘g‘ri javob '+item.answer);}
 function advance(){if(!quiz||quiz.done||quiz.chosen===null)return;if(quiz.index+1<quiz.rows.length){quiz.index++;quiz.chosen=null;}else{quiz.done=true;quiz.xp=5+quiz.answers.filter(Boolean).length*3;if(quiz.kind==='placement')s.lastTest={right:quiz.answers.filter(Boolean).length,total:quiz.rows.length,date:today()};if(quiz.kind==='examQuiz'&&examRun)examRun.score=quiz.answers.filter(Boolean).length;award(quiz.kind,quiz.xp);}render();}
 const production='https://deutsch-mit-baxtiyor.vercel.app';
-const apiBase=location.hostname.endsWith('.vercel.app')?'':production;
+const apiBase = location.hostname.endsWith('.chatgpt.site') ? production : '';
 function sayGerman(text){if(text)say(text,apiBase+'/api/tts?lang=de&text='+encodeURIComponent(text));}
 async function postApi(path,body){
  const r=await fetch(apiBase+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(55000)});
@@ -107,6 +109,13 @@ let speakRequest = null;
 let draftAudio = null;
 let recorderState = 'idle';
 let recordSeconds = 0;
+const speechDrafts = new Map();
+const draftKey = t => [t.level, t.mode, t.examFlow, t.topic, t.turn].join('/');
+function rememberSpeechDraft(t, text) {
+  t.draft = text;
+  if (text) speechDrafts.set(draftKey(t), text);
+  else speechDrafts.delete(draftKey(t));
+}
 
 function getTalk() {
   if (!talk) {
@@ -114,6 +123,7 @@ function getTalk() {
     const examFlow = parts[2] === 'exam';
     const mode = examFlow || parts[2] === 'training' ? 'exam' : 'chat';
     talk = { level, examFlow, mode, language: 'auto', topic: 0, turn: 0, draft: '', history: [], result: null, tip: false, done: false, error: '' };
+    talk.draft = speechDrafts.get(draftKey(talk)) || '';
   }
   return talk;
 }
@@ -172,13 +182,17 @@ function analysisCard(t) {
   const errors = r.mistakes?.length
     ? '<h3>Nimani tuzatish kerak?</h3><ul class="speech-phrases">' + r.mistakes.slice(0, 4).map(row => '<li><span lang="de"><s>' + esc(row.wrong) + '</s> → <b>' + esc(row.correct) + '</b></span><span>' + esc(row.explanation) + '</span></li>').join('') + '</ul>'
     : '';
+  const examNotes = t.mode === 'exam' ? [
+    ['Yaxshi ishlagan joyi', r.strength], ['Keyingi gapda sinab ko‘ring', r.next_step],
+  ].map(([heading, value]) => value ? '<div class="speech-transcript"><strong>' + heading +
+    '</strong><p>' + esc(value) + '</p></div>' : '').join('') : '';
   const phrases = r.useful_phrases?.length ? r.useful_phrases.slice(0, 4) : t.mode === 'exam' ? currentPrompt(t).phrases : [];
   const unsure = r.verdict === 'unclear';
   return '<section class="box speech-result" id="speech-feedback" tabindex="-1" aria-label="Sprechen tahlili">' +
     '<div class="spread"><span class="pill">' + esc(label) + '</span>' +
     (languageLabels[r.detected_language] ? '<span class="note">' + esc(languageLabels[r.detected_language]) + '</span>' : '') + '</div>' +
     (heard ? '<div class="speech-transcript"><strong>' + (r.wasAudio ? 'AI eshitgan matn' : 'Siz yozdingiz') + '</strong><p>' + esc(heard) + '</p></div>' : '') +
-    '<p class="speech-explanation">' + esc(r.uz_reply) + '</p>' + errors +
+    '<p class="speech-explanation">' + esc(r.uz_reply) + '</p>' + examNotes + errors +
     germanExample('Sizning fikringiz nemischada', r.corrected_de, 'talk-hear-corrected') +
     germanExample('Suhbatdoshning javobi', r.de_reply && t.mode === 'chat' ? r.de_reply : '', 'talk-hear-reply') +
     germanExample('Namuna javob', r.sample_answer && r.sample_answer !== r.de_reply && !unsure ? r.sample_answer : '', 'talk-hear-sample') +
@@ -208,9 +222,10 @@ function speaking() {
       btn('talk-new', 'Yangi mashq', 'repeat') + '</div>' + analysisCard(t), back);
   }
   const examMode = t.mode === 'exam';
+  const modeLock = speakBusy || recorderState !== 'idle' ? ' disabled' : '';
   const selector = t.examFlow ? '' : '<div class="speech-modes" aria-label="Mashq turi">' +
-    '<button aria-pressed="' + !examMode + '" data-talk-mode="chat">' + icon('chat', 21) + '<span><b>Erkin suhbat</b><small>Istalgan savol yoki mavzu</small></span></button>' +
-    '<button aria-pressed="' + examMode + '" data-talk-mode="exam">' + icon('quiz', 21) + '<span><b>Imtihon savollari</b><small>Redemittel va javob tahlili</small></span></button></div>';
+    '<button aria-pressed="' + !examMode + '" data-talk-mode="chat"' + modeLock + '>' + icon('chat', 21) + '<span><b>Erkin suhbat</b><small>Istalgan savol yoki mavzu</small></span></button>' +
+    '<button aria-pressed="' + examMode + '" data-talk-mode="exam"' + modeLock + '>' + icon('quiz', 21) + '<span><b>Imtihon savollari</b><small>Redemittel va javob tahlili</small></span></button></div>';
   const topicSelection = examMode && !t.examFlow ? '<label class="formlabel" for="speech-topic">Mavzu</label><select id="speech-topic" class="field"' +
     (speakBusy || recorderState !== 'idle' ? ' disabled' : '') + '>' +
     topics[t.level].map((item, index) => '<option value="' + index + '"' + (index === t.topic ? ' selected' : '') +
@@ -245,8 +260,9 @@ function speaking() {
     (recording ? ' <span id="mic-duration">0:' + String(recordSeconds).padStart(2, '0') + '</span>' : '') + '</button>' +
     '<label class="upload-audio">' + icon('upload', 16) + '<span>Audio fayl</span><input type="file" id="speech-upload" accept="audio/*,.webm,.ogg,.m4a,.wav,.mp3"' +
     (!canSend ? ' disabled' : '') + '></label><button class="btn" data-act="talk-send"' + (!canSend ? ' disabled' : '') +
-    '>' + icon('send', 17) + (examMode ? 'Javobni tahlil qilish' : 'Yuborish') + '</button></div>' +
-    '<p class="note">' + (draftAudio ? 'Yuborishda ovoz tahlil qilinadi.' : 'Nemischa, o‘zbekcha yoki ruscha. Ovoz yozuvi 35 soniyagacha.') + '</p>' +
+    '>' + icon('send', 17) + (examMode ? (draftAudio ? 'Ovozni tahlil qilish' : 'Javobni tahlil qilish') : (draftAudio ? 'Ovozni yuborish' : 'Yuborish')) + '</button>' +
+    (draftAudio && t.draft.trim() ? '<button class="btn soft" data-act="talk-send-text"' + (!canSend ? ' disabled' : '') + '>Matnni yuborish</button>' : '') + '</div>' +
+    '<p class="note">' + (draftAudio ? 'Audio va matnni alohida yuborishingiz mumkin.' : 'Nemischa, o‘zbekcha yoki ruscha. Ovoz yozuvi 35 soniyagacha.') + '</p>' +
     (speakBusy ? '<div class="speech-status" role="status"><span><i class="spinner"></i> ' + (draftAudio ? 'Ovoz tahlil qilinmoqda…' : 'Javob tayyorlanmoqda…') + '</span>' +
       textBtn('talk-cancel', 'Bekor qilish', 'close') + '</div>' : '') +
     (t.error ? '<div class="feedback bad" role="alert">' + esc(t.error) + '</div>' : '') + '</section>' + analysisCard(t) + talkHistory(t), back);
@@ -257,7 +273,8 @@ function setTalkMode(mode, topic = 0) {
   resetSpeaking();
   const session = getTalk();
   session.mode = mode;
-  session.topic = topic;
+  session.topic = topics[session.level][topic] ? topic : 0;
+  session.draft = speechDrafts.get(draftKey(session)) || '';
   render();
 }
 async function record() {
@@ -280,7 +297,7 @@ function selectSpeechUpload(input) {
   render();
 }
 async function requestSpeech(payload, controller) {
-  const timeout = setTimeout(() => controller.abort('timeout'), 22000);
+  const timeout = setTimeout(() => controller.abort('timeout'), 28500);
   try {
     const response = await fetch(apiBase + '/api/sprechen', {
       method: 'POST',
@@ -289,14 +306,14 @@ async function requestSpeech(payload, controller) {
       signal: controller.signal,
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.uz_reply) throw new Error(data.error || 'AI’dan javob olinmadi. Qayta urinib ko‘ring.');
+    if (!response.ok || !data.uz_reply) throw new Error((response.status === 413 ? 'Audio juda katta. Qisqaroq yozuv yuboring.' : data.error) || 'AI’dan javob olinmadi. Qayta urinib ko‘ring.');
     return data;
   } finally { clearTimeout(timeout); }
 }
-async function sendTalk() {
+async function sendTalk(useAudio = true) {
   const t = getTalk();
   if (speakBusy || recorderState !== 'idle') return;
-  const clip = draftAudio;
+  const clip = useAudio ? draftAudio : null;
   const input = t.draft.trim();
   if (!input && !clip) {
     toast('Savol yozing yoki ovoz yozib oling.');
@@ -328,8 +345,8 @@ async function sendTalk() {
     if (speakRequest !== controller) return;
     t.result = { ...result, wasAudio: !!clip };
     if (result.verdict !== 'unclear') {
-      t.draft = '';
-      releaseDraftAudio();
+      if (clip) releaseDraftAudio();
+      else rememberSpeechDraft(t, '');
       if (t.mode === 'chat') {
         t.history = [...t.history, { role: 'user', text: result.recognized_speech },
           { role: 'assistant', text: [result.uz_reply, result.de_reply].filter(Boolean).join('\n') }].slice(-10);
@@ -373,9 +390,82 @@ function nextSpeech() {
     t.tip = false;
   }
   t.error = '';
-  t.draft = '';
+  t.draft = speechDrafts.get(draftKey(t)) || '';
   render();
   window.scrollTo(0, 0);
+}
+let sprint = null;
+let sprintTicker = null;
+
+function sprintView() {
+  if (!sprint) {
+    return page('B1 Sprechen Sprint', 'Uchta qism. Har biriga 60 soniya.',
+      '<div class="box flow sprint-flow"><h2>Ovoz chiqarib mashq qiling</h2><ol>' +
+      speakingParts.map(part => '<li><b lang="de">' + part.title + '</b> · ' + part.uz + '</li>').join('') +
+      '</ol><p>Har qismdan so‘ng Redemittel va namunani oching. O‘z javobingizda nimalarni bajarganingizni belgilang.</p>' +
+      btn('sprint-start', 'Sprintni boshlash', 'play') + '</div>');
+  }
+  if (sprint.index === speakingParts.length) {
+    return page('B1 Sprechen Sprint', 'Mashg‘ulot yakunlandi.',
+      '<div class="box flow sprint-flow"><h2>Siz belgilagan ko‘nikmalar</h2>' +
+      speakingParts.map((part, index) => '<div class="sprint-task"><strong>' + part.uz + '</strong><p>' +
+        (sprint.checked[index].length ? sprint.checked[index].map(point => part.points[point]).join(' ') : 'Bu qism uchun belgi qo‘yilmadi.') +
+        '</p></div>').join('') + '<div class="line">' + btn('sprint-start', 'Yana boshlash', 'repeat') +
+      '<a class="btn soft" href="#speak/B1/training">AI bilan mashq qilish</a></div></div>');
+  }
+  const part = speakingParts[sprint.index];
+  const left = sprint.review ? sprint.left : remainingSeconds(sprint.deadline);
+  return page('B1 Sprechen Sprint', part.uz,
+    '<div class="box flow sprint-flow"><div class="spread"><span class="pill">Teil ' + (sprint.index + 1) +
+    ' / ' + speakingParts.length + '</span><strong id="sprint-clock" class="sprint-clock" aria-label="Qolgan vaqt">' +
+    clockFace(left) + '</strong></div><div class="sprint-task" lang="de"><h2>' + part.title + '</h2><p>' +
+    part.prompt + '</p></div>' + (sprint.review
+      ? '<div class="speech-tip"><h3>Javobingizda nimalar bor edi?</h3>' +
+        part.points.map((point, i) => '<label><input type="checkbox" data-sprint-point="' + i + '"' +
+          (sprint.checked[sprint.index].includes(i) ? ' checked' : '') + '>' + point + '</label>').join('') + '</div>' +
+        '<h3>Redemittel</h3>' + phraseList(part.phrases.map(([de, uz]) => ({de, uz}))) +
+        germanExample('Namuna javob', part.model, 'sprint-hear') +
+        '<div class="sprint-controls">' + btn('sprint-next', sprint.index === speakingParts.length - 1 ? 'Yakunlash' : 'Keyingi qism', 'check') + '</div>'
+      : '<div class="line">' + btn('sprint-hear', 'Topshiriqni tinglash', 'audio', true) + btn('sprint-review', 'Javobimni tugatdim', 'check') + '</div>') +
+    '</div>');
+}
+
+function clockFace(seconds) {
+  return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function reviewSprint() {
+  if (!sprint || sprint.review || sprint.index >= speakingParts.length) return;
+  sprint.left = remainingSeconds(sprint.deadline);
+  sprint.review = true;
+  clearInterval(sprintTicker);
+  render();
+  announce(sprint.left ? 'O‘z javobingizni tekshiring.' : 'Vaqt tugadi. O‘z javobingizni tekshiring.');
+}
+
+function beginSprintPart() {
+  stopSound();
+  clearInterval(sprintTicker);
+  sprint.deadline = Date.now() + sprintSeconds * 1000;
+  sprint.review = false;
+  render();
+  sprintTicker = setInterval(() => {
+    const left = remainingSeconds(sprint.deadline);
+    if (!left) reviewSprint();
+    else if ($('#sprint-clock')) $('#sprint-clock').textContent = clockFace(left);
+  }, 250);
+}
+
+function nextSprintPart() {
+  if (!sprint?.review || sprint.index >= speakingParts.length) return;
+  sprint.index++;
+  if (sprint.index < speakingParts.length) beginSprintPart();
+  else {
+    stopSound();
+    award('sprint', 15);
+    render();
+    announce('Sprechen Sprint yakunlandi.');
+  }
 }
 function resolveLocal(text,dir){
  const query=norm(text);for(const w of allWords){
@@ -530,14 +620,15 @@ async function queryNoun(value) {
     if (nounRequest === controller) { nounRequest = null; nounLoading = false; render(); }
   }
 }
-const views={home,practice,translate:translator,profile:profileView,review:reviewView,artikel:artikelView,videos:videoView,words:wordsView,exam:examHome,write:writing,speak:speaking,grammar:quizView,placement:quizView,daily:quizView,examQuiz:quizView};
+const views={home,practice,sprint:sprintView,translate:translator,profile:profileView,review:reviewView,artikel:artikelView,videos:videoView,words:wordsView,exam:examHome,write:writing,speak:speaking,grammar:quizView,placement:quizView,daily:quizView,examQuiz:quizView};
 function render(){s.level=validLevel(s.level);header();$('#main').innerHTML=(views[route]||home)();document.title=($('#main h1')?.textContent||'Studiya')+' · Deutsch mit Baxtiyor';}
-function resetRoute(){listenEpoch++;resetSpeaking();cancelNoun();revealReview=false;stopSound();quiz=null;words=null;writingFeedback='';transBusy=writeBusy=speakBusy=false;
+function resetRoute(){listenEpoch++;clearInterval(sprintTicker);sprint=null;resetSpeaking();cancelNoun();revealReview=false;stopSound();quiz=null;words=null;writingFeedback='';transBusy=writeBusy=speakBusy=false;
  const fragment=location.hash.slice(1);
  const query=new URLSearchParams(location.search);
  const entry=query.get('exam');
  const initial=!fragment||fragment.startsWith('tgWebApp');
- parts=initial&&query.get('open')==='videos'?['videos']:initial&&['B1','B2'].includes(entry)?['exam',entry]:fragment.split('/');route=Object.hasOwn(views,parts[0])?parts[0]:'home';
+ const shortcuts = { videos: ['videos'], speak: ['speak'], sprint: ['sprint'] };
+ parts=initial&&Object.hasOwn(shortcuts,query.get('open'))?shortcuts[query.get('open')]:initial&&['B1','B2'].includes(entry)?['exam',entry]:fragment.split('/');route=Object.hasOwn(views,parts[0])?parts[0]:'home';
  if(route==='examQuiz'&&!['B1','B2'].includes(parts[1])){go('exam/B1');return;}
  if(route==='examQuiz'&&!examRun)examRun={level:levelHere(),score:0,written:false};
  if((route==='write'||route==='speak')&&parts[2]==='exam'&&!examRun){go('exam/'+levelHere());return;}
@@ -555,6 +646,10 @@ function act(a){
 
  if(a.startsWith('hear-')){say(s.saved[Number(a.slice(5))]?.de);return;}if(a.startsWith('remove-')){toggleSave(s.saved[Number(a.slice(7))]);return;}
  switch(a){
+ case 'sprint-start':sprint={index:0,checked:speakingParts.map(()=>[])};beginSprintPart();break;
+ case 'sprint-review':reviewSprint();break;
+ case 'sprint-next':nextSprintPart();break;
+ case 'sprint-hear':{const part=speakingParts[sprint?.index];if(part)sayGerman(sprint.review?part.model:part.prompt);break;}
  case 'daily':go('daily/'+s.level);break;
  case 'theme':s.theme=s.theme==='dark'?'light':'dark';save();render();break;
  case 'phrase-next':phraseIndex++;render();break;
@@ -575,6 +670,7 @@ function act(a){
  case 'talk-hear-reply':sayGerman(talk?.result?.de_reply);break;
  case 'talk-hear-sample':sayGerman(talk?.result?.sample_answer);break;
  case 'talk-send':sendTalk();break;
+ case 'talk-send-text':sendTalk(false);break;
  case 'record':record();break;
  case 'talk-cancel':cancelSpeech();break;
  case 'talk-next':nextSpeech();break;
@@ -605,15 +701,27 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='noun-form'){e.preventDefault();queryNoun($('#noun-query').value);}});
 document.addEventListener('input',e=>{
- if(e.target.id==='noun-query'){nounQuery=e.target.value;if(nounLoading){cancelNoun();$('.speech-status')?.remove();}}if(e.target.id==='trtext'){translatorText=e.target.value;if(transBusy){trRequest++;transBusy=false;const button=document.querySelector('[data-act="translate"]');if(button)button.textContent='Tarjima qilish';}}if(e.target.id==='talktext'&&talk)talk.draft=e.target.value;if(e.target.id==='writing'){s.drafts[writeKey]=e.target.value;const val=e.target.value.trim();$('#wordcount').textContent=(val?val.split(/\s+/).length:0)+' ta so‘z';save();}});
+ if(e.target.id==='noun-query'){nounQuery=e.target.value;if(nounLoading){cancelNoun();$('.speech-status')?.remove();}}if(e.target.id==='trtext'){translatorText=e.target.value;if(transBusy){trRequest++;transBusy=false;const button=document.querySelector('[data-act="translate"]');if(button)button.textContent='Tarjima qilish';}}if(e.target.id==='talktext'&&talk){
+   const hadDraft=!!talk.draft.trim();
+   rememberSpeechDraft(talk,e.target.value);
+   if(draftAudio && hadDraft!==!!talk.draft.trim()){
+    const previous=document.querySelector('[data-act="talk-send-text"]');
+    if(previous)previous.remove();
+    else if(talk.draft.trim())document.querySelector('[data-act="talk-send"]')?.insertAdjacentHTML('afterend',btn('talk-send-text','Matnni yuborish','',true));
+   }
+ }if(e.target.id==='writing'){s.drafts[writeKey]=e.target.value;const val=e.target.value.trim();$('#wordcount').textContent=(val?val.split(/\s+/).length:0)+' ta so‘z';save();}});
 document.addEventListener('change',e=>{
+ if(e.target.matches('[data-sprint-point]')&&sprint?.review){
+  const index=Number(e.target.dataset.sprintPoint), checked=sprint.checked[sprint.index];
+  sprint.checked[sprint.index]=e.target.checked?[...new Set([...checked,index])]:checked.filter(point=>point!==index);
+ }
  if(e.target.id==='speech-upload')selectSpeechUpload(e.target);
  if(e.target.id==='speech-language'&&talk)talk.language=e.target.value;
  if(e.target.id==='speech-topic'&&talk){setTalkMode('exam',Number(e.target.value));}if(e.target.id==='goal'){s.goal=Number(e.target.value);save();render();}if(e.target.id==='level'){s.level=validLevel(e.target.value);save();phraseIndex=0;render();}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gap')act('check-gap');});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gap')act('check-gap');if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='talktext'){e.preventDefault();sendTalk(false);}});
 document.addEventListener('toggle',e=>{if(e.target.id==='speech-hint'&&talk)talk.tip=e.target.open;},true);
 window.addEventListener('hashchange',resetRoute);
-window.addEventListener('pagehide',()=>{listenEpoch++;resetSpeaking();stopSound();});
+window.addEventListener('pagehide',()=>{listenEpoch++;clearInterval(sprintTicker);resetSpeaking();stopSound();});
 window.addEventListener('pageshow', e => { if (e.persisted) resetRoute(); });
 function attachTelegram(){const app=window.Telegram?.WebApp;if(!app)return;tg=app;const newProfile=stateFor(tg.initDataUnsafe?.user?.id);profile=newProfile;s=profile.data;tg.ready();tg.expand();tg.BackButton?.onClick(goBack);render();}
 resetRoute();

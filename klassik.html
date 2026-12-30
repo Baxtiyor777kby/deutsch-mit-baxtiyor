@@ -2204,6 +2204,7 @@
         }));
 
         const response = await fetch("/api/sprechen", {
+          signal: AbortSignal.timeout(28500),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2217,8 +2218,8 @@
         });
 
         const data = await response.json();
-        if (!response.ok || data.error || (!data.de_reply && !data.uz_reply)) {
-          throw new Error(data.error || "Javob olinmadi");
+        if (!response.ok || data.error || data.verdict === "unclear" || (!data.de_reply && !data.uz_reply)) {
+          throw new Error(data.error || data.uz_reply || "Javob olinmadi");
         }
 
         const userSaid = (data.recognized_speech || "🎙️ Ovozli xabar").trim();
@@ -2278,6 +2279,7 @@
           }));
 
           const response = await fetch("/api/sprechen", {
+            signal: AbortSignal.timeout(28500),
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2291,8 +2293,8 @@
           });
 
           const data = await response.json();
-          if (!response.ok || data.error || (!data.de_reply && !data.uz_reply)) {
-            throw new Error(data.error || "Javob olinmadi. Qayta urinib ko‘ring.");
+          if (!response.ok || data.error || data.verdict === "unclear" || (!data.de_reply && !data.uz_reply)) {
+            throw new Error(data.error || data.uz_reply || "Javob olinmadi. Qayta urinib ko‘ring.");
           }
 
           const userSaid = (data.recognized_speech || typedText || "🎙️ Ovozli xabar").trim();
@@ -2335,6 +2337,7 @@
 
       try {
         const response = await fetch("/api/sprechen", {
+          signal: AbortSignal.timeout(28500),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2351,7 +2354,7 @@
 
         const data = await response.json();
         if (!response.ok || data.error || !data.sample_answer) {
-          throw new Error(data.error || "Tahlil olinmadi. Qayta urinib ko‘ring.");
+          throw new Error(data.error || data.uz_reply || "Tahlil olinmadi. Qayta urinib ko‘ring.");
         }
 
         if (data.recognized_speech) {
@@ -2363,7 +2366,7 @@
 
         document.getElementById("sprResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
         document.getElementById("sprResScore").textContent = data.score || "";
-        document.getElementById("sprOverallText").textContent = data.overall_feedback || "";
+        document.getElementById("sprOverallText").textContent = [data.overall_feedback, data.strength, data.next_step].filter(Boolean).join(" ");
         document.getElementById("sprPronunTip").textContent = data.pronunciation_tip || "";
 
         const mBox = document.getElementById("sprMistakesList");
@@ -2376,22 +2379,26 @@
             </div>
           `).join("");
         } else {
-          mBox.innerHTML = `<div style="font-size:12.5px; color:var(--success); font-weight:700;">🎉 Nutqingiz ${state.level} darajasiga juda mos va xatosiz!</div>`;
+          mBox.textContent = data.verdict === "correct" ? "Javobingizda grammatik xato topilmadi." : "";
         }
 
         const pBox = document.getElementById("sprPhrasesList");
-        if (Array.isArray(data.useful_phrases) && data.useful_phrases.length > 0) {
-          pBox.innerHTML = data.useful_phrases.map(p => `
-            <div class="mistake-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>
-                <div style="font-weight:800; color:var(--primary);">${escapeHtml(p.phrase)}</div>
-                <div style="color:var(--text-muted);">${escapeHtml(p.meaning)}</div>
-              </div>
-              <button class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="speakWord('${String(p.phrase || "").replace(/'/g, "\\'")}', 'de')">🔊</button>
-            </div>
-          `).join("");
-        } else {
-          pBox.innerHTML = "";
+        pBox.replaceChildren();
+        for (const p of data.useful_phrases || []) {
+          const card = document.createElement("div");
+          card.className = "mistake-card";
+          const phrase = document.createElement("strong");
+          phrase.lang = "de";
+          phrase.textContent = p.phrase;
+          const meaning = document.createElement("div");
+          meaning.textContent = p.meaning;
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "btn btn-outline btn-sm";
+          play.textContent = "Tinglash";
+          play.addEventListener("click", () => speakWord(p.phrase, "de"));
+          card.append(phrase, meaning, play);
+          pBox.append(card);
         }
 
         lastSprSample = data.sample_answer;
@@ -2639,7 +2646,7 @@
 
         const data = await response.json();
         if (!response.ok || data.error || !data.improved_text) {
-          throw new Error(data.error || "Tahlil olinmadi. Qayta urinib ko‘ring.");
+          throw new Error(data.error || data.uz_reply || "Tahlil olinmadi. Qayta urinib ko‘ring.");
         }
 
         document.getElementById("schResLevel").textContent = `Daraja: ${data.detected_level || state.level}`;
