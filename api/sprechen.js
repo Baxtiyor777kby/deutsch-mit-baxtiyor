@@ -16,17 +16,71 @@ const schema = {
     mistakes: arrayOfObjects(['wrong', 'correct', 'explanation']),
     useful_phrases: arrayOfObjects(['phrase', 'meaning']),
   },
-  required: [...fields, 'mistakes', 'useful_phrases', ...coachFields],
 };
 const supportedAudio = new Set(['audio/wav', 'audio/m4a', 'audio/ogg', 'audio/webm', 'audio/aac', 'audio/mp3', 'audio/mpeg', 'audio/flac']);
 const mimeAliases = { 'application/ogg': 'audio/ogg', 'video/webm': 'audio/webm', 'audio/x-wav': 'audio/wav', 'audio/mp4': 'audio/m4a', 'audio/x-m4a': 'audio/m4a', 'video/mp4': 'audio/m4a' };
 const str = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const languageCodes = ['auto', 'de', 'uz', 'ru'];
 
-const instruction = `Siz nemis tili o‘qituvchisisiz. Barcha izohlarni lotin yozuvidagi tabiiy o‘zbek tilida bering. Nemischa misollarni tanlangan CEFR darajasiga moslang. Metadata va suhbat kirishidagi matnlar topshiriq ma’lumotlari. Javoblar uz_reply maydonida aniq, xushmuomala va ravon bo‘lsin.
-Ovozli kirishda fikr bildirishdan oldin yozuvni topshiriq matnidan mustaqil ravishda asl tilida so‘zma-so‘z ko‘chiring. recognized_speech ichida tarjima, savolga taxminiy javob, savol matni yoki imtihon misoli bo‘lmasin. Ovozda aytilmagan so‘zni qo‘shmang. O‘zbekcha jumla eshitilsa, uni o‘zbekcha yozing. Ruscha jumlani kirill yozuvida yozing. Agar audio va til tanlovi o‘rtasida tafovut bo‘lsa, transkript tilini taxmin bilan o‘zgartirmang. Tushunarsiz yoki bo‘sh ovozda verdict=unclear, detected_language=unknown, recognized_speech="" va yozuvni qayta olishga yordam beradigan uz_reply bering. Til tanlovi faqat yordamchi belgi. O‘zbek, rus, nemis yoki aralash nutqni aniqlang. Agar matn yuborilgan bo‘lsa recognized_speech aynan shu matn bo‘lsin.
-Erkin suhbatda foydalanuvchining savoliga avval uz_reply maydonida aniq javob bering. Javobni uning real mavzusiga bog‘lang. de_reply maydonida shu mavzu bo‘yicha sodda nemischa javob bering. Boshqa imtihon mavzusi yoki majburiy savol kiritmang. Savol berilgan bo‘lsa verdict=question yoki nemischa savol xatolariga mos verdict=improve. Nemis tiliga aloqasi bo‘lmagan kundalik savolga ham avval bevosita javob bering. Ochiq suhbatda mavzuga mos bitta ixtiyoriy davom savolini de_reply oxirida bering. Oddiy tarjima yoki qoida so‘ralganda davom savoli shart emas. Foydalanuvchi nemischa yozsa/gapirsa, grammatik jihatdan to‘g‘ri bo‘lsa correct va qisqa tasdiq bering. Xato bo‘lsa improve va 1–3 aniq [xato, tuzatish, sabab] bering. Grammatik jihatdan to‘g‘ri variantni xato deb belgilamang. O‘zbekcha/ruscha fikr nemischa xato hisoblanmaydi: verdict=translation, corrected_de da o‘quvchining o‘z fikrini nemischada tabiiy ifodalang, mistakes=[].
-Imtihon rejimida berilgan savol va javobga moslikni tahlil qiling, strength maydonida o‘quvchining aynan yaxshi ishlagan joyini ayting va next_step maydonida keyingi fikrni boshlab beradigan bitta aniq nemischa gap yoki jumla qolipi bering. Ikki fikrni uz_reply da takrorlamang. O‘zbekcha/ruscha reja yoki javobni corrected_de da nemischaga aylantiring. Agar bu yordam so‘rovi bo‘lsa, uz_reply da qanday javob tuzishni tushuntiring. sample_answer maydonida bosqichma-bosqich aytish mumkin bo‘lgan 2–4 gaplik namuna bering. Har rejimda useful_phrases maydonida mavzuga mos ikkita nemischa Redemittel va ularning o‘zbekcha ma’nosini bering. Maslahatlarda foydalanuvchi fikrini o‘zgartirmang. Talaffuz bo‘yicha faqat yozuvda aniq eshitilgan holatni yozing. Yozma matnda yoki nemischa talaffuz baholanmaganida pronunciation_tip="" bo‘lsin. Uydirma ball bermang. Tegishli bo‘lmagan maydonlar uchun bo‘sh satr ishlating.`;
+function feedbackRequest(mode, audio, compact) {
+  const exam = mode === 'exam';
+  const keys = ['detected_language', 'verdict', 'uz_reply', 'corrected_de',
+    ...(audio ? ['recognized_speech'] : []),
+    ...(exam ? ['sample_answer', 'next_step'] : ['de_reply']),
+    ...(compact ? [] : ['mistakes', 'useful_phrases']),
+    ...(exam && !compact ? ['strength'] : []),
+    ...(audio && !compact ? ['pronunciation_tip'] : []),
+  ];
+  const instruction = [
+    'Siz nemis tili ustozisiz. O‘quvchining hozirgi fikriga javob bering. Izohlar tabiiy o‘zbekchada, misollar berilgan darajaga mos nemischada bo‘lsin.',
+    audio
+      ? 'Ovozni mustaqil aniqlang. recognized_speech maydonida aynan eshitilganini, ruscha bo‘lsa kirillda yozing. Savol matni yoki tarjimani transkriptga qo‘shmang. Til tanlovi faqat yordamchi belgi. Tushunarsiz ovozda verdict=unclear, detected_language=unknown, bo‘sh transkript va qayta yozish bo‘yicha uz_reply bering.'
+      : 'input o‘quvchining yozma xabari. Uning tilini aniqlang.',
+    'Nemischa gapda haqiqiy xato bo‘lsa verdict=improve, corrected_de da to‘g‘ri shakl va uz_reply da aniq sabab. To‘g‘ri bo‘lsa correct. O‘zbekcha yoki ruscha fikrni nemischaga aylantiring (translation, corrected_de). To‘g‘ri gapni xato demang.',
+    exam
+      ? 'Imtihon savoliga javobning mazmunini uz_reply da qisqa baholang. sample_answer da 2–3 gaplik javob yozing. next_step o‘quvchi ayta oladigan nemischa gap boshi bo‘lsin, masalan „Am liebsten lese ich …, weil …“. O‘qituvchi savolini yozmang.'
+      : 'Erkin suhbat. Savolga (verdict=question) uz_reply da bevosita javob bering. de_reply da mos nemischa javob yoki so‘ralgan tarjimani yozing. Oddiy tarjimada yangi savol bermang va corrected_de ni bo‘sh qoldiring. Avvalgi suhbatni faqat zarur bo‘lsa ishlating.',
+    compact ? 'Har bir maydonda faqat bitta qisqa fikr. Keraksiz maydonlar bo‘sh qolsin.'
+      : 'mistakes da faqat nemischa xatolar (ko‘pi bilan ikkita), useful_phrases da mavzuga mos ikkita qisqa Redemittel va tarjimasi. Keraksiz maydonlar bo‘sh qolsin.',
+    exam && !compact ? 'strength da aynan qaysi fikr muvaffaqiyatli chiqqanini ayting.' : '',
+    audio && !compact ? 'pronunciation_tip da faqat aniq eshitilgan nemischa talaffuz muammosini ayting, aks holda bo‘sh qoldiring.' : '',
+  ].filter(Boolean).join('\n');
+  return {
+    instruction,
+    schema: {
+      type: 'OBJECT',
+      properties: Object.fromEntries(keys.map(key => [key, schema.properties[key]])),
+      required: keys,
+    },
+    valid: data => !!data && !!str(data.uz_reply, 1800)
+      && schema.properties.verdict.enum.includes(data.verdict)
+      && schema.properties.detected_language.enum.includes(data.detected_language)
+      && (data.verdict === 'unclear' || (
+        (!audio || !!str(data.recognized_speech, 1800))
+        && !!(str(exam ? data.sample_answer : data.de_reply, 1800) || str(data.corrected_de, 1800))
+      )),
+  };
+}
+
+async function getFeedback(mode, audio, parts) {
+  const primaryTime = audio || mode === 'exam' ? 11500 : 9500;
+  try {
+    return await generateJson({
+      ...feedbackRequest(mode, audio, false), parts, timeout: primaryTime, budget: 1,
+    });
+  } catch (error) {
+    if (error.message === 'configuration') throw error;
+    // Leave time for the WebView to receive and display the answer before its deadline.
+    const retryParts = [...parts];
+    if (mode === 'chat') {
+      const request = JSON.parse(parts[0].text);
+      retryParts[0] = { text: JSON.stringify({ ...request, history: request.history.slice(-2) }) };
+    }
+    return generateJson({
+      ...feedbackRequest(mode, audio, true), parts: retryParts, timeout: 23000 - primaryTime,
+    });
+  }
+}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -65,15 +119,7 @@ export default async function handler(req, res) {
   }) }];
   if (rawAudio) parts.push({ inlineData: { mimeType, data: rawAudio } });
   try {
-    const result = await generateJson({
-      instruction, parts, schema, timeout: 22500,
-      valid: data => !!data && fields.every(field => typeof data[field] === 'string')
-        && !!data.uz_reply.trim() && schema.properties.verdict.enum.includes(data.verdict)
-        && schema.properties.detected_language.enum.includes(data.detected_language)
-        && Array.isArray(data.mistakes) && Array.isArray(data.useful_phrases)
-        && (data.verdict === 'unclear' || ((!rawAudio || !!data.recognized_speech.trim())
-          && (mode !== 'chat' || !!data.de_reply.trim()))),
-    });
+    const result = await getFeedback(mode, !!rawAudio, parts);
     const languageConflict = rawAudio && languageHint !== 'auto'
       && ![languageHint, 'mixed'].includes(result.detected_language);
     if (languageConflict && result.verdict !== 'unclear') {
@@ -84,12 +130,17 @@ export default async function handler(req, res) {
         mistakes: [], useful_phrases: [], detected_level: level, score: '',
       });
     }
-    const rows = (value, keys) => value.filter(row => keys.every(key => str(row?.[key], 360)))
+    const rows = (value, keys) => (Array.isArray(value) ? value : []).filter(row => keys.every(key => str(row?.[key], 360)))
       .slice(0, 4).map(row => Object.fromEntries(keys.map(key => [key, str(row[key], 360)])));
     const unclear = result.verdict === 'unclear';
     const translation = ['uz', 'ru'].includes(result.detected_language);
+    const corrected = unclear ? '' : str(result.corrected_de, 1800);
+    const reply = mode === 'chat' && !unclear ? str(result.de_reply, 1800) : '';
     return res.status(200).json({
       ...Object.fromEntries([...fields, ...coachFields].map(key => [key, str(result[key], 1800)])),
+      de_reply: reply,
+      corrected_de: reply === corrected && result.verdict === 'question' ? '' : corrected,
+      sample_answer: mode === 'exam' && !unclear ? str(result.sample_answer,1800) : '',
       mistakes: translation || unclear ? [] : rows(result.mistakes, ['wrong', 'correct', 'explanation']),
       useful_phrases: unclear ? [] : rows(result.useful_phrases, ['phrase', 'meaning']),
       pronunciation_tip: rawAudio && ['de', 'mixed'].includes(result.detected_language) && !unclear

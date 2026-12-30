@@ -130,3 +130,39 @@ test('Sprint follows the three speaking tasks and its clock uses an absolute dea
   assert.equal(remainingSeconds(60_000, 59_700), 1);
   assert.equal(remainingSeconds(60_000, 74_000), 0);
 });
+
+test('Sprechen retries a failed chat with a smaller response and the last exchange', async t => {
+  const previous = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = 'test';
+  t.after(() => {
+    if (previous === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previous;
+  });
+  const attempts = [];
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const request = JSON.parse(options.body);
+    attempts.push(request);
+    if (attempts.length === 1) return Response.json({ error: 'temporary' }, { status: 503 });
+    const answer = {
+      detected_language: 'uz', verdict: 'question', corrected_de: '',
+      uz_reply: 'Buni muloyim tarzda so‘rashingiz mumkin.',
+      de_reply: 'Könnten wir den Termin auf morgen verschieben?',
+    };
+    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] });
+  });
+  const responseBody = response();
+  const text = 'Uchrashuvni ertaga ko‘chirsak bo‘ladimi?';
+  const history = ['Hallo!', 'Guten Tag!', 'Ich habe eine Frage.', 'Gerne!'].map((text,i) =>
+    ({ role: i % 2 ? 'assistant' : 'user', text }));
+  await speaking({ method:'POST', body: { mode:'chat', text, history } }, responseBody);
+  assert.equal(responseBody.code, 200);
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0].generationConfig.responseSchema.properties.sample_answer, undefined);
+  assert.equal(attempts[1].generationConfig.responseSchema.properties.mistakes, undefined);
+  const retry = JSON.parse(attempts[1].contents[0].parts[0].text);
+  assert.deepEqual(retry.history, history.slice(-2));
+  assert.equal(retry.input, text);
+  assert.equal(responseBody.value.recognized_speech, text);
+  assert.deepEqual(responseBody.value.mistakes, []);
+  assert.match(responseBody.value.de_reply, /verschieben/);
+});

@@ -15,7 +15,7 @@ const instruction = `Nemis va o‘zbek tillari o‘rtasida tarjima qiling. Kiruv
 auto rejimida tilni butun matn va ma’noga ko‘ra aniqlang. Masalan, Rechnung, Schule, schaffen, Richtung nemischa so‘zlar.
 de-uz rejimida nemischadan o‘zbekchaga, uz-de rejimida o‘zbekchadan nemischaga tarjima qiling.
 detected_lang kiruvchi matn tili. translation faqat tarjima. german_text nemischa shakl.
-Alohida ot uchun nemischa shaklni artikli bilan yozing va article maydonini to‘ldiring. Boshqa holatda article bo‘sh qolsin.
+Faqat alohida ot uchun nemischa shaklni artikli bilan yozing va article maydonini to‘ldiring. Gap yoki ibora uchun article bo‘sh qolsin, german_text da to‘liq nemischa gap yoki ibora bo‘lsin. Ot jinsini maskulin (der), feminin (die), neytral (das) deb izohlang.
 part_of_speech da so‘z turkumi yoki gap turini ko‘rsating. grammar_note da nemischa ifodani o‘zbek tilida qisqa tushuntiring.
 example_de da amaliy nemischa misol, example_uz da shu misolning o‘zbekcha tarjimasini bering. O‘zbekcha matn lotin alifbosida bo‘lsin.`;
 
