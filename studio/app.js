@@ -181,7 +181,7 @@ function analysisCard(t) {
     '<p class="speech-explanation">' + esc(r.uz_reply) + '</p>' + errors +
     germanExample('Sizning fikringiz nemischada', r.corrected_de, 'talk-hear-corrected') +
     germanExample('Suhbatdoshning javobi', r.de_reply && t.mode === 'chat' ? r.de_reply : '', 'talk-hear-reply') +
-    germanExample('Namuna javob', r.sample_answer && t.mode === 'exam' && !unsure ? r.sample_answer : '', 'talk-hear-sample') +
+    germanExample('Namuna javob', r.sample_answer && r.sample_answer !== r.de_reply && !unsure ? r.sample_answer : '', 'talk-hear-sample') +
     (r.pronunciation_tip && r.wasAudio ? '<p class="muted">' + esc(r.pronunciation_tip) + '</p>' : '') +
     (phrases.length && !unsure ? '<h3>Redemittel</h3>' + phraseList(phrases) : '') +
     '<div class="line speech-actions">' +
@@ -224,7 +224,7 @@ function speaking() {
       '</span><div><h2>Bugun nima haqida gaplashamiz?</h2><p>Savol bering yoki gapirib ko‘ring. AI nemischa javob beradi va kerak joyini o‘zbekcha tushuntiradi.</p></div></div>';
   const working = recorderState === 'waiting' || recorderState === 'finishing';
   const recording = recorderState === 'recording';
-  const micLabel = recording ? 'Yozuvni to‘xtatish' : recorderState === 'waiting' ? 'Mikrofon kutilmoqda…'
+  const micLabel = recording ? 'Yozuvni to‘xtatish' : recorderState === 'waiting' ? 'Mikrofonni bekor qilish'
     : working ? 'Yozuv tayyorlanmoqda…' : 'Ovoz yozish';
   const canSend = !speakBusy && !working && !recording;
   const transcriptHint = examMode ? 'Fikringizni nemischa ayting. O‘zbekcha yoki ruscha javob uchun AI nemischa variant beradi.'
@@ -241,7 +241,7 @@ function speaking() {
     (speakBusy ? ' readonly' : '') + '>' + esc(t.draft) + '</textarea>' +
     (displayedDraft ? '<div class="recording-preview">' + displayedDraft + '</div>' : '') +
     '<div class="line speech-actions"><button class="btn soft mike' + (recording ? ' recording' : '') +
-    '" data-act="record"' + (speakBusy || working ? ' disabled' : '') + '>' + icon('mic', 17) + micLabel +
+    '" data-act="record"' + (speakBusy || recorderState === 'finishing' ? ' disabled' : '') + '>' + icon('mic', 17) + micLabel +
     (recording ? ' <span id="mic-duration">0:' + String(recordSeconds).padStart(2, '0') + '</span>' : '') + '</button>' +
     '<label class="upload-audio">' + icon('upload', 16) + '<span>Audio fayl</span><input type="file" id="speech-upload" accept="audio/*,.webm,.ogg,.m4a,.wav,.mp3"' +
     (!canSend ? ' disabled' : '') + '></label><button class="btn" data-act="talk-send"' + (!canSend ? ' disabled' : '') +
@@ -263,6 +263,7 @@ function setTalkMode(mode, topic = 0) {
 async function record() {
   if (speakBusy) return;
   if (recorderState === 'recording') { recorder.stop(); return; }
+  if (recorderState === 'waiting') { clearSpeakingAudio();render();return; }
   if (recorderState !== 'idle') return;
   stopSound();
   await recorder.start();
