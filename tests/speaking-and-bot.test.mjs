@@ -99,6 +99,19 @@ test('Telegram routes direct commands, ignores group chatter and recovers stale 
   await bot({ method: 'POST', headers, body: { message: { chat, from, text: '/start@different_bot' } } }, response());
   assert.equal(calls.length, 0);
 
+  for (const text of ['/start', '/start@Telc_imtihoni_bot', '/start welcome']) {
+    await bot({ method: 'POST', headers, body: { message: { chat, from: { ...from, first_name: 'A & B' }, text } } }, response());
+    const [method, payload] = calls.at(-1);
+    assert.equal(method, 'sendMessage');
+    assert.equal(payload.text, '<b>Salom, A &amp; B!</b>');
+    assert.deepEqual(payload.reply_markup.inline_keyboard, [[{
+      text: 'Ilovani ochish', web_app: { url: 'https://deutsch-mit-baxtiyor.vercel.app/' },
+    }]]);
+  }
+
+  await bot({ method: 'POST', headers, body: { message: { chat, from, text: '/menu' } } }, response());
+  assert.ok(calls.at(-1)[1].reply_markup.inline_keyboard.length > 1);
+
   await bot({ method: 'POST', headers, body: { message: { chat, from, text: '/sprechen' } } }, response());
   assert.ok(calls.at(-1)[1].reply_markup.inline_keyboard[0][0].web_app.url.endsWith('?open=speak'));
 

@@ -33,24 +33,35 @@ function openApp(text, path, privateChat) {
   return privateChat ? { text, web_app: { url } } : { text, url };
 }
 
-function home(firstName, privateChat) {
+function launchPage(name, privateChat) {
   return {
-    text: `🇩🇪 <b>Deutsch mit Baxtiyor</b>\n\nSalom, ${escapeHtml(firstName)}!\n\n<i>Ovoz yoki matn bilan gapiring. Nemischa javob oling va xatolaringizni o‘zbekcha tushunib oling.</i>\n\nArtikl, tarjima va misol uchun <code>Buch</code> kabi ot yuboring.`,
+    text: `<b>Salom, ${escapeHtml(name)}!</b>`,
+    rows: [[openApp("Ilovani ochish", "/", privateChat)]],
+  };
+}
+
+function home(privateChat) {
+  return {
+    text: "<b>Deutsch mit Baxtiyor</b>",
     rows: [
-      [openApp("🎙 Sprechen studiyasi", "/?open=speak", privateChat)],
-      [openApp("⏱ B1 Sprechen Sprint", "/?open=sprint", privateChat), openApp("📚 Barcha mashqlar", "/", privateChat)],
+      [openApp("Ilovani ochish", "/", privateChat)],
+      [openApp("Sprechen", "/?open=speak", privateChat), openApp("B1 Sprint", "/?open=sprint", privateChat)],
       [openApp("telc B1", "/?exam=B1", privateChat), openApp("telc B2", "/?exam=B2", privateChat)],
-      [button("🔎 Artikel", "artikel"), button("📖 Kun so‘zi", "daily_word")],
-      [button("⚡ B1 tezkor mashq", "q:0"), openApp("🔒 Video darsliklar", "/?open=videos", privateChat)],
-      [button("❔ Yordam", "help"), { text: "📢 Kanal", url: CHANNEL_URL }],
+      [button("Artikel", "artikel"), button("Kun so‘zi", "daily_word")],
+      [button("B1 tezkor mashq", "q:0"), button("Yordam", "help")],
+      [{ text: "Telegram kanali", url: CHANNEL_URL }],
     ],
   };
 }
 
 function helpPage() {
   return {
-    text: "<b>Qayerdan boshlayman?</b>\n\n🎙 <b>Sprechen</b> — nemischa, o‘zbekcha yoki ruscha savol va javoblar.\n⏱ <b>B1 Sprechen Sprint</b> — telc og‘zaki mashqining uch qismi.\n📘 <b>telc B1 / B2</b> — tanlangan daraja uchun imtihon mashqlari.\n⚡ <b>Tezkor mashq</b> — javobni bosing va o‘zbekcha izohni o‘qing.\n🚀 <b>Ilovani ochish</b> — darajangizni tanlang. Momente lug‘atlari, Sprechen va Schreiben mashqlari shu yerda.\n\n/menu — bosh menyu\n/sprechen — gapirish studiyasi\n/sprint — B1 vaqtli mashq\n/mashq — tezkor mashq\n/artikel Buch — artikl va tarjima\n/kun — kun so‘zi\n/help — yordam",
-    rows: [[button("⚡ Mashqni boshlash", "q:0")], [menu]],
+    text: [
+      "<b>Deutsch mit Baxtiyor</b>",
+      "Nemischa ot yuboring, masalan, <code>Buch</code>. Bot artikl, tarjima va misol gapni ko‘rsatadi.",
+      "/start — ilovani ochish\n/menu — barcha bo‘limlar\n/sprechen — suhbat va ovoz tahlili\n/sprint — B1 og‘zaki mashqi\n/mashq — qisqa test\n/artikel — ot qidirish\n/kun — kun so‘zi",
+    ].join("\n\n"),
+    rows: [[button("Mashqni boshlash", "q:0")], [menu]],
   };
 }
 
@@ -124,7 +135,8 @@ function pageFor(action, name, privateChat) {
   if (match && Number(match[2]) < practice.length && ((match[1] === "a") === (match[3] !== undefined))) {
     return practicePage(Number(match[2]), match[3] === undefined ? undefined : Number(match[3]));
   }
-  return home(name, privateChat);
+  if (action === "home") return home(privateChat);
+  return launchPage(name, privateChat);
 }
 
 async function telegram(token, method, payload) {
@@ -179,7 +191,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
   try {
-    if (!cb && ((name === "artikel" && query) || (privateChat && !command && isNounQuery(input) && (findNouns(input).length || !/\s/.test(input))))) {
+    if (!cb && ((name === "artikel" && query) || (privateChat && !command && !/^(salom|hallo|start|assalomu alaykum)[!.]?$/i.test(input) && isNounQuery(input) && (findNouns(input).length || !/\s/.test(input))))) {
       const text = await articleReply(query || input);
       // Telegram sends this reply directly from the webhook response.
       return res.status(200).json({ method: "sendMessage", chat_id: message.chat.id, text, parse_mode: "HTML" });
@@ -188,10 +200,14 @@ export default async function handler(req, res) {
       // A tap on an already-expired button can still be followed by a valid menu update.
       try { await telegram(token, "answerCallbackQuery", { callback_query_id: cb.id }); } catch { /* best effort */ }
     }
-    const action = cb ? cb.data : ({ help: "help", mashq: "q:0", sprechen: "speak", sprint: "sprint", artikel: "artikel", kun: "daily_word" })[name];
+    const action = cb ? cb.data : ({ start: "start", menu: "home", help: "help", mashq: "q:0", sprechen: "speak", sprint: "sprint", artikel: "artikel", kun: "daily_word" })[name];
     const state = ["artikel", "buch_demo", "daily_word"].includes(action) ? "member" : await membership(token, from.id);
-    const page = !cb && message.voice && state !== 'guest' ? pageFor('speak', '', privateChat) : state === "guest" ? gatedPage()
-      : pageFor(action || "home", from.first_name || "do‘stim", message.chat.type === "private");
+    const page = state === "guest" ? gatedPage()
+      : !cb && message.voice ? {
+          text: "Ovozingizni tahlil qilish uchun Sprechen bo‘limida yozib yuboring.",
+          rows: [[openApp("Sprechen’ni ochish", "/?open=speak", privateChat)]],
+        }
+      : pageFor(action || "start", from.first_name || "do‘stim", message.chat.type === "private");
     const payload = {
       chat_id: message.chat.id, text: page.text, parse_mode: "HTML",
       reply_markup: { inline_keyboard: page.rows },

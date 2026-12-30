@@ -1,5 +1,3 @@
-import {lessonWords,sentencePractice} from './lesson8.js';
-export {sentencePractice};
 export const levels=['A1','A2','B1','B2'];
 // Question, correct answer, distractors, Uzbek explanation.
 const grammarRows={
@@ -51,7 +49,6 @@ B2:[
 ['in Betracht ziehen','inobatga olmoq','Wir sollten beide Möglichkeiten in Betracht ziehen.'],['die Voraussetzung','zarur shart','Geduld ist eine wichtige Voraussetzung.'],['Stellung nehmen','munosabat bildirmoq','Ich möchte zu diesem Vorschlag Stellung nehmen.'],['nachvollziehbar','tushunarli, asosli','Ihre Entscheidung ist für mich nachvollziehbar.'],['abwägen','taroziga solmoq','Wir müssen die Vor- und Nachteile abwägen.'],['zur Verfügung stehen','ixtiyorda bo‘lmoq','Der Raum steht uns bis Freitag zur Verfügung.'],['die Auswirkung','ta’sir, oqibat','Die Änderung hat positive Auswirkungen.'],['eine Entscheidung treffen','qaror qabul qilmoq','Wir müssen heute eine Entscheidung treffen.']]
 };
 export const decks=Object.fromEntries(levels.map(l=>[l,cards[l].map(([de,uz,example])=>({de,uz,example}))]));
-decks.lesson=[{de:'handeln',uz:'harakat qilmoq',example:'Wir müssen gemeinsam handeln.'},...lessonWords];
 export const phrases={A1:[decks.A1[6],decks.A1[7]],A2:[decks.A2[6],decks.A2[7]],B1:[decks.B1[0],decks.B1[5],decks.B1[6],decks.B1[7]],B2:[decks.B2[0],decks.B2[2],decks.B2[5],decks.B2[7]]};
 const routeRow=['Die Linie U8 fährt heute nur bis Alexanderplatz. Ab dort bringt Sie ein Bus zum Museum.','Wie kommen Sie ab Alexanderplatz zum Museum?','Mit dem Bus.','Mit der U8.','Zu Fuß.','Ab dort degani shu yerdan boshlab. Matnda keyingi transport avtobus ekani aytilgan.'];
 export const berlin={

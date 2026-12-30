@@ -5,15 +5,21 @@ import { makeRecorder, prepareAudio } from './recorder.js';
 import { videoLessons } from './studio-video.js';
 import { dueCards, gradeCard, reviewDay } from './review.js';
 import {icon} from './icons.js';
-import {levels,decks,phrases,grammar,berlin,exam,writes,sentencePractice} from './content.js';
-import {dayKey,dayOffset,streak,shuffle,norm,scoreLevel,stateFor} from './state.js';
+import {levels,decks,phrases,grammar,berlin,exam,writes} from './content.js?v=4';
+import {dayKey,dayOffset,streak,shuffle,norm,scoreLevel,stateFor} from './state.js?v=4';
 const $=q=>document.querySelector(q);
-const markUrl=new URL('./mark.svg',import.meta.url).href;
+const markUrl=new URL('./mark.svg?v=4',import.meta.url).href;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>dayKey();
 const validLevel=v=>levels.includes(v)?v:'B1';
-const tabs=[['home','grid','Studiya'],['practice','layers','Mashqlar'],['translate','translate','Tarjimon'],['videos','video','Videolar'],['profile','profile','Profil']];
-const modules=[['speak','mic','Sprechen','Suhbat va talaffuz','sage'],['write','pen','Schreiben','Xat va fikr yozish','lilac'],['grammar','puzzle','Grammatik','Qoidalarni mashq qilish','peach'],['words','book','Wortschatz','So‘z va iboralar','blue']];
+const tabs = [
+  ['home','grid','Studiya'], ['practice','layers','Mashqlar'], ['words','book','Lug‘at'],
+  ['translate','translate','Tarjimon'], ['profile','profile','Profil'],
+];
+const modules = [
+  ['words','Wortschatz','Lug‘at'], ['write','Schreiben','Yozish'],
+  ['grammar','Grammatik','Grammatika'], ['artikel','Artikel','Ot va artikl'],
+];
 const weekday=['Du','Se','Ch','Pa','Ju','Sh','Ya'],month=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],weekLong=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
 const timeDate=()=>{const d=new Date();return weekLong[d.getDay()]+' · '+d.getDate()+'-'+month[d.getMonth()];};
 let tg=window.Telegram?.WebApp, profile=stateFor(tg?.initDataUnsafe?.user?.id),s=profile.data,route='',parts=[],quiz=null,words=null,talk=null,phraseIndex=0,voice=null,listenEpoch=0,audioClip=null,toastTimer;
@@ -25,33 +31,209 @@ function toast(t){$('#toast').textContent=t;$('#toast').className='show';clearTi
 function save(){if(!profile.save())toast('Brauzer xotirasi band. Natija faqat shu ochiq oynada saqlanadi.');}
 function award(type,xp){s.days[today()]=(s.days[today()]||0)+xp;s.counts[type]=(s.counts[type]||0)+1;save();}
 function saved(w){return s.saved.some(x=>norm(x.de)===norm(w.de)&&norm(x.uz)===norm(w.uz));}
-function toggleSave(w){if(!w)return;const exists=saved(w);s.saved=exists?s.saved.filter(x=>!(norm(x.de)===norm(w.de)&&norm(x.uz)===norm(w.uz))):[...s.saved,{de:w.de,uz:w.uz,example:w.example||''}];save();render();toast(exists?'Lug‘at daftaringizdan olindi.':'Lug‘at daftaringizga saqlandi.');}
+function toggleSave(word) {
+  if (!word) return;
+  const exists = saved(word);
+  if (exists) {
+    s.saved = s.saved.filter(entry => norm(entry.de) !== norm(word.de) || norm(entry.uz) !== norm(word.uz));
+    if (route === 'words' && words?.key === 'saved') {
+      words.list.splice(words.index, 1);
+      words.index = Math.max(0, Math.min(words.index, words.list.length - 1));
+      words.flip = false;
+    }
+  } else {
+    s.saved.push({ de: word.de, uz: word.uz, example: word.example || '' });
+  }
+  const persisted = profile.save();
+  render();
+  toast(!persisted ? 'Xotira band. O‘zgarish faqat shu oynada saqlanadi.'
+    : exists ? 'Shaxsiy lug‘atdan olib tashlandi.' : 'Shaxsiy lug‘atga saqlandi.');
+}
 function say(text,file=''){if(!text)return;stopSound();if(file){const player=new Audio(file);audioClip=player;const fallback=()=>{if(audioClip===player)say(text);};player.addEventListener('error',fallback,{once:true});player.play().catch(fallback);return;}
 if(!('speechSynthesis'in window)){toast('Qurilmada ovozli o‘qish mavjud emas. Matnni ekranda o‘qishingiz mumkin.');return;}
 voice=new SpeechSynthesisUtterance(text);voice.lang='de-DE';voice.rate=.88;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'));if(v)voice.voice=v;voice.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))toast('Ovozli o‘qish uchun qurilmada nemischa ovozni yoqing.');};speechSynthesis.speak(voice);}
 function stopSound(){window.speechSynthesis?.cancel();if(audioClip){audioClip.pause();audioClip=null;}}
 const go=p=>{if(location.hash.slice(1)===p){resetRoute();return;}location.hash=p;};
-const navKey=()=>route==='home'?'home':['profile','saved','review'].includes(route)?'profile':route==='videos'?'videos':route==='translate'||route==='artikel'?'translate':'practice';
+function navKey() {
+  if (route === 'review') return 'profile';
+  if (route === 'artikel') return 'words';
+  return tabs.some(([key]) => route === key) ? route : 'practice';
+}
 const navHtml=()=>tabs.map(([r,i,t])=>'<a class="navitem '+(r===navKey()?'on':'')+'" '+(r===navKey()?'aria-current="page"':'')+' href="#'+r+'">'+icon(i,17)+t+'</a>').join('');
 const btn=(a,t,i='',soft=false)=>'<button type="button" class="btn '+(soft?'soft':'')+'" data-act="'+a+'">'+(i?icon(i,16):'')+t+'</button>';
 const textBtn=(a,t,i='')=>'<button type="button" class="textbtn" data-act="'+a+'">'+(i?icon(i,15):'')+t+'</button>';
 const ib=(a,i,t)=>'<button type="button" class="iconbtn" data-act="'+a+'" aria-label="'+esc(t)+'" title="'+esc(t)+'">'+icon(i,17)+'</button>';
 const saveBtn=w=>ib('saveword','bookmark',saved(w)?'Saqlangan so‘zni olib tashlash':'So‘zni saqlash').replace('class="iconbtn"','class="iconbtn" aria-pressed="'+saved(w)+'"');
 function chooseLevel(){return '<label class="levelpick"><span class="roundlevel">'+s.level+'</span><span class="levelword">Darajam</span>'+icon('down',15)+'<select aria-label="Mashq darajasi" id="level">'+levels.map(l=>'<option '+(l===s.level?'selected':'')+'>'+l+'</option>').join('')+'</select></label>';}
-function header(){document.documentElement.dataset.theme=s.theme;
-const name=tg?.initDataUnsafe?.user?.first_name;
-$('#top').innerHTML='<div class="wrap topbar"><a class="brand" href="#home" aria-label="Deutsch mit Baxtiyor, bosh sahifa"><img src="'+markUrl+'" alt=""><span><strong>Deutschstudio</strong><small>Mit Baxtiyor</small></span></a><nav class="navset" aria-label="Asosiy menyu">'+navHtml()+'</nav><div class="actions">'+ib('theme',s.theme==='dark'?'sun':'moon',s.theme==='dark'?'Kunduzgi ko‘rinish':'Tungi ko‘rinish')+'<a href="#profile" class="circle avatar" aria-label="Profilni ochish">'+(name?esc([...name][0].toUpperCase()):icon('profile',18))+'</a></div></div>';$('#mobile').innerHTML=navHtml();
-document.querySelector('meta[name=theme-color]')?.setAttribute('content',s.theme==='dark'?'#0b100e':'#f1f5f0');
-if(tg?.BackButton){if(route==='home')tg.BackButton.hide();else tg.BackButton.show();}}
-const tile=(r,i,t,sub,color)=>'<a href="#'+r+'" class="tile"><span class="tileicon '+color+'">'+icon(i,25)+'</span><span><strong>'+t+'</strong><small>'+sub+'</small></span><span class="chev">'+icon('chevron',15)+'</span></a>';
-const row=(r,i,t,sub,color='sage')=>'<a href="#'+r+'" class="actionrow"><span class="tileicon '+color+'">'+icon(i)+'</span><span><strong>'+t+'</strong><small>'+sub+'</small></span>'+icon('chevron',16)+'</a>';
-function goalPanel(){const xp=s.days[today()]||0,pct=Math.min(100,Math.round(xp/s.goal*100)),n=(new Date().getDay()+6)%7;
-return '<section class="panel"><div class="panelhead"><h2>Kunlik maqsad</h2>'+icon('target',21)+'</div><div class="goal"><div class="ring" style="--progress:'+pct+'%"><b>'+pct+'%</b></div><div><strong>'+xp+' / '+s.goal+' XP</strong><small>'+(pct===100?'Bugungi maqsad bajarildi':(s.goal-xp)+' XP qoldi')+'</small></div></div><div class="week">'+weekday.map((name,i)=>{let d=dayOffset(i-n);return '<span class="'+(i===n?'today ':'')+(s.days[dayKey(d)]?'earned':'')+'" aria-label="'+weekLong[d.getDay()]+', '+(s.days[dayKey(d)]||0)+' XP">'+name+'<i>'+(s.days[dayKey(d)]?icon('check',14):d.getDate())+'</i></span>';}).join('')+'</div></section>';}
-function phrasePanel(){const w=allPhrase();return '<section class="panel phrase"><div class="spread"><span class="overline">'+icon('book',15)+' Kun iborasi</span>'+saveBtn(w)+'</div><blockquote lang="de">'+esc(w.de)+'</blockquote><p>'+esc(w.uz)+'</p><p class="example" lang="de">'+esc(w.example)+'</p><div class="phrase-actions">'+textBtn('phrase-audio','Tinglash','audio')+textBtn('phrase-next','Keyingi ibora','repeat')+'</div></section>';}
-function examLinks(){return '<div class="examgrid">'+['B1','B2'].map(l=>'<a href="#exam/'+l+'" class="examlink"><span>'+l+'</span><div><b>telc Deutsch '+l+'</b><small>5 ta ko‘nikma</small></div>'+icon('chevron',15)+'</a>').join('')+'</div>';}
-function home(){return '<div class="intro"><div><div class="eyeline">'+icon('calendar',14)+timeDate()+'</div><h1>O‘quv studiyasi</h1><p>Bugun nemis tilida nimani mashq qilamiz?</p></div>'+chooseLevel()+'</div><div class="layout"><div class="stack"><section class="hero"><div class="photo"></div><div class="herotext"><div class="eyeline">'+icon('headphones',15)+' Kun mashg‘uloti</div><h2 lang="de">Ein Tag in Berlin</h2><p>Berlinda yo‘l topish va uchrashuvni rejalash uchun uchta qisqa mashq.</p><div class="herocontrols">'+btn('daily','Mashqni boshlash','play')+'<span class="meta"><span>'+icon('clock',14)+'3 daqiqa</span></span></div></div><span class="pin">'+icon('pin',12)+' BERLIN</span></section><section><div class="sectiontitle"><h2>Mashq maydoni</h2><a class="textbtn" href="#practice">Barcha mashqlar '+icon('chevron',14)+'</a></div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div><div class="studio-tools">'+row('artikel','search','Artikel qidirish','der, die, das · tarjima va misol','sage')+row('review','repeat','Takrorlash','Suhbatda tuzatilgan gaplar','lilac')+row('sprint','clock','B1 Sprechen Sprint','3 qism × 60 soniya','peach')+'</div></section><section><div class="sectiontitle"><h2>Imtihonga tayyorgarlik</h2></div>'+examLinks()+'</section></div><aside class="stack aside">'+goalPanel()+phrasePanel()+'</aside></div><div class="foot"><span><span class="flagmark"></span> Deutsch mit Baxtiyor</span><a href="https://t.me/telc_mit_baxtiyor" target="_blank" rel="noopener">Telegram kanali</a></div>';}
-function page(title,desc,body,back='practice'){return '<div class="pagearea"><div class="pagehead"><button class="backbtn" data-go="'+back+'">'+icon('back',16)+'Orqaga</button><div class="spread"><h1>'+title+'</h1></div>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+body+'</div>';}
-function practice(){return page('Mashqlar','Darajangizga mos mashg‘ulotni tanlang.','<div class="box"><div class="sectiontitle"><h2>Til ko‘nikmalari</h2>'+chooseLevel()+'</div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div></div><div class="box flow"><h2>Sinov va tayyorgarlik</h2>'+row('placement','quiz','Darajani aniqlash','A1–B2 · 30 savol · taxminiy natija','butter')+examLinks()+row('sprint','clock','B1 Sprechen Sprint','3 qism × 60 soniya','peach')+row('speak/'+s.level+'/training','mic','Imtihon savollari','Ovozli javob, AI tahlili va Redemittel','sage')+'<a class="textbtn" href="'+production+'/klassik.html">Avvalgi mashqlar to‘plami</a></div>','home');}
+function header() {
+  document.documentElement.dataset.theme = s.theme;
+  const dark = s.theme === 'dark';
+  const color = dark ? '#0a0b14' : '#f5f6fe';
+  const firstName = tg?.initDataUnsafe?.user?.first_name;
+  const avatar = firstName ? esc([...firstName][0].toUpperCase()) : icon('profile', 19);
+  $('#top').innerHTML = `
+    <div class="wrap topbar">
+      <a class="brand" href="#home" aria-label="Deutsch mit Baxtiyor, bosh sahifa">
+        <img src="${markUrl}" alt=""><span><strong>Deutschstudio</strong><small>Mit Baxtiyor</small></span>
+      </a>
+      <nav class="navset" aria-label="Asosiy menyu">${navHtml()}</nav>
+      <div class="actions">
+        ${ib('theme', dark ? 'sun' : 'moon', dark ? 'Kunduzgi ko‘rinish' : 'Tungi ko‘rinish')}
+        <a href="#profile" class="circle avatar" aria-label="Profilni ochish">${avatar}</a>
+      </div>
+    </div>`;
+  $('#mobile').innerHTML = navHtml();
+  document.querySelector('meta[name=theme-color]').content = color;
+  if (tg?.BackButton) {
+    if (route === 'home') tg.BackButton.hide();
+    else tg.BackButton.show();
+  }
+  if (tg?.isVersionAtLeast?.('6.9') && tg.headerColor !== color) tg.setHeaderColor?.(color);
+}
+
+const row = (route, symbol, title, subtitle, color = 'sage') => `
+  <a class="actionrow" href="#${route}">
+    <span class="tileicon ${color}">${icon(symbol)}</span>
+    <span><strong>${title}</strong><small>${subtitle}</small></span>
+    ${icon('chevron',16)}
+  </a>`;
+
+function skillTiles() {
+  return '<div class="skill-grid">' + modules.map(([link, title, subtitle]) => `
+    <a class="skill skill-${link}" href="#${link}">
+      <span class="skill-art" aria-hidden="true"></span>
+      <span><strong lang="de">${title}</strong><small>${subtitle}</small></span>
+    </a>`).join('') + '</div>';
+}
+
+function goalPanel() {
+  const xp = s.days[today()] || 0;
+  const pct = Math.min(100, Math.round(xp/s.goal*100));
+  const weekdayIndex = (new Date().getDay() + 6) % 7;
+  const week = weekday.map((label, index) => {
+    const date = dayOffset(index - weekdayIndex);
+    const points = s.days[dayKey(date)] || 0;
+    return `<span class="${index === weekdayIndex ? 'today' : ''} ${points ? 'earned' : ''}" aria-label="${weekLong[date.getDay()]}, ${points} XP">
+      ${label}<i>${points ? icon('check',14) : date.getDate()}</i></span>`;
+  }).join('');
+  return `<section class="panel goal-panel">
+    <div class="panelhead"><h2>Kunlik maqsad</h2>${icon('target',22)}</div>
+    <div class="goal">
+      <div class="ring" style="--progress:${pct}%"><b>${pct}%</b></div>
+      <div><strong>${xp} / ${s.goal} XP</strong>
+        <small>${pct === 100 ? 'Bugungi maqsad bajarildi' : (s.goal - xp) + ' XP qoldi'}</small></div>
+    </div>
+    <div class="week">${week}</div>
+  </section>`;
+}
+
+function phrasePanel() {
+  const word = allPhrase();
+  return `<section class="panel phrase">
+    <div class="spread"><span class="overline">${icon('book',16)} Kun iborasi</span>${saveBtn(word)}</div>
+    <blockquote lang="de">${esc(word.de)}</blockquote>
+    <p>${esc(word.uz)}</p><p class="example" lang="de">${esc(word.example)}</p>
+    <div class="phrase-actions">
+      ${textBtn('phrase-audio','Tinglash','audio')}${textBtn('phrase-next','Keyingi ibora','repeat')}
+    </div>
+  </section>`;
+}
+
+function examLinks() {
+  return '<div class="examgrid">' + ['B1','B2'].map(level => `
+    <a href="#exam/${level}" class="examlink">
+      <span>${level}</span><div><b>telc Deutsch ${level}</b><small>Mini sinov va mashqlar</small></div>
+      ${icon('chevron',16)}
+    </a>`).join('') + '</div>';
+}
+
+function voiceHero() {
+  return `<section class="voice-hero">
+    <div class="soundline"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> AI suhbatdosh</div>
+    <h2 lang="de">Sprechen</h2>
+    <p>Nemischa gapiring, o‘zbekcha izoh oling.</p>
+    <a href="#speak" class="btn speak-start">${icon('mic',18)} Suhbatni boshlash</a>
+  </section>`;
+}
+
+function home() {
+  const xp = s.days[today()] || 0;
+  const progress = Math.min(100, 100 * xp / s.goal);
+  const givenName = tg?.initDataUnsafe?.user?.first_name?.trim();
+  const greeting = givenName ? 'Hallo, ' + esc(givenName) + '!' : 'Willkommen!';
+  return `<div class="welcome">
+      <div><h1>${greeting}</h1><span class="day">${timeDate()}</span></div>
+      <div class="daily-summary">
+        <a href="#profile" aria-label="Kunlik maqsad, ${xp} / ${s.goal} XP">
+          <span class="tiny-goal" style="--progress:${progress}%">${icon('bolt',15)}</span>
+          ${xp} / ${s.goal} XP
+        </a>
+        ${chooseLevel()}
+      </div>
+    </div>
+    <div class="layout">
+      <div class="stack">
+        ${voiceHero()}
+        <section>
+          <div class="sectiontitle"><h2>Mashqlar</h2><a href="#practice" class="textbtn">Barchasi ${icon('chevron',14)}</a></div>
+          ${skillTiles()}
+        </section>
+        <section>
+          <div class="sectiontitle"><h2>Imtihonga tayyorgarlik</h2></div>
+          ${examLinks()}
+          <div class="studio-tools">
+            ${row('sprint','clock','B1 Sprechen Sprint','3 qism · 60 soniyadan','peach')}
+            ${row('review','repeat','Takrorlash','Suhbatda saqlangan gaplar','lilac')}
+          </div>
+        </section>
+      </div>
+      <aside class="stack aside">
+        ${goalPanel()}${phrasePanel()}
+        <a href="#daily/${s.level}" class="berlin"><span>Ein Tag in Berlin</span><small>Kun mashqi · 3 savol</small></a>
+      </aside>
+    </div>
+    <div class="foot"><span>Deutsch mit Baxtiyor</span><a href="https://t.me/telc_mit_baxtiyor" target="_blank" rel="noopener">Telegram kanali</a></div>`;
+}
+
+let sectionOrigin = '';
+function page(title, description, content, back = 'practice') {
+  if (sectionOrigin && !back.startsWith('exam/')) back = sectionOrigin;
+  return `<div class="pagearea">
+    <div class="pagehead">
+      <button class="backbtn" data-go="${back}" aria-label="Orqaga">${icon('back',19)}</button>
+      <div><h1>${title}</h1>${description ? '<p>' + description + '</p>' : ''}</div>
+    </div>
+    ${content}
+  </div>`;
+}
+
+function practice() {
+  const lessons = bookUrls.map((url, index) =>
+    `<a class="actionrow" href="${url}" target="_blank" rel="noopener">${icon('book')} Momente ${levels[index]}</a>`
+  ).join('');
+  return page('Mashqlar', '', `
+    <section class="practice-block">
+      <div class="sectiontitle"><h2>Til ko‘nikmalari</h2>${chooseLevel()}</div>
+      ${skillTiles()}
+      <div class="studio-tools">
+        ${row('speak','mic','Sprechen','Erkin suhbat va ovoz tahlili')}
+        ${row('daily/' + s.level,'pin','Ein Tag in Berlin','Kun mashqi · 3 savol','blue')}
+      </div>
+    </section>
+    <section class="practice-block flow">
+      <h2>Sinov va tayyorgarlik</h2>
+      ${examLinks()}
+      ${row('placement','quiz','Darajani aniqlash','A1–B2 · 30 savol','butter')}
+      ${row('sprint','clock','B1 Sprechen Sprint','3 qism · 60 soniyadan','peach')}
+      ${row('speak/'+s.level+'/training','mic','Imtihon savollari','Javob tahlili va Redemittel','sage')}
+      ${row('review','repeat','Takrorlash','Saqlangan gaplarni mashq qiling','lilac')}
+      ${videoLessons.length ? row('videos','video','Videodarslar','Darsni tanlang') : ''}
+    </section>
+    <details class="box"><summary>Qo‘shimcha darslar</summary>
+      <div class="flow examintro">${lessons}<a class="textbtn" href="${production}/klassik.html">Avvalgi mashqlar to‘plami</a></div>
+    </details>`, 'home');
+}
+
 function initQuiz(kind,l=s.level){const raw=kind==='placement'?levels.flatMap(k=>grammar[k]):kind==='daily'?berlin[l]:kind==='examQuiz'?exam[l]:shuffle(grammar[l]);
 quiz={kind,level:l,rows:raw.map(q=>({...q,choices:shuffle(q.choices)})),index:0,answers:[],chosen:null,done:false,xp:0};}
 function quizView(){const kind=route,l=validLevel(parts[1]||s.level);if(!quiz||quiz.kind!==kind||quiz.level!==l)initQuiz(kind,l);const q=quiz;const titles={daily:'Ein Tag in Berlin',grammar:'Grammatik',placement:'Darajani aniqlash',examQuiz:'telc Deutsch '+l};
@@ -67,31 +249,131 @@ async function postApi(path,body){
  const r=await fetch(apiBase+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(55000)});
  if(!r.ok)throw Error();const d=await r.json();if(d.error)throw Error();return d;
 }
-function initWords(){
- const key=parts[1]==='lesson'?'lesson':parts[1]==='saved'?'saved':s.level;
- words={key,list:key==='saved'?[...s.saved]:decks[key],index:0,tab:'cards',flip:false,choices:[],response:null,done:false,correct:0};wordOptions();
+const bookUrls = ['https://telc-imtihon-a1.netlify.app','https://telc-mit-baxtiyor-a2.netlify.app','https://telc-mit-baxtiyor.netlify.app'];
+
+function initWords(tab = 'cards', retry = null) {
+  const key = parts[1] === 'saved' ? 'saved' : levels.includes(parts[1]) ? parts[1] : s.level;
+  const source = key === 'saved' ? s.saved : decks[key];
+  words = {
+    key, list: retry || [...source], tab, index: 0, flip: false,
+    choices: [], response: null, done: false, missed: [], retry: !!retry,
+  };
+  wordOptions();
 }
-function wordOptions(){if(!words.list.length)return;const w=words.list[words.index];const pool=shuffle([...new Set(allWords.map(x=>x.de))].filter(de=>de!==w.de));words.choices=shuffle([w.de,...pool.slice(0,2)]);}
-const bookUrls=['https://telc-imtihon-a1.netlify.app','https://telc-mit-baxtiyor-a2.netlify.app','https://telc-mit-baxtiyor.netlify.app'];
-function shelf(){return '<section class="box flow"><h2>Lug‘at to‘plamlari</h2>'+row('words/lesson','book','Momente B1.1 · Lektion 8','Kartochka, tarjima testi va gap to‘ldirish','blue')+row('words/'+s.level,'layers',s.level+' · Kundalik lug‘at','So‘zlar va misol gaplar','sage')+row('words/saved','bookmark','Shaxsiy lug‘atim',s.saved.length+' ta saqlangan so‘z','butter')+'<details><summary>Momente A1, A2 va B1 darslari</summary><div class="flow examintro">'+bookUrls.map((url,i)=>'<a class="actionrow" href="'+url+'" target="_blank" rel="noopener"><b>Momente '+levels[i]+'</b> · Lektion 1–24 '+icon('book',16)+'</a>').join('')+'</div></details></section>';}
-function wordsView(){
- if(!words)initWords();const w=words;if(!w.list.length)return page('Wortschatz','Shaxsiy lug‘at','<div class="box"><p>Kun iborasi, kartochka yoki tarjima yonidagi xatcho‘pni bossangiz, so‘z shu yerga tushadi.</p></div>'+shelf());
- const item=w.list[w.index],len=w.tab==='gap'?sentencePractice.length:w.list.length;
- const title=w.key==='lesson'?'Momente B1.1 · Lektion 8':w.key==='saved'?'Shaxsiy lug‘atim':w.key+' · Kundalik lug‘at';
- const tabs='<div class="segmented">'+[['cards','Kartochkalar'],['test','Tarjimani top'],...(w.key==='lesson'?[['gap','Gapni to‘ldir']]:[])].map(([k,n])=>'<button aria-pressed="'+(w.tab===k)+'" class="'+(w.tab===k?'on':'')+'" data-wtab="'+k+'">'+n+'</button>').join('')+'</div>';
- let body='';const next=btn('word-next',w.index===len-1?'Yakunlash':'Keyingi mashq');
- if(w.done)body='<div class="result"><h2>Mashq yakunlandi</h2><p>'+(w.tab==='cards'?len+' ta kartochkani ko‘rib chiqdingiz.':w.correct+' / '+len+' ta to‘g‘ri javob.')+'</p>'+btn('word-again','Takrorlash','repeat')+'</div>';
- else if(w.tab==='cards')body='<button class="flash" data-act="flip"><small>'+(w.flip?'DEUTSCH':'O‘ZBEKCHA')+'</small><strong>'+esc(w.flip?item.de:item.uz)+'</strong><small>'+icon('repeat',15)+' Aylantirish</small></button>'+(w.flip?'<div class="reading" lang="de">'+esc(item.example||item.de)+'</div>':'')+'<div class="spread"><div class="line">'+ib('word-audio','audio','Nemischa tinglash')+saveBtn(item)+'</div>'+next+'</div>';
- else if(w.tab==='test')body='<h2 class="question">'+esc(item.uz)+'</h2>'+w.choices.map((v,i)=>'<button class="choice '+(w.response!==null?(v===item.de?'good':i===w.response?'bad':''):'')+'" data-word-option="'+i+'" '+(w.response!==null?'disabled':'')+'>'+esc(v)+'</button>').join('')+(w.response!==null?'<div class="feedback">'+esc(item.de)+' — '+esc(item.uz)+'</div><div class="space"></div>'+next:'');
- else {const gap=sentencePractice[w.index];body='<h2 class="question" lang="de">'+esc(gap.de)+'</h2><p class="muted">'+esc(gap.uz)+'</p><label for="gap" class="formlabel">Yetishmayotgan so‘z</label><input class="field" id="gap" maxlength="90" autocomplete="off" '+(w.response!==null?'disabled value="'+esc(w.response)+'"':'')+'><div class="space"></div>'+(w.response===null?btn('check-gap','Tekshirish','check'):'<div class="feedback '+(gap.a.map(norm).includes(norm(w.response))?'good':'bad')+'">Javob — '+esc(gap.a[0])+'</div><div class="space"></div>'+next);}
- return page('Wortschatz',title,'<section class="box"><div class="spread"><h2>'+title+'</h2><span class="pill">'+(w.index+1)+' / '+len+'</span></div>'+tabs+body+'</section>'+shelf());
+
+function wordOptions() {
+  if (!words.list.length || words.tab !== 'test') return;
+  const current = words.list[words.index];
+  const invalid = new Set(words.list.filter(w => norm(current.uz) === norm(w.uz)).map(w => norm(w.de)));
+  const choices = [current.de];
+  // Prefer same-level distractors. A personal deck can contain only one word.
+  for (const word of [...shuffle(words.list), ...shuffle(decks[words.key] || decks[s.level])]) {
+    const key = norm(word.de);
+    if (invalid.has(key) || norm(current.uz) === norm(word.uz)) continue;
+    choices.push(word.de);
+    invalid.add(key);
+    if (choices.length === 3) break;
+  }
+  words.choices = shuffle(choices);
 }
-function wordAdvance(){if(!words||words.done)return;const len=words.tab==='gap'?sentencePractice.length:words.list.length;if(words.index+1===len){words.done=true;award('words',10+words.correct);}else{words.index++;words.response=null;words.flip=false;if(words.tab!=='gap')wordOptions();}render();}
+
+function wordResult() {
+  const { list, missed, tab } = words;
+  const summary = tab === 'cards' ? list.length + ' ta kartochkani ko‘rib chiqdingiz.'
+    : (list.length - missed.length) + ' / ' + list.length + ' ta to‘g‘ri javob';
+  const action = tab === 'cards' ? btn('word-test','Testni boshlash','quiz')
+    : missed.length ? btn('word-retry','Xatolarni takrorlash','repeat') : '';
+  return `<div class="box result">
+    <span class="tileicon sage">${icon('check',25)}</span>
+    <h2>Mashq yakunlandi</h2><p>${summary}</p>
+    <div class="line">${action}${btn('word-again','Boshidan boshlash','repeat',true)}</div>
+  </div>`;
+}
+
+function wordCard(item, next) {
+  const flip = words.flip;
+  return `<button class="vocab-card ${flip ? 'german' : ''}" data-act="flip" aria-pressed="${flip}">
+    <span class="card-language">${flip ? 'Deutsch' : 'O‘zbekcha'}</span>
+    <strong lang="${flip ? 'de' : 'uz'}">${esc(flip ? item.de : item.uz)}</strong>
+    ${flip && item.example ? '<span class="card-example" lang="de">' + esc(item.example) + '</span>' : ''}
+    <span class="flip-hint">${icon('repeat',16)} ${flip ? 'O‘zbekchasini ko‘rish' : 'Nemischasini ko‘rish'}</span>
+  </button>
+  <div class="card-controls">
+    ${ib('word-audio','audio','Nemischa tinglash')}${saveBtn(item)}${next}
+  </div>`;
+}
+
+function wordTest(item, next) {
+  const answered = words.response !== null;
+  const correct = words.choices[words.response] === item.de;
+  const options = words.choices.map((option, index) => {
+    const status = !answered ? '' : option === item.de ? 'good' : index === words.response ? 'bad' : '';
+    return `<button class="choice ${status}" data-word-option="${index}" ${answered ? 'disabled' : ''}>
+      <b>${String.fromCharCode(65 + index)}</b><span lang="de">${esc(option)}</span></button>`;
+  }).join('');
+  return `<div class="word-test">
+    <h2 class="question">${esc(item.uz)}</h2>${options}
+    ${answered ? `<div role="status" class="feedback ${correct ? 'good' : 'bad'}">
+      <strong>${correct ? 'To‘g‘ri!' : 'To‘g‘ri javob — ' + esc(item.de)}</strong>
+      ${item.example ? '<p lang="de">' + esc(item.example) + '</p>' : ''}
+    </div><div class="card-controls">${ib('word-audio','audio','Nemischa tinglash')}${next}</div>` : ''}
+  </div>`;
+}
+
+function wordsView() {
+  if (!words) initWords();
+  const { key, list, index, tab } = words;
+  const savedOnly = key === 'saved';
+  const level = savedOnly ? s.level : key;
+  const switcher = `<nav class="deck-links" aria-label="Lug‘at to‘plami">
+    <a href="#words/${level}" ${savedOnly ? '' : 'aria-current="page"'}>${icon('book',17)} ${level} · Kundalik</a>
+    <a href="#words/saved" ${savedOnly ? 'aria-current="page"' : ''}>${icon('bookmark',16)} Shaxsiy <b>${s.saved.length}</b></a>
+  </nav>`;
+  let body;
+  if (!list.length) {
+    body = `<div class="box result"><span class="skill-art skill-words"></span>
+      <h2>Shaxsiy lug‘atingiz bo‘sh</h2>
+      <p>Kartochka yoki tarjima yonidagi xatcho‘pni bosib, so‘z saqlang.</p>
+      <a href="#words" class="btn">Kundalik lug‘atni ochish</a></div>`;
+  } else if (words.done) {
+    body = wordResult();
+  } else {
+    const next = btn('word-next',index === list.length - 1 ? 'Yakunlash' : 'Keyingisi');
+    const progress = (index + 1) / list.length * 100;
+    body = `<section class="deck">
+      <div class="spread">
+        <div class="word-tabs">${[['cards','Kartochka'],['test','Test']].map(([id,label]) =>
+          `<button data-wtab="${id}" aria-pressed="${id === tab}">${label}</button>`).join('')}</div>
+        <span class="deck-index">${index + 1} / ${list.length}</span>
+      </div>
+      <div class="progress"><i style="width:${progress}%"></i></div>
+      ${tab === 'cards' ? wordCard(list[index],next) : wordTest(list[index],next)}
+    </section>`;
+  }
+  return page('Wortschatz','',switcher + body,'home');
+}
+
+function wordAdvance() {
+  if (!words || words.done || (words.tab === 'test' && words.response === null)) return;
+  stopSound();
+  if (words.index + 1 === words.list.length) {
+    words.done = true;
+    const correct = words.tab === 'test' ? words.list.length - words.missed.length : 0;
+    award('words', (words.retry ? 0 : 10) + correct);
+  } else {
+    words.index++;
+    words.response = null;
+    words.flip = false;
+    wordOptions();
+  }
+  render();
+}
+
 function examHome(){const l=parts[1]==='B2'?'B2':'B1';return page('telc Deutsch '+l,'Imtihon ko‘nikmalari uchun qisqa sinov.','<div class="box flow"><span class="pill">Mini sinov · '+l+'</span><h2>Beshta ko‘nikmani mashq qiling</h2><p>Avval matn, grammatika va tinglash bo‘yicha uchta savolga javob bering. Keyin xat yozing va suhbat mashqini bajaring.</p><div class="line">'+btn('start-exam','Mini sinovni boshlash','play')+'<a class="btn soft" href="#speak/'+l+'/training">Sprechen mashqi</a><a class="btn soft" href="'+production+'/'+l.toLowerCase()+'-studio.html">To‘liq imtihon studiyasi</a></div></div>');}
 const levelHere=()=>validLevel(parts[1]||s.level);
 function writing(){
  const l=levelHere(),task=writes[l];writeKey='write-'+l+(parts[2]==='exam'?'-exam':'');const value=s.drafts[writeKey]||'',count=value.trim()?value.trim().split(/\s+/).length:0;
- return page('Schreiben',l+' · '+task.title,'<div class="box"><div class="overline">Yozma topshiriq</div><h2>'+task.title+'</h2><p>'+task.brief+'</p><ul>'+task.points.map(p=>'<li>'+p+'</li>').join('')+'</ul><label for="writing" class="formlabel">Nemischa javobingiz</label><textarea class="textarea" id="writing" maxlength="4000" placeholder="Javobingizni shu yerga yozing…">'+esc(value)+'</textarea><div class="spread"><span class="note" id="wordcount">'+count+' ta so‘z</span><span class="note">Qoralama saqlanadi</span></div><div class="space"></div><div class="line">'+btn('write-ai',writeBusy?'Tekshirilmoqda…':'AI bilan tekshirish','pen')+btn('write-review','Namuna bilan solishtirish','book',true)+'</div>'+(writingFeedback?'<div class="feedback">'+esc(writingFeedback)+'</div>':'')+(parts[2]==='exam'&&examRun?.written?'<div class="space"></div>'+btn('exam-speak','Sprechen’ga o‘tish','mic'):'')+'</div>',parts[2]==='exam'?'exam/'+l:'practice');
+ return page('Schreiben',l+' · '+task.title,'<div class="box"><div class="overline">Yozma topshiriq</div><h2>'+task.title+'</h2><p>'+task.brief+'</p><ul>'+task.points.map(p=>'<li>'+p+'</li>').join('')+'</ul><label for="writing" class="formlabel">Nemischa javobingiz</label><textarea class="textarea" id="writing" maxlength="4000" placeholder="Javobingizni shu yerga yozing…">'+esc(value)+'</textarea><div class="spread"><span class="note" id="wordcount">'+count+' ta so‘z</span><span class="note">Qoralama saqlanadi</span></div><div class="space"></div><div class="line">'+btn('write-ai',writeBusy?'Tekshirilmoqda…':'AI bilan tekshirish','pen')+btn('write-review','Namuna bilan solishtirish','book',true)+'</div>'+(writingFeedback?'<div id="writing-feedback" class="feedback">'+esc(writingFeedback)+'</div>':'')+(parts[2]==='exam'&&examRun?.written?'<div class="space"></div>'+btn('exam-speak','Sprechen’ga o‘tish','mic'):'')+'</div>',parts[2]==='exam'?'exam/'+l:'practice');
 }
 function markWriting(text){const key=writeKey+':reviewed';if(s.drafts[key]!==text){s.drafts[key]=text;award('write',12);}if(parts[2]==='exam'&&examRun)examRun.written=true;}
 async function checkWriting(withAI){
@@ -176,7 +458,7 @@ function germanExample(label, text, action) {
 }
 function analysisCard(t) {
   const r = t.result;
-  if (!r) return '';
+  if (!r || speakBusy || t.error) return '';
   const label = verdictLabels[r.verdict] || 'AI tahlili';
   const heard = r.recognized_speech;
   const errors = r.mistakes?.length
@@ -205,7 +487,7 @@ function analysisCard(t) {
 }
 
 function talkHistory(t) {
-  const previous = t.history.slice(0, -2).slice(-8);
+  const previous = t.history.slice(0, t.result && !speakBusy && !t.error ? -2 : undefined).slice(-8);
   return previous.length ? '<details class="box"><summary>Oldingi suhbat</summary>' + previous.map(m =>
     '<div class="chatbubble ' + (m.role === 'user' ? 'mine' : '') + '">' + esc(m.text) + '</div>').join('') + '</details>' : '';
 }
@@ -213,7 +495,7 @@ function speaking() {
   const t = getTalk();
   const topic = currentTopic(t);
   const prompt = currentPrompt(t);
-  const back = t.examFlow ? 'exam/' + t.level : 'practice';
+  const back = t.examFlow ? 'exam/' + t.level : t.mode === 'chat' ? 'home' : 'practice';
   if (t.done) {
     return page('Sprechen', t.level + ' · ' + topic.title,
       '<div class="box result"><span class="tileicon sage">' + icon('check', 26) + '</span><h2>Mashq yakunlandi</h2>' +
@@ -224,8 +506,8 @@ function speaking() {
   const examMode = t.mode === 'exam';
   const modeLock = speakBusy || recorderState !== 'idle' ? ' disabled' : '';
   const selector = t.examFlow ? '' : '<div class="speech-modes" aria-label="Mashq turi">' +
-    '<button aria-pressed="' + !examMode + '" data-talk-mode="chat"' + modeLock + '>' + icon('chat', 21) + '<span><b>Erkin suhbat</b><small>Istalgan savol yoki mavzu</small></span></button>' +
-    '<button aria-pressed="' + examMode + '" data-talk-mode="exam"' + modeLock + '>' + icon('quiz', 21) + '<span><b>Imtihon savollari</b><small>Redemittel va javob tahlili</small></span></button></div>';
+    '<button aria-pressed="' + !examMode + '" data-talk-mode="chat"' + modeLock + '>' + icon('chat', 21) + '<span><b>Erkin suhbat</b></span></button>' +
+    '<button aria-pressed="' + examMode + '" data-talk-mode="exam"' + modeLock + '>' + icon('quiz', 21) + '<span><b>Imtihon savollari</b></span></button></div>';
   const topicSelection = examMode && !t.examFlow ? '<label class="formlabel" for="speech-topic">Mavzu</label><select id="speech-topic" class="field"' +
     (speakBusy || recorderState !== 'idle' ? ' disabled' : '') + '>' +
     topics[t.level].map((item, index) => '<option value="' + index + '"' + (index === t.topic ? ' selected' : '') +
@@ -235,20 +517,19 @@ function speaking() {
     '<h2 lang="de">' + esc(prompt.de) + '</h2><p>' + esc(prompt.uz) + '</p>' +
     '<details' + (t.tip ? ' open' : '') + ' id="speech-hint"><summary>Redemittel va namuna javob</summary>' +
     phraseList(prompt.phrases) + germanExample('Namuna javob', prompt.model, 'talk-hear-model') + '</details></div>'
-    : '<div class="speech-prompt conversation-intro"><span class="speech-orb">' + icon('chat', 25) +
-      '</span><div><h2>Bugun nima haqida gaplashamiz?</h2><p>Savol bering yoki gapirib ko‘ring. AI nemischa javob beradi va kerak joyini o‘zbekcha tushuntiradi.</p></div></div>';
+    : '<div class="conversation-intro"><h2>Bugun nima haqida gaplashamiz?</h2></div>';
   const working = recorderState === 'waiting' || recorderState === 'finishing';
   const recording = recorderState === 'recording';
   const micLabel = recording ? 'Yozuvni to‘xtatish' : recorderState === 'waiting' ? 'Mikrofonni bekor qilish'
     : working ? 'Yozuv tayyorlanmoqda…' : 'Ovoz yozish';
   const canSend = !speakBusy && !working && !recording;
   const transcriptHint = examMode ? 'Fikringizni nemischa ayting. O‘zbekcha yoki ruscha javob uchun AI nemischa variant beradi.'
-    : 'Masalan: «Uchrashuvni boshqa kunga ko‘chirishni nemischada qanday aytaman?»';
+    : 'Masalan, «Vaqtingiz bormi?» nemischada qanday aytiladi?';
   const displayedDraft = draftAudio ? '<audio controls preload="metadata" aria-label="Ovozli javobingiz" src="' +
     esc(draftAudio.url) + '"></audio>' + ib('talk-remove-audio', 'close', 'Yozuvni olib tashlash') : '';
 
-  return page('Sprechen', t.level + ' · Ovoz va matn bilan mashq', selector + '<section class="box speech-shell">' +
-    topicSelection + promptBox + '<div class="spread speech-input-head"><label for="talktext" class="formlabel">Javobingiz yoki savolingiz</label>' +
+  return page('Sprechen', t.level + ' · AI suhbatdosh', selector + '<section class="box speech-shell">' +
+    topicSelection + promptBox + '<div class="spread speech-input-head"><label for="talktext" class="formlabel">Matn yoki ovoz</label>' +
     '<label class="speech-lang">Ovoz tili <select id="speech-language"' + (speakBusy ? ' disabled' : '') + '>' +
     ['auto', 'de', 'uz', 'ru'].map(l => '<option value="' + l + '"' + (t.language === l ? ' selected' : '') + '>' +
     languageLabels[l] + '</option>').join('') + '</select></label></div>' +
@@ -269,10 +550,12 @@ function speaking() {
 }
 
 function setTalkMode(mode, topic = 0) {
-  if (!['chat', 'exam'].includes(mode)) return;
+  if (!['chat', 'exam'].includes(mode) || speakBusy || recorderState !== 'idle') return;
+  const language = talk?.language || 'auto';
   resetSpeaking();
   const session = getTalk();
   session.mode = mode;
+  session.language = language;
   session.topic = topics[session.level][topic] ? topic : 0;
   session.draft = speechDrafts.get(draftKey(session)) || '';
   render();
@@ -323,6 +606,7 @@ async function sendTalk(useAudio = true) {
   const controller = new AbortController();
   speakRequest = controller;
   speakBusy = true;
+  stopSound();
   t.error = '';
   render();
   const payload = { mode: t.mode, level: t.level, text: clip ? '' : input, language: t.language };
@@ -378,7 +662,7 @@ function cancelSpeech() {
 }
 function nextSpeech() {
   const t = getTalk();
-  if (speakBusy || t.done || !t.result || t.result.verdict === 'unclear') return;
+  if (speakBusy || recorderState !== 'idle' || t.done || !t.result || t.result.verdict === 'unclear') return;
   clearSpeakingAudio();
   if (t.turn + 1 === currentTopic(t).prompts.length) {
     t.done = true;
@@ -438,6 +722,7 @@ function reviewSprint() {
   if (!sprint || sprint.review || sprint.index >= speakingParts.length) return;
   sprint.left = remainingSeconds(sprint.deadline);
   sprint.review = true;
+  stopSound();
   clearInterval(sprintTicker);
   render();
   announce(sprint.left ? 'O‘z javobingizni tekshiring.' : 'Vaqt tugadi. O‘z javobingizni tekshiring.');
@@ -449,6 +734,7 @@ function beginSprintPart() {
   sprint.deadline = Date.now() + sprintSeconds * 1000;
   sprint.review = false;
   render();
+  window.scrollTo(0, 0);
   sprintTicker = setInterval(() => {
     const left = remainingSeconds(sprint.deadline);
     if (!left) reviewSprint();
@@ -473,16 +759,30 @@ function resolveLocal(text,dir){
  const uz=[norm(w.uz),...w.uz.split(/[;,/]/).map(norm)];
  if(dir!=='uz-de'&&de.includes(query))return {...w,out:w.uz};
  if(dir!=='de-uz'&&uz.includes(query))return {...w,out:w.de};
- }return null;
+ }
+ if (dir !== 'uz-de') {
+   const entries = findNouns(query);
+   if (entries.length === 1) {
+     const entry = entries[0], singular = norm(entry.word);
+     if ([singular, norm(entry.article + ' ' + entry.word)].includes(query)) {
+       return { ...toSavedNoun(entry), out: entry.uz, note: entry.uzExample, showNoun: true };
+     }
+   }
+ }
+ return null;
 }
-function translator(){let d=translation;return page('Tarjimon','Nemischa va o‘zbekcha so‘z yoki gaplarni tarjima qiling.','<div class="quick-link">'+row('artikel','search','Artikel qidirish','Otning artikli, tarjimasi va misoli','sage')+'</div><div class="box"><div class="segmented">'+[['auto','Avto'],['de-uz','DE → UZ'],['uz-de','UZ → DE']].map(([k,n])=>'<button class="'+(direction===k?'on':'')+'" data-dir="'+k+'">'+n+'</button>').join('')+'</div><label class="formlabel" for="trtext">Matn</label><textarea id="trtext" class="textarea" maxlength="2200" placeholder="Masalan, unterwegs sein">'+esc(translatorText)+'</textarea><div class="line examintro">'+['ä','ö','ü','ß'].map(c=>'<button class="btn soft" data-letter="'+c+'">'+c+'</button>').join('')+'</div><div class="spread">'+btn('translate',transBusy?'Tarjima qilinmoqda…':'Tarjima qilish','translate')+textBtn('clear-trans','Tozalash')+'</div></div>'+(d?d.error?'<div role="status" class="feedback">'+esc(d.error)+'</div>':'<div class="box"><div class="spread"><span class="overline">'+(d.local?'Lug‘atdan':'AI tarjimasi')+'</span>'+saveBtn(d)+'</div><h2 class="wordout">'+esc(d.out)+'</h2>'+(d.example?'<div class="reading" lang="de">'+esc(d.example)+'</div>':'')+(d.note?'<p class="muted">'+esc(d.note)+'</p>':'')+textBtn('trans-audio','Nemischasini tinglash','audio')+'</div>':''),'home');}
+function translator(){let d=translation;return page('Tarjimon','Nemischa va o‘zbekcha so‘z yoki gaplarni tarjima qiling.','<div class="quick-link">'+row('artikel','search','Artikel qidirish','Otning artikli, tarjimasi va misoli','sage')+'</div><div class="box"><div class="segmented">'+[['auto','Avto'],['de-uz','DE → UZ'],['uz-de','UZ → DE']].map(([k,n])=>'<button class="'+(direction===k?'on':'')+'" data-dir="'+k+'">'+n+'</button>').join('')+'</div><label class="formlabel" for="trtext">Matn</label><textarea id="trtext" class="textarea" maxlength="2200" placeholder="Masalan, unterwegs sein">'+esc(translatorText)+'</textarea><div class="line examintro">'+['ä','ö','ü','ß'].map(c=>'<button class="btn soft" data-letter="'+c+'">'+c+'</button>').join('')+'</div><div class="spread">'+btn('translate',transBusy?'Tarjima qilinmoqda…':'Tarjima qilish','translate')+textBtn('clear-trans','Tozalash')+'</div></div>'+(d?d.error?'<div id="tr-result" role="status" class="feedback">'+esc(d.error)+'</div>':'<div id="tr-result" class="box"><div class="spread"><span class="overline">'+(d.local?'Lug‘atdan':'AI tarjimasi')+'</span>'+saveBtn(d)+'</div>'+(d.showNoun?'<p lang="de" class="translated-noun">'+esc(d.de)+'</p>':'')+'<h2 class="wordout">'+esc(d.out)+'</h2>'+(d.example?'<div class="reading" lang="de">'+esc(d.example)+'</div>':'')+(d.note?'<p class="muted">'+esc(d.note)+'</p>':'')+textBtn('trans-audio','Nemischasini tinglash','audio')+'</div>':''),'home');}
+function displayTranslation() {
+  render();
+  $('#tr-result')?.scrollIntoView({block:'nearest'});
+}
 let trRequest=0;
-async function translate(){const text=translatorText.trim();if(!text){toast('Tarjima qilish uchun matn kiriting.');return;}const found=resolveLocal(text,direction);if(found){translation={...found,local:true};render();return;}
+async function translate(){const text=translatorText.trim();if(!text){toast('Tarjima qilish uchun matn kiriting.');return;}const found=resolveLocal(text,direction);if(found){translation={...found,local:true};displayTranslation();return;}
  if(transBusy)return;const epoch=listenEpoch,request=++trRequest;transBusy=true;translation=null;render();
  try{const d=await postApi('translate',{text,direction});if(epoch!==listenEpoch||request!==trRequest)return;if(!d.translation)throw Error();const fromDe=direction==='de-uz'||direction==='auto'&&d.detected_lang==='de';
- translation={de:fromDe?text:d.translation,uz:fromDe?d.translation:text,out:d.translation,example:d.example_de,note:d.grammar_note};}
+ translation={de:d.german_text||(fromDe?text:d.translation),uz:fromDe?d.translation:text,out:d.translation,example:d.example_de,note:d.grammar_note,showNoun:fromDe&&!!d.article};}
  catch{if(epoch===listenEpoch&&request===trRequest)translation={error:'Bu matn ichki lug‘atda topilmadi. AI xizmatidan ham javob kelmadi. Qayta urinib ko‘ring.'};}
- finally{if(epoch===listenEpoch&&request===trRequest){transBusy=false;render();}}}
+ finally{if(epoch===listenEpoch&&request===trRequest){transBusy=false;displayTranslation();}}}
 function legacyData(){try{if(s.legacyImported||localStorage.getItem('lernstudio.legacy-owner'))return null;return JSON.parse(localStorage.getItem('dmb_state_v2'));}catch{return null;}}
 function migrate(){const old=legacyData();if(!old)return;const todayXp=old.lastDate===new Date().toISOString().slice(0,10)?Math.max(0,Number(old.dailyXp)||0):0;
  s.legacyXp=Math.max(0,(Number(old.xp)||0)-todayXp);s.days[today()]=(s.days[today()]||0)+todayXp;
@@ -621,20 +921,30 @@ async function queryNoun(value) {
   }
 }
 const views={home,practice,sprint:sprintView,translate:translator,profile:profileView,review:reviewView,artikel:artikelView,videos:videoView,words:wordsView,exam:examHome,write:writing,speak:speaking,grammar:quizView,placement:quizView,daily:quizView,examQuiz:quizView};
-function render(){s.level=validLevel(s.level);header();$('#main').innerHTML=(views[route]||home)();document.title=($('#main h1')?.textContent||'Studiya')+' · Deutsch mit Baxtiyor';}
+function render(){s.level=validLevel(s.level);header();$('#main').dataset.view=route;$('#main').innerHTML=(views[route]||home)();document.title=($('#main h1')?.textContent||'Studiya')+' · Deutsch mit Baxtiyor';}
 function resetRoute(){listenEpoch++;clearInterval(sprintTicker);sprint=null;resetSpeaking();cancelNoun();revealReview=false;stopSound();quiz=null;words=null;writingFeedback='';transBusy=writeBusy=speakBusy=false;
+ const from = route;
  const fragment=location.hash.slice(1);
  const query=new URLSearchParams(location.search);
  const entry=query.get('exam');
  const initial=!fragment||fragment.startsWith('tgWebApp');
- const shortcuts = { videos: ['videos'], speak: ['speak'], sprint: ['sprint'] };
+ const shortcuts = { words: ['words'], practice: ['practice'], videos: ['videos'], speak: ['speak'], sprint: ['sprint'] };
  parts=initial&&Object.hasOwn(shortcuts,query.get('open'))?shortcuts[query.get('open')]:initial&&['B1','B2'].includes(entry)?['exam',entry]:fragment.split('/');route=Object.hasOwn(views,parts[0])?parts[0]:'home';
+ if (route !== from) {
+   const entryPages = ['home', 'practice', 'profile', 'translate'];
+   sectionOrigin = entryPages.includes(from) && !entryPages.includes(route) ? from : '';
+   if (from === 'exam' && route === 'speak') sectionOrigin = 'exam/' + levelHere();
+ }
  if(route==='examQuiz'&&!['B1','B2'].includes(parts[1])){go('exam/B1');return;}
- if(route==='examQuiz'&&!examRun)examRun={level:levelHere(),score:0,written:false};
- if((route==='write'||route==='speak')&&parts[2]==='exam'&&!examRun){go('exam/'+levelHere());return;}
+ if(route==='examQuiz'&&examRun?.level!==levelHere())examRun={level:levelHere(),score:0,written:false};
+ if((route==='write'||route==='speak')&&parts[2]==='exam'&&examRun?.level!==levelHere()){go('exam/'+levelHere());return;}
  render();window.scrollTo(0,0);$('#main').focus({preventScroll:true});}
 function goBack(){const b=$('.backbtn');go(b?.dataset.go||'home');}
-function resetWordTab(tab){initWords();words.tab=tab;render();}
+function resetWordTab(tab, retry) {
+  stopSound();
+  initWords(tab, retry);
+  render();
+}
 function act(a){
  if(a.startsWith('noun-example-')){queryNoun(a.slice('noun-example-'.length));return;}
  if(a.startsWith('noun-hear-')||a.startsWith('noun-save-')){
@@ -644,25 +954,31 @@ function act(a){
  }
 
 
- if(a.startsWith('hear-')){say(s.saved[Number(a.slice(5))]?.de);return;}if(a.startsWith('remove-')){toggleSave(s.saved[Number(a.slice(7))]);return;}
+ if(a.startsWith('hear-')){sayGerman(s.saved[Number(a.slice(5))]?.de);return;}if(a.startsWith('remove-')){toggleSave(s.saved[Number(a.slice(7))]);return;}
  switch(a){
  case 'sprint-start':sprint={index:0,checked:speakingParts.map(()=>[])};beginSprintPart();break;
  case 'sprint-review':reviewSprint();break;
  case 'sprint-next':nextSprintPart();break;
  case 'sprint-hear':{const part=speakingParts[sprint?.index];if(part)sayGerman(sprint.review?part.model:part.prompt);break;}
- case 'daily':go('daily/'+s.level);break;
  case 'theme':s.theme=s.theme==='dark'?'light':'dark';save();render();break;
  case 'phrase-next':phraseIndex++;render();break;
- case 'phrase-audio':say(allPhrase().example);break;
+ case 'phrase-audio':sayGerman(allPhrase().example);break;
  case 'saveword':toggleSave(route==='home'?allPhrase():route==='words'?words.list[words.index]:translation);break;
  case 'next':advance();break; case 'again':resetRoute();break;
  case 'apply-test':s.level=scoreLevel(quiz.answers.filter(Boolean).length);save();go('practice');break;
  case 'start-exam':examRun={level:levelHere(),score:0,written:false};go('examQuiz/'+levelHere());break;
  case 'exam-write':go('write/'+levelHere()+'/exam');break;case 'exam-speak':go('speak/'+levelHere()+'/exam');break;
  case 'listen-question':{const tx=quiz.rows[quiz.index].audio;say(tx,apiBase+'/api/tts?lang=de&text='+encodeURIComponent(tx));break;}
- case 'flip':words.flip=!words.flip;render();break;case 'word-again':resetWordTab(words.tab);break;
- case 'word-next':wordAdvance();break;case 'word-audio':say(words.list[words.index].de);break;
- case 'check-gap':{let input=$('#gap')?.value.trim();if(!input){toast('Javobingizni kiriting.');return;}if(words.response!==null)return;words.response=input;if(sentencePractice[words.index].a.map(norm).includes(norm(input)))words.correct++;render();break;}
+ case 'flip':
+   words.flip = !words.flip;
+   render();
+   $('[data-act="flip"]')?.focus({preventScroll:true});
+   break;
+ case 'word-again':resetWordTab(words.tab);break;
+ case 'word-test':resetWordTab('test');break;
+ case 'word-retry':resetWordTab('test',words.missed);break;
+ case 'word-next':wordAdvance();break;
+ case 'word-audio':sayGerman(words.list[words.index].de);break;
  case 'write-review':checkWriting(false);break;case 'write-ai':checkWriting(true);break;
  case 'talk-listen':sayGerman(currentPrompt(getTalk()).de);break;
  case 'talk-hear-model':sayGerman(currentPrompt(getTalk()).model);break;
@@ -684,7 +1000,7 @@ function act(a){
  case 'review-retry':reviewAnswer(false);break;
  case 'noun-daily':{const word=dailyNoun();nounQuery=word.word;cancelNoun();nounResult={entries:[word],source:'dictionary'};render();break;}
  case 'noun-cancel':cancelNoun();render();break;
- case 'translate':translate();break;case 'trans-audio':say(translation?.de);break;
+ case 'translate':translate();break;case 'trans-audio':sayGerman(translation?.de);break;
  case 'clear-trans':trRequest++;transBusy=false;translatorText='';translation=null;render();$('#trtext').focus();break;
  case 'migrate':migrate();break;
  }}
@@ -693,15 +1009,32 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el||el.disabled)return;
  const d=el.dataset;if(d.go){go(d.go);return;}if(d.act){act(d.act);return;}
  if(d.option!==undefined){answerQuiz(Number(d.option));return;}
- if(d.wtab){resetWordTab(d.wtab);return;}
- if(d.wordOption!==undefined&&words.response===null){words.response=Number(d.wordOption);if(words.choices[words.response]===words.list[words.index].de)words.correct++;render();return;}
- if(d.dir){trRequest++;transBusy=false;direction=d.dir;translation=null;render();return;}
- if(d.letter){const f=$('#trtext');f.setRangeText(d.letter,f.selectionStart,f.selectionEnd,'end');translatorText=f.value;f.focus();return;}
+ if (d.wtab && words && d.wtab !== words.tab) { resetWordTab(d.wtab); return; }
+ if (d.wordOption !== undefined && words?.tab === 'test' && words.response === null) {
+   words.response = Number(d.wordOption);
+   const item = words.list[words.index];
+   if (words.choices[words.response] !== item.de) words.missed.push(item);
+   render();
+   return;
+ }
+ if(d.dir){if(direction===d.dir)return;trRequest++;transBusy=false;direction=d.dir;translation=null;render();return;}
+ if (d.letter) {
+   const field = $('#trtext');
+   if (field.value.length - (field.selectionEnd - field.selectionStart) < field.maxLength) {
+     field.setRangeText(d.letter,field.selectionStart,field.selectionEnd,'end');
+     field.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   field.focus();
+   return;
+ }
  if(d.talkMode&&d.talkMode!==getTalk().mode)setTalkMode(d.talkMode);
 });
 document.addEventListener('submit',e=>{if(e.target.id==='noun-form'){e.preventDefault();queryNoun($('#noun-query').value);}});
 document.addEventListener('input',e=>{
- if(e.target.id==='noun-query'){nounQuery=e.target.value;if(nounLoading){cancelNoun();$('.speech-status')?.remove();}}if(e.target.id==='trtext'){translatorText=e.target.value;if(transBusy){trRequest++;transBusy=false;const button=document.querySelector('[data-act="translate"]');if(button)button.textContent='Tarjima qilish';}}if(e.target.id==='talktext'&&talk){
+ if(e.target.id==='noun-query'){nounQuery=e.target.value;if(nounLoading){cancelNoun();$('.speech-status')?.remove();}}if(e.target.id==='trtext'){
+   translatorText=e.target.value;
+   if (translation) { translation = null; $('#tr-result')?.remove(); }
+   if(transBusy){trRequest++;transBusy=false;const button=document.querySelector('[data-act="translate"]');if(button)button.textContent='Tarjima qilish';}}if(e.target.id==='talktext'&&talk){
    const hadDraft=!!talk.draft.trim();
    rememberSpeechDraft(talk,e.target.value);
    if(draftAudio && hadDraft!==!!talk.draft.trim()){
@@ -709,7 +1042,9 @@ document.addEventListener('input',e=>{
     if(previous)previous.remove();
     else if(talk.draft.trim())document.querySelector('[data-act="talk-send"]')?.insertAdjacentHTML('afterend',btn('talk-send-text','Matnni yuborish','',true));
    }
- }if(e.target.id==='writing'){s.drafts[writeKey]=e.target.value;const val=e.target.value.trim();$('#wordcount').textContent=(val?val.split(/\s+/).length:0)+' ta so‘z';save();}});
+ }if(e.target.id==='writing'){
+   if (writingFeedback) { writingFeedback=''; $('#writing-feedback')?.remove(); }
+   s.drafts[writeKey]=e.target.value;const val=e.target.value.trim();$('#wordcount').textContent=(val?val.split(/\s+/).length:0)+' ta so‘z';save();}});
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-sprint-point]')&&sprint?.review){
   const index=Number(e.target.dataset.sprintPoint), checked=sprint.checked[sprint.index];
@@ -718,12 +1053,26 @@ document.addEventListener('change',e=>{
  if(e.target.id==='speech-upload')selectSpeechUpload(e.target);
  if(e.target.id==='speech-language'&&talk)talk.language=e.target.value;
  if(e.target.id==='speech-topic'&&talk){setTalkMode('exam',Number(e.target.value));}if(e.target.id==='goal'){s.goal=Number(e.target.value);save();render();}if(e.target.id==='level'){s.level=validLevel(e.target.value);save();phraseIndex=0;render();}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gap')act('check-gap');if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='talktext'){e.preventDefault();sendTalk(false);}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='talktext'){e.preventDefault();sendTalk(false);}});
 document.addEventListener('toggle',e=>{if(e.target.id==='speech-hint'&&talk)talk.tip=e.target.open;},true);
 window.addEventListener('hashchange',resetRoute);
 window.addEventListener('pagehide',()=>{listenEpoch++;clearInterval(sprintTicker);resetSpeaking();stopSound();});
 window.addEventListener('pageshow', e => { if (e.persisted) resetRoute(); });
-function attachTelegram(){const app=window.Telegram?.WebApp;if(!app)return;tg=app;const newProfile=stateFor(tg.initDataUnsafe?.user?.id);profile=newProfile;s=profile.data;tg.ready();tg.expand();tg.BackButton?.onClick(goBack);render();}
+function attachTelegram() {
+  const app = window.Telegram?.WebApp;
+  if (!app) return;
+  const previousId = tg?.initDataUnsafe?.user?.id;
+  tg = app;
+  const id = app.initDataUnsafe?.user?.id;
+  if (id !== previousId) {
+    profile = stateFor(id);
+    s = profile.data;
+    resetRoute();
+  }
+  tg.ready();
+  tg.expand();
+  tg.BackButton?.onClick(goBack);
+}
 resetRoute();
 if(window.Telegram?.WebApp)attachTelegram();else if(/tgWebApp/.test(location.hash+location.search)||window.TelegramWebviewProxy||window.external?.notify){
  const script=document.createElement('script');script.src='https://telegram.org/js/telegram-web-app.js';script.onload=attachTelegram;document.head.append(script);
