@@ -1,16 +1,21 @@
+import { topics } from './speaking-topics.js';
+import { findNouns, isNounQuery, dailyNoun, nounCount } from './artikel.js';
+import { makeRecorder, prepareAudio } from './recorder.js';
+import { videoLessons } from './studio-video.js';
+import { dueCards, gradeCard, reviewDay } from './review.js';
 import {icon} from './icons.js';
-import {levels,decks,phrases,grammar,berlin,exam,talks,writes,sentencePractice} from './content.js';
+import {levels,decks,phrases,grammar,berlin,exam,writes,sentencePractice} from './content.js';
 import {dayKey,dayOffset,streak,shuffle,norm,scoreLevel,stateFor} from './state.js';
 const $=q=>document.querySelector(q);
 const markUrl=new URL('./mark.svg',import.meta.url).href;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>dayKey();
 const validLevel=v=>levels.includes(v)?v:'B1';
-const tabs=[['home','grid','Studiya'],['practice','layers','Mashqlar'],['translate','translate','Tarjimon'],['profile','profile','Profil']];
+const tabs=[['home','grid','Studiya'],['practice','layers','Mashqlar'],['translate','translate','Tarjimon'],['videos','video','Videolar'],['profile','profile','Profil']];
 const modules=[['speak','mic','Sprechen','Suhbat va talaffuz','sage'],['write','pen','Schreiben','Xat va fikr yozish','lilac'],['grammar','puzzle','Grammatik','Qoidalarni mashq qilish','peach'],['words','book','Wortschatz','So‘z va iboralar','blue']];
 const weekday=['Du','Se','Ch','Pa','Ju','Sh','Ya'],month=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],weekLong=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
 const timeDate=()=>{const d=new Date();return weekLong[d.getDay()]+' · '+d.getDate()+'-'+month[d.getMonth()];};
-let tg=window.Telegram?.WebApp, profile=stateFor(tg?.initDataUnsafe?.user?.id),s=profile.data,route='',parts=[],quiz=null,words=null,talk=null,phraseIndex=0,voice=null,listenEpoch=0,recAudio=null,recStream=null,mediaRecorder=null,audioClip=null,toastTimer;
+let tg=window.Telegram?.WebApp, profile=stateFor(tg?.initDataUnsafe?.user?.id),s=profile.data,route='',parts=[],quiz=null,words=null,talk=null,phraseIndex=0,voice=null,listenEpoch=0,audioClip=null,toastTimer;
 let writingFeedback='',translation=null,direction='auto',translatorText='',writeKey='',examRun=null,transBusy=false,writeBusy=false,speakBusy=false;
 const allWords=[...Object.values(decks).flat()];
 const allPhrase=()=>phrases[s.level][(new Date().getDate()-1+phraseIndex)%phrases[s.level].length];
@@ -25,7 +30,7 @@ if(!('speechSynthesis'in window)){toast('Qurilmada ovozli o‘qish mavjud emas. 
 voice=new SpeechSynthesisUtterance(text);voice.lang='de-DE';voice.rate=.88;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'));if(v)voice.voice=v;voice.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))toast('Ovozli o‘qish uchun qurilmada nemischa ovozni yoqing.');};speechSynthesis.speak(voice);}
 function stopSound(){window.speechSynthesis?.cancel();if(audioClip){audioClip.pause();audioClip=null;}}
 const go=p=>{if(location.hash.slice(1)===p){resetRoute();return;}location.hash=p;};
-const navKey=()=>route==='home'?'home':['profile','saved'].includes(route)?'profile':route==='translate'?'translate':'practice';
+const navKey=()=>route==='home'?'home':['profile','saved','review'].includes(route)?'profile':route==='videos'?'videos':route==='translate'||route==='artikel'?'translate':'practice';
 const navHtml=()=>tabs.map(([r,i,t])=>'<a class="navitem '+(r===navKey()?'on':'')+'" '+(r===navKey()?'aria-current="page"':'')+' href="#'+r+'">'+icon(i,17)+t+'</a>').join('');
 const btn=(a,t,i='',soft=false)=>'<button type="button" class="btn '+(soft?'soft':'')+'" data-act="'+a+'">'+(i?icon(i,16):'')+t+'</button>';
 const textBtn=(a,t,i='')=>'<button type="button" class="textbtn" data-act="'+a+'">'+(i?icon(i,15):'')+t+'</button>';
@@ -42,9 +47,9 @@ function goalPanel(){const xp=s.days[today()]||0,pct=Math.min(100,Math.round(xp/
 return '<section class="panel"><div class="panelhead"><h2>Kunlik maqsad</h2>'+icon('target',21)+'</div><div class="goal"><div class="ring" style="--progress:'+pct+'%"><b>'+pct+'%</b></div><div><strong>'+xp+' / '+s.goal+' XP</strong><small>'+(pct===100?'Bugungi maqsad bajarildi':(s.goal-xp)+' XP qoldi')+'</small></div></div><div class="week">'+weekday.map((name,i)=>{let d=dayOffset(i-n);return '<span class="'+(i===n?'today ':'')+(s.days[dayKey(d)]?'earned':'')+'" aria-label="'+weekLong[d.getDay()]+', '+(s.days[dayKey(d)]||0)+' XP">'+name+'<i>'+(s.days[dayKey(d)]?icon('check',14):d.getDate())+'</i></span>';}).join('')+'</div></section>';}
 function phrasePanel(){const w=allPhrase();return '<section class="panel phrase"><div class="spread"><span class="overline">'+icon('book',15)+' Kun iborasi</span>'+saveBtn(w)+'</div><blockquote lang="de">'+esc(w.de)+'</blockquote><p>'+esc(w.uz)+'</p><p class="example" lang="de">'+esc(w.example)+'</p><div class="phrase-actions">'+textBtn('phrase-audio','Tinglash','audio')+textBtn('phrase-next','Keyingi ibora','repeat')+'</div></section>';}
 function examLinks(){return '<div class="examgrid">'+['B1','B2'].map(l=>'<a href="#exam/'+l+'" class="examlink"><span>'+l+'</span><div><b>telc Deutsch '+l+'</b><small>5 ta ko‘nikma</small></div>'+icon('chevron',15)+'</a>').join('')+'</div>';}
-function home(){return '<div class="intro"><div><div class="eyeline">'+icon('calendar',14)+timeDate()+'</div><h1>O‘quv studiyasi</h1><p>Bugun nemis tilida nimani mashq qilamiz?</p></div>'+chooseLevel()+'</div><div class="layout"><div class="stack"><section class="hero"><div class="photo"></div><div class="herotext"><div class="eyeline">'+icon('headphones',15)+' Kun mashg‘uloti</div><h2 lang="de">Ein Tag in Berlin</h2><p>Berlinda yo‘l topish va uchrashuvni rejalash uchun uchta qisqa mashq.</p><div class="herocontrols">'+btn('daily','Mashqni boshlash','play')+'<span class="meta"><span>'+icon('clock',14)+'3 daqiqa</span></span></div></div><span class="pin">'+icon('pin',12)+' BERLIN</span></section><section><div class="sectiontitle"><h2>Mashq maydoni</h2><a class="textbtn" href="#practice">Barcha mashqlar '+icon('chevron',14)+'</a></div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div></section><section><div class="sectiontitle"><h2>Imtihonga tayyorgarlik</h2></div>'+examLinks()+'</section></div><aside class="stack aside">'+goalPanel()+phrasePanel()+'</aside></div><div class="foot"><span><span class="flagmark"></span> Deutsch mit Baxtiyor</span><a href="https://t.me/telc_mit_baxtiyor" target="_blank" rel="noopener">Telegram kanali</a></div>';}
+function home(){return '<div class="intro"><div><div class="eyeline">'+icon('calendar',14)+timeDate()+'</div><h1>O‘quv studiyasi</h1><p>Bugun nemis tilida nimani mashq qilamiz?</p></div>'+chooseLevel()+'</div><div class="layout"><div class="stack"><section class="hero"><div class="photo"></div><div class="herotext"><div class="eyeline">'+icon('headphones',15)+' Kun mashg‘uloti</div><h2 lang="de">Ein Tag in Berlin</h2><p>Berlinda yo‘l topish va uchrashuvni rejalash uchun uchta qisqa mashq.</p><div class="herocontrols">'+btn('daily','Mashqni boshlash','play')+'<span class="meta"><span>'+icon('clock',14)+'3 daqiqa</span></span></div></div><span class="pin">'+icon('pin',12)+' BERLIN</span></section><section><div class="sectiontitle"><h2>Mashq maydoni</h2><a class="textbtn" href="#practice">Barcha mashqlar '+icon('chevron',14)+'</a></div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div><div class="studio-tools">'+row('artikel','search','Artikel qidirish','der, die, das · tarjima va misol','sage')+row('review','repeat','Takrorlash','Suhbatda tuzatilgan gaplar','lilac')+'</div></section><section><div class="sectiontitle"><h2>Imtihonga tayyorgarlik</h2></div>'+examLinks()+'</section></div><aside class="stack aside">'+goalPanel()+phrasePanel()+'</aside></div><div class="foot"><span><span class="flagmark"></span> Deutsch mit Baxtiyor</span><a href="https://t.me/telc_mit_baxtiyor" target="_blank" rel="noopener">Telegram kanali</a></div>';}
 function page(title,desc,body,back='practice'){return '<div class="pagearea"><div class="pagehead"><button class="backbtn" data-go="'+back+'">'+icon('back',16)+'Orqaga</button><div class="spread"><h1>'+title+'</h1></div>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+body+'</div>';}
-function practice(){return page('Mashqlar','Darajangizga mos mashg‘ulotni tanlang.','<div class="box"><div class="sectiontitle"><h2>Til ko‘nikmalari</h2>'+chooseLevel()+'</div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div></div><div class="box flow"><h2>Sinov va tayyorgarlik</h2>'+row('placement','quiz','Darajani aniqlash','A1–B2 · 30 savol · taxminiy natija','butter')+examLinks()+'<a class="textbtn" href="'+production+'/klassik.html">Avvalgi mashqlar to‘plami</a></div>','home');}
+function practice(){return page('Mashqlar','Darajangizga mos mashg‘ulotni tanlang.','<div class="box"><div class="sectiontitle"><h2>Til ko‘nikmalari</h2>'+chooseLevel()+'</div><div class="tiles">'+modules.map(m=>tile(...m)).join('')+'</div></div><div class="box flow"><h2>Sinov va tayyorgarlik</h2>'+row('placement','quiz','Darajani aniqlash','A1–B2 · 30 savol · taxminiy natija','butter')+examLinks()+row('speak/'+s.level+'/training','mic','Imtihon savollari','Ovozli javob, AI tahlili va Redemittel','sage')+'<a class="textbtn" href="'+production+'/klassik.html">Avvalgi mashqlar to‘plami</a></div>','home');}
 function initQuiz(kind,l=s.level){const raw=kind==='placement'?levels.flatMap(k=>grammar[k]):kind==='daily'?berlin[l]:kind==='examQuiz'?exam[l]:shuffle(grammar[l]);
 quiz={kind,level:l,rows:raw.map(q=>({...q,choices:shuffle(q.choices)})),index:0,answers:[],chosen:null,done:false,xp:0};}
 function quizView(){const kind=route,l=validLevel(parts[1]||s.level);if(!quiz||quiz.kind!==kind||quiz.level!==l)initQuiz(kind,l);const q=quiz;const titles={daily:'Ein Tag in Berlin',grammar:'Grammatik',placement:'Darajani aniqlash',examQuiz:'telc Deutsch '+l};
@@ -55,6 +60,7 @@ function answerQuiz(i){if(!quiz||quiz.done||quiz.chosen!==null)return;const item
 function advance(){if(!quiz||quiz.done||quiz.chosen===null)return;if(quiz.index+1<quiz.rows.length){quiz.index++;quiz.chosen=null;}else{quiz.done=true;quiz.xp=5+quiz.answers.filter(Boolean).length*3;if(quiz.kind==='placement')s.lastTest={right:quiz.answers.filter(Boolean).length,total:quiz.rows.length,date:today()};if(quiz.kind==='examQuiz'&&examRun)examRun.score=quiz.answers.filter(Boolean).length;award(quiz.kind,quiz.xp);}render();}
 const production='https://deutsch-mit-baxtiyor.vercel.app';
 const apiBase=location.hostname.endsWith('.vercel.app')?'':production;
+function sayGerman(text){if(text)say(text,apiBase+'/api/tts?lang=de&text='+encodeURIComponent(text));}
 async function postApi(path,body){
  const r=await fetch(apiBase+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(55000)});
  if(!r.ok)throw Error();const d=await r.json();if(d.error)throw Error();return d;
@@ -79,7 +85,7 @@ function wordsView(){
  return page('Wortschatz',title,'<section class="box"><div class="spread"><h2>'+title+'</h2><span class="pill">'+(w.index+1)+' / '+len+'</span></div>'+tabs+body+'</section>'+shelf());
 }
 function wordAdvance(){if(!words||words.done)return;const len=words.tab==='gap'?sentencePractice.length:words.list.length;if(words.index+1===len){words.done=true;award('words',10+words.correct);}else{words.index++;words.response=null;words.flip=false;if(words.tab!=='gap')wordOptions();}render();}
-function examHome(){const l=parts[1]==='B2'?'B2':'B1';return page('telc Deutsch '+l,'Imtihon ko‘nikmalari uchun qisqa sinov.','<div class="box flow"><span class="pill">Mini sinov · '+l+'</span><h2>Beshta ko‘nikmani mashq qiling</h2><p>Avval matn, grammatika va tinglash bo‘yicha uchta savolga javob bering. Keyin xat yozing va suhbat mashqini bajaring.</p><div class="line">'+btn('start-exam','Mini sinovni boshlash','play')+'<a class="btn soft" href="'+production+'/'+l.toLowerCase()+'-studio.html">To‘liq imtihon studiyasi</a></div></div>');}
+function examHome(){const l=parts[1]==='B2'?'B2':'B1';return page('telc Deutsch '+l,'Imtihon ko‘nikmalari uchun qisqa sinov.','<div class="box flow"><span class="pill">Mini sinov · '+l+'</span><h2>Beshta ko‘nikmani mashq qiling</h2><p>Avval matn, grammatika va tinglash bo‘yicha uchta savolga javob bering. Keyin xat yozing va suhbat mashqini bajaring.</p><div class="line">'+btn('start-exam','Mini sinovni boshlash','play')+'<a class="btn soft" href="#speak/'+l+'/training">Sprechen mashqi</a><a class="btn soft" href="'+production+'/'+l.toLowerCase()+'-studio.html">To‘liq imtihon studiyasi</a></div></div>');}
 const levelHere=()=>validLevel(parts[1]||s.level);
 function writing(){
  const l=levelHere(),task=writes[l];writeKey='write-'+l+(parts[2]==='exam'?'-exam':'');const value=s.drafts[writeKey]||'',count=value.trim()?value.trim().split(/\s+/).length:0;
@@ -95,34 +101,280 @@ async function checkWriting(withAI){
  catch{if(epoch===listenEpoch)writingFeedback='AI javobi kelmadi. Qoralamangiz saqlandi. Qayta urinishingiz yoki namuna bilan solishtirishingiz mumkin.';}
  finally{if(epoch===listenEpoch){writeBusy=false;render();}}
 }
-function getTalk(){const l=levelHere();if(!talk)talk={l,topic:talks[l],turn:0,chat:[],mode:'guided',draft:'',done:false,aiError:''};return talk;}
-function speaking(){
- const t=getTalk(),examMode=parts[2]==='exam',p=t.topic[t.turn+1]||'';
- if(t.done)return page('Sprechen',t.l+' · '+t.topic[0],'<div class="box result"><span class="tileicon sage">'+icon('check')+'</span><h2>'+(examMode?'Mini sinov tugadi':'Suhbat yakunlandi')+'</h2><p>'+(examMode?'Tanlovli savollar bo‘yicha '+(examRun?.score??0)+' / 3. Yozish va gapirish alohida mashq qilindi.':'Javoblaringizni mashq qildingiz.')+'</p>'+btn('speaking-again','Yangi suhbat','chat')+'</div>',examMode?'exam/'+t.l:'practice');
- const hist=t.chat.map((m,i)=>'<div class="chatbubble '+(m.role==='user'?'mine':'')+'">'+esc(m.text)+(m.de?' <button class="textbtn" data-act="reply-'+i+'">'+icon('audio',16)+' Tinglash</button>':'')+'</div>').join('');
- return page('Sprechen',t.l+' · '+t.topic[0],'<div class="box">'+(!examMode?'<div class="segmented"><button class="'+(t.mode==='guided'?'on':'')+'" data-talk-mode="guided">Savol-javob</button><button class="'+(t.mode==='ai'?'on':'')+'" data-talk-mode="ai">AI suhbatdosh</button></div>':'')+hist+(t.mode==='guided'||!t.chat.length?'<div class="reading"><div class="overline">'+(t.mode==='guided'?'Savol '+(t.turn+1)+' / 3':'Suhbat mavzusi')+'</div><b lang="de">'+esc(p)+'</b> '+ib('talk-listen','audio','Savolni tinglash')+'</div>':'')+'<label for="talktext" class="formlabel">Javobingiz</label><textarea id="talktext" class="textarea" maxlength="1800" placeholder="Nemischa javob yozing yoki ovozingizni yozib oling…">'+esc(t.draft)+'</textarea><div class="space"></div><div class="line">'+btn('record',mediaRecorder?.state==='recording'?'Yozuvni to‘xtatish':'Ovoz yozish','mic',true)+btn('talk-send',speakBusy?'Javob kutilmoqda…':'Javobni yuborish','send')+'</div>'+(recAudio?'<div class="space"></div><audio controls src="'+recAudio.url+'"></audio>':'')+(t.aiError?'<div class="feedback">'+esc(t.aiError)+'</div>':'')+'</div>',examMode?'exam/'+t.l:'practice');
+const languageLabels = { auto: 'Avtomatik', de: 'Nemischa', uz: 'O‘zbekcha', ru: 'Ruscha', mixed: 'Aralash', other: 'Boshqa til' };
+const verdictLabels = { correct: 'To‘g‘ri ifodaladingiz', improve: 'Tuzatish tavsiya etiladi', translation: 'Nemischada shunday aytiladi', question: 'Savolingizga javob', unclear: 'Ovoz aniq eshitilmadi' };
+let speakRequest = null;
+let draftAudio = null;
+let recorderState = 'idle';
+let recordSeconds = 0;
+
+function getTalk() {
+  if (!talk) {
+    const level = levelHere();
+    const examFlow = parts[2] === 'exam';
+    const mode = examFlow || parts[2] === 'training' ? 'exam' : 'chat';
+    talk = { level, examFlow, mode, language: 'auto', topic: 0, turn: 0, draft: '', history: [], result: null, tip: false, done: false, error: '' };
+  }
+  return talk;
 }
-function discardAudio(){if(recAudio)URL.revokeObjectURL(recAudio.url);recAudio=null;}
-function stopRecorder(){if(mediaRecorder?.state==='recording')mediaRecorder.stop();recStream?.getTracks().forEach(tr=>tr.stop());recStream=null;}
-let micPending=false;
-async function record(){
- if(mediaRecorder?.state==='recording'){stopRecorder();return;}if(micPending||speakBusy)return;micPending=true;const epoch=listenEpoch;
- try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(epoch!==listenEpoch){stream.getTracks().forEach(tr=>tr.stop());return;}
- recStream=stream;stopSound();discardAudio();const recorder=new MediaRecorder(stream);mediaRecorder=recorder;const chunks=[];let timer;
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
- recorder.onstop=()=>{clearTimeout(timer);stream.getTracks().forEach(tr=>tr.stop());if(epoch!==listenEpoch||mediaRecorder!==recorder)return;
- mediaRecorder=null;const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(blob.size>3000000){toast('Yozuv juda katta. Qisqaroq javob yozing.');}else if(blob.size)recAudio={url:URL.createObjectURL(blob),blob};render();};
- recorder.start();timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},45000);render();}
- catch{if(epoch===listenEpoch){stopRecorder();toast('Mikrofon uchun ruxsat bering yoki javobingizni yozing.');}}finally{micPending=false;}
+function currentTopic(t) { return topics[t.level][t.topic]; }
+function currentPrompt(t) { return currentTopic(t).prompts[t.turn]; }
+
+function releaseDraftAudio() {
+  if (draftAudio) URL.revokeObjectURL(draftAudio.url);
+  draftAudio = null;
 }
-const toBase64=blob=>new Promise((ok,bad)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=bad;reader.readAsDataURL(blob);});
-async function sendTalk(){
- const t=getTalk(),text=t.draft.trim(),epoch=listenEpoch;if(speakBusy)return;if(mediaRecorder?.state==='recording'){toast('Avval ovoz yozishni to‘xtating.');return;}if(!text&&!recAudio){toast('Ovoz yozing yoki javob kiriting.');return;}
- if(t.mode==='guided'){t.chat.push({role:'assistant',text:t.topic[t.turn+1]},{role:'user',text:text||'Ovozli javob mashq qilindi.'});t.turn++;t.draft='';discardAudio();if(t.turn===3){t.done=true;award('speak',15);if(parts[2]==='exam'&&examRun)award('exam',10);}render();return;}
- speakBusy=true;t.aiError='';render();
- try{const b={mode:'chat',text,level:t.l,history:[{role:'ai',text:t.topic[1]},...t.chat].slice(-8)};if(recAudio){b.audioBase64=await toBase64(recAudio.blob);b.audioMime=recAudio.blob.type.split(';')[0];}
- const d=await postApi('sprechen',b);if(epoch!==listenEpoch)return;if(!d.de_reply&&!d.uz_reply)throw Error();t.chat.push({role:'user',text:text||d.recognized_speech||'Ovozli javob'},{role:'ai',text:[d.de_reply,d.uz_reply,...(Array.isArray(d.mistakes)?d.mistakes.slice(0,3).map(m=>m.correct+' — '+m.explanation):[])].filter(Boolean).join('\n'),de:d.de_reply});t.draft='';discardAudio();award('speak',5);}
- catch{if(epoch===listenEpoch)t.aiError='AI bilan bog‘lanib bo‘lmadi. Javobingiz shu yerda. Qayta urinib ko‘ring.';}finally{if(epoch===listenEpoch){speakBusy=false;render();}}
+function setDraftAudio(blob, filename = '') {
+  releaseDraftAudio();
+  draftAudio = { blob, filename, url: URL.createObjectURL(blob) };
+  getTalk().error = '';
+}
+const recorder = makeRecorder({
+  onClip: setDraftAudio,
+  onError(message) { getTalk().error = message; if (route === 'speak') render(); },
+  onStatus(state, elapsed = 0) {
+    const changed = recorderState !== state;
+    recorderState = state;
+    recordSeconds = elapsed;
+    if (route !== 'speak') return;
+    if (changed) render();
+    else if ($('#mic-duration')) $('#mic-duration').textContent = '0:' + String(elapsed).padStart(2, '0');
+  },
+});
+function clearSpeakingAudio() {
+  recorder.cancel();
+  recorderState = 'idle';
+  releaseDraftAudio();
+}
+function resetSpeaking() {
+  speakRequest?.abort();
+  speakRequest = null;
+  speakBusy = false;
+  clearSpeakingAudio();
+  talk = null;
+}
+
+function phraseList(phrases) {
+  return '<ul class="speech-phrases">' + phrases.map(phrase =>
+    '<li><b lang="de">' + esc(phrase.phrase ?? phrase.de) + '</b><span>' +
+    esc(phrase.meaning ?? phrase.uz) + '</span></li>').join('') + '</ul>';
+}
+function germanExample(label, text, action) {
+  if (!text) return '';
+  return '<div class="speech-example"><div class="spread"><strong>' + label + '</strong>' +
+    ib(action, 'audio', label + 'ni tinglash') + '</div><p lang="de">' + esc(text) + '</p></div>';
+}
+function analysisCard(t) {
+  const r = t.result;
+  if (!r) return '';
+  const label = verdictLabels[r.verdict] || 'AI tahlili';
+  const heard = r.recognized_speech;
+  const errors = r.mistakes?.length
+    ? '<h3>Nimani tuzatish kerak?</h3><ul class="speech-phrases">' + r.mistakes.slice(0, 4).map(row => '<li><span lang="de"><s>' + esc(row.wrong) + '</s> → <b>' + esc(row.correct) + '</b></span><span>' + esc(row.explanation) + '</span></li>').join('') + '</ul>'
+    : '';
+  const phrases = r.useful_phrases?.length ? r.useful_phrases.slice(0, 4) : t.mode === 'exam' ? currentPrompt(t).phrases : [];
+  const unsure = r.verdict === 'unclear';
+  return '<section class="box speech-result" id="speech-feedback" tabindex="-1" aria-label="Sprechen tahlili">' +
+    '<div class="spread"><span class="pill">' + esc(label) + '</span>' +
+    (languageLabels[r.detected_language] ? '<span class="note">' + esc(languageLabels[r.detected_language]) + '</span>' : '') + '</div>' +
+    (heard ? '<div class="speech-transcript"><strong>' + (r.wasAudio ? 'AI eshitgan matn' : 'Siz yozdingiz') + '</strong><p>' + esc(heard) + '</p></div>' : '') +
+    '<p class="speech-explanation">' + esc(r.uz_reply) + '</p>' + errors +
+    germanExample('Sizning fikringiz nemischada', r.corrected_de, 'talk-hear-corrected') +
+    germanExample('Suhbatdoshning javobi', r.de_reply && t.mode === 'chat' ? r.de_reply : '', 'talk-hear-reply') +
+    germanExample('Namuna javob', r.sample_answer && t.mode === 'exam' && !unsure ? r.sample_answer : '', 'talk-hear-sample') +
+    (r.pronunciation_tip && r.wasAudio ? '<p class="muted">' + esc(r.pronunciation_tip) + '</p>' : '') +
+    (phrases.length && !unsure ? '<h3>Redemittel</h3>' + phraseList(phrases) : '') +
+    '<div class="line speech-actions">' +
+    (r.corrected_de && heard && norm(r.corrected_de) !== norm(heard) ? btn('talk-save-review', hasCurrentReview(t) ? 'Takrorlashga saqlandi' : 'Takrorlashga qo‘shish', 'bookmark', true) : '') +
+    (t.mode === 'exam' && !unsure && !t.done ? btn('talk-next', t.turn + 1 < currentTopic(t).prompts.length ? 'Keyingi savol' : 'Mashqni yakunlash', 'check') : '') +
+    (t.mode === 'chat' && !unsure ? btn('talk-continue', 'Suhbatni davom ettirish', 'chat', true) : '') + '</div></section>';
+}
+
+function talkHistory(t) {
+  const previous = t.history.slice(0, -2).slice(-8);
+  return previous.length ? '<details class="box"><summary>Oldingi suhbat</summary>' + previous.map(m =>
+    '<div class="chatbubble ' + (m.role === 'user' ? 'mine' : '') + '">' + esc(m.text) + '</div>').join('') + '</details>' : '';
+}
+function speaking() {
+  const t = getTalk();
+  const topic = currentTopic(t);
+  const prompt = currentPrompt(t);
+  const back = t.examFlow ? 'exam/' + t.level : 'practice';
+  if (t.done) {
+    return page('Sprechen', t.level + ' · ' + topic.title,
+      '<div class="box result"><span class="tileicon sage">' + icon('check', 26) + '</span><h2>Mashq yakunlandi</h2>' +
+      '<p>' + (t.examFlow ? 'Mini sinovdagi tanlovli savollar · ' + (examRun?.score ?? 0) + ' / 3. ' : '') +
+      'Gapirish bo‘yicha ' + topic.prompts.length + ' ta javob tahlil qilindi.</p>' +
+      btn('talk-new', 'Yangi mashq', 'repeat') + '</div>' + analysisCard(t), back);
+  }
+  const examMode = t.mode === 'exam';
+  const selector = t.examFlow ? '' : '<div class="speech-modes" aria-label="Mashq turi">' +
+    '<button aria-pressed="' + !examMode + '" data-talk-mode="chat">' + icon('chat', 21) + '<span><b>Erkin suhbat</b><small>Istalgan savol yoki mavzu</small></span></button>' +
+    '<button aria-pressed="' + examMode + '" data-talk-mode="exam">' + icon('quiz', 21) + '<span><b>Imtihon savollari</b><small>Redemittel va javob tahlili</small></span></button></div>';
+  const topicSelection = examMode && !t.examFlow ? '<label class="formlabel" for="speech-topic">Mavzu</label><select id="speech-topic" class="field"' +
+    (speakBusy || recorderState !== 'idle' ? ' disabled' : '') + '>' +
+    topics[t.level].map((item, index) => '<option value="' + index + '"' + (index === t.topic ? ' selected' : '') +
+    '>' + esc(item.title) + '</option>').join('') + '</select>' : '';
+  const promptBox = examMode ? '<div class="speech-prompt"><div class="spread"><div class="overline">Savol ' + (t.turn + 1) +
+    ' / ' + topic.prompts.length + '</div>' + ib('talk-listen', 'audio', 'Savolni tinglash') + '</div>' +
+    '<h2 lang="de">' + esc(prompt.de) + '</h2><p>' + esc(prompt.uz) + '</p>' +
+    '<details' + (t.tip ? ' open' : '') + ' id="speech-hint"><summary>Redemittel va namuna javob</summary>' +
+    phraseList(prompt.phrases) + germanExample('Namuna javob', prompt.model, 'talk-hear-model') + '</details></div>'
+    : '<div class="speech-prompt conversation-intro"><span class="speech-orb">' + icon('chat', 25) +
+      '</span><div><h2>Bugun nima haqida gaplashamiz?</h2><p>Savol bering yoki gapirib ko‘ring. AI nemischa javob beradi va kerak joyini o‘zbekcha tushuntiradi.</p></div></div>';
+  const working = recorderState === 'waiting' || recorderState === 'finishing';
+  const recording = recorderState === 'recording';
+  const micLabel = recording ? 'Yozuvni to‘xtatish' : recorderState === 'waiting' ? 'Mikrofon kutilmoqda…'
+    : working ? 'Yozuv tayyorlanmoqda…' : 'Ovoz yozish';
+  const canSend = !speakBusy && !working && !recording;
+  const transcriptHint = examMode ? 'Fikringizni nemischa ayting. O‘zbekcha yoki ruscha javob uchun AI nemischa variant beradi.'
+    : 'Masalan: «Uchrashuvni boshqa kunga ko‘chirishni nemischada qanday aytaman?»';
+  const displayedDraft = draftAudio ? '<audio controls preload="metadata" aria-label="Ovozli javobingiz" src="' +
+    esc(draftAudio.url) + '"></audio>' + ib('talk-remove-audio', 'close', 'Yozuvni olib tashlash') : '';
+
+  return page('Sprechen', t.level + ' · Ovoz va matn bilan mashq', selector + '<section class="box speech-shell">' +
+    topicSelection + promptBox + '<div class="spread speech-input-head"><label for="talktext" class="formlabel">Javobingiz yoki savolingiz</label>' +
+    '<label class="speech-lang">Ovoz tili <select id="speech-language"' + (speakBusy ? ' disabled' : '') + '>' +
+    ['auto', 'de', 'uz', 'ru'].map(l => '<option value="' + l + '"' + (t.language === l ? ' selected' : '') + '>' +
+    languageLabels[l] + '</option>').join('') + '</select></label></div>' +
+    '<textarea id="talktext" class="textarea speech-input" maxlength="1800" placeholder="' + esc(transcriptHint) + '"' +
+    (speakBusy ? ' readonly' : '') + '>' + esc(t.draft) + '</textarea>' +
+    (displayedDraft ? '<div class="recording-preview">' + displayedDraft + '</div>' : '') +
+    '<div class="line speech-actions"><button class="btn soft mike' + (recording ? ' recording' : '') +
+    '" data-act="record"' + (speakBusy || working ? ' disabled' : '') + '>' + icon('mic', 17) + micLabel +
+    (recording ? ' <span id="mic-duration">0:' + String(recordSeconds).padStart(2, '0') + '</span>' : '') + '</button>' +
+    '<label class="upload-audio">' + icon('upload', 16) + '<span>Audio fayl</span><input type="file" id="speech-upload" accept="audio/*,.webm,.ogg,.m4a,.wav,.mp3"' +
+    (!canSend ? ' disabled' : '') + '></label><button class="btn" data-act="talk-send"' + (!canSend ? ' disabled' : '') +
+    '>' + icon('send', 17) + (examMode ? 'Javobni tahlil qilish' : 'Yuborish') + '</button></div>' +
+    '<p class="note">' + (draftAudio ? 'Yuborishda ovoz tahlil qilinadi.' : 'Nemischa, o‘zbekcha yoki ruscha. Ovoz yozuvi 35 soniyagacha.') + '</p>' +
+    (speakBusy ? '<div class="speech-status" role="status"><span><i class="spinner"></i> ' + (draftAudio ? 'Ovoz tahlil qilinmoqda…' : 'Javob tayyorlanmoqda…') + '</span>' +
+      textBtn('talk-cancel', 'Bekor qilish', 'close') + '</div>' : '') +
+    (t.error ? '<div class="feedback bad" role="alert">' + esc(t.error) + '</div>' : '') + '</section>' + analysisCard(t) + talkHistory(t), back);
+}
+
+function setTalkMode(mode, topic = 0) {
+  if (!['chat', 'exam'].includes(mode)) return;
+  resetSpeaking();
+  const session = getTalk();
+  session.mode = mode;
+  session.topic = topic;
+  render();
+}
+async function record() {
+  if (speakBusy) return;
+  if (recorderState === 'recording') { recorder.stop(); return; }
+  if (recorderState !== 'idle') return;
+  stopSound();
+  await recorder.start();
+}
+function selectSpeechUpload(input) {
+  const file = input.files?.[0];
+  if (!file || speakBusy || recorderState !== 'idle') return;
+  if (file.size > 3000000 || file.size < 100) {
+    getTalk().error = 'Hajmi 3 MB gacha bo‘lgan qisqa audio faylni tanlang.';
+    render();
+    return;
+  }
+  setDraftAudio(file, file.name);
+  render();
+}
+async function requestSpeech(payload, controller) {
+  const timeout = setTimeout(() => controller.abort('timeout'), 22000);
+  try {
+    const response = await fetch(apiBase + '/api/sprechen', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.uz_reply) throw new Error(data.error || 'AI’dan javob olinmadi. Qayta urinib ko‘ring.');
+    return data;
+  } finally { clearTimeout(timeout); }
+}
+async function sendTalk() {
+  const t = getTalk();
+  if (speakBusy || recorderState !== 'idle') return;
+  const clip = draftAudio;
+  const input = t.draft.trim();
+  if (!input && !clip) {
+    toast('Savol yozing yoki ovoz yozib oling.');
+    $('#talktext')?.focus();
+    return;
+  }
+  const controller = new AbortController();
+  speakRequest = controller;
+  speakBusy = true;
+  t.error = '';
+  render();
+  const payload = { mode: t.mode, level: t.level, text: clip ? '' : input, language: t.language };
+  if (t.mode === 'exam') {
+    payload.examType = 'telc';
+    payload.taskTitle = currentTopic(t).title;
+    payload.taskPrompt = currentPrompt(t).de;
+  } else payload.history = t.history.slice(-6);
+  try {
+    if (clip) {
+      try { Object.assign(payload, await prepareAudio(clip.blob, clip.filename)); }
+      catch (error) {
+        throw new Error(error instanceof RangeError
+          ? '45 soniyadan qisqaroq ovoz yuboring.'
+          : 'Audio formati o‘qilmadi. WAV, MP3 yoki M4A faylini tanlang yoki qayta ovoz yozing.');
+      }
+    }
+    if (speakRequest !== controller) return;
+    const result = await requestSpeech(payload, controller);
+    if (speakRequest !== controller) return;
+    t.result = { ...result, wasAudio: !!clip };
+    if (result.verdict !== 'unclear') {
+      t.draft = '';
+      releaseDraftAudio();
+      if (t.mode === 'chat') {
+        t.history = [...t.history, { role: 'user', text: result.recognized_speech },
+          { role: 'assistant', text: [result.uz_reply, result.de_reply].filter(Boolean).join('\n') }].slice(-10);
+        award('speak', 5);
+      }
+    }
+  } catch (error) {
+    if (speakRequest !== controller) return;
+    t.error = controller.signal.aborted
+      ? 'AI javobi vaqtida kelmadi. Yozuvingiz tayyor turibdi. Qayta yuboring.'
+      : (error instanceof TypeError ? 'Ulanishda xato yuz berdi. Internetni tekshirib qayta yuboring.' : error.message);
+    if (t.mode === 'exam') t.tip = true;
+  } finally {
+    if (speakRequest === controller) {
+      speakRequest = null;
+      speakBusy = false;
+      render();
+      if (t.error) announce(t.error);
+      else if (t.result) { $('#speech-feedback')?.focus(); announce(verdictLabels[t.result.verdict] || 'Tahlil tayyor'); }
+    }
+  }
+}
+function cancelSpeech() {
+  speakRequest?.abort();
+  speakRequest = null;
+  speakBusy = false;
+  getTalk().error = 'Yuborish bekor qilindi. Matn yoki ovozingiz shu yerda.';
+  render();
+}
+function nextSpeech() {
+  const t = getTalk();
+  if (speakBusy || t.done || !t.result || t.result.verdict === 'unclear') return;
+  clearSpeakingAudio();
+  if (t.turn + 1 === currentTopic(t).prompts.length) {
+    t.done = true;
+    award('speak', 15);
+    if (t.examFlow && examRun) award('exam', 10);
+  } else {
+    t.turn++;
+    t.result = null;
+    t.tip = false;
+  }
+  t.error = '';
+  t.draft = '';
+  render();
+  window.scrollTo(0, 0);
 }
 function resolveLocal(text,dir){
  const query=norm(text);for(const w of allWords){
@@ -132,7 +384,7 @@ function resolveLocal(text,dir){
  if(dir!=='de-uz'&&uz.includes(query))return {...w,out:w.de};
  }return null;
 }
-function translator(){let d=translation;return page('Tarjimon','Nemischa va o‘zbekcha so‘z yoki gaplarni tarjima qiling.','<div class="box"><div class="segmented">'+[['auto','Avto'],['de-uz','DE → UZ'],['uz-de','UZ → DE']].map(([k,n])=>'<button class="'+(direction===k?'on':'')+'" data-dir="'+k+'">'+n+'</button>').join('')+'</div><label class="formlabel" for="trtext">Matn</label><textarea id="trtext" class="textarea" maxlength="2200" placeholder="Masalan, unterwegs sein">'+esc(translatorText)+'</textarea><div class="line examintro">'+['ä','ö','ü','ß'].map(c=>'<button class="btn soft" data-letter="'+c+'">'+c+'</button>').join('')+'</div><div class="spread">'+btn('translate',transBusy?'Tarjima qilinmoqda…':'Tarjima qilish','translate')+textBtn('clear-trans','Tozalash')+'</div></div>'+(d?d.error?'<div role="status" class="feedback">'+esc(d.error)+'</div>':'<div class="box"><div class="spread"><span class="overline">'+(d.local?'Lug‘atdan':'AI tarjimasi')+'</span>'+saveBtn(d)+'</div><h2 class="wordout">'+esc(d.out)+'</h2>'+(d.example?'<div class="reading" lang="de">'+esc(d.example)+'</div>':'')+(d.note?'<p class="muted">'+esc(d.note)+'</p>':'')+textBtn('trans-audio','Nemischasini tinglash','audio')+'</div>':''),'home');}
+function translator(){let d=translation;return page('Tarjimon','Nemischa va o‘zbekcha so‘z yoki gaplarni tarjima qiling.','<div class="quick-link">'+row('artikel','search','Artikel qidirish','Otning artikli, tarjimasi va misoli','sage')+'</div><div class="box"><div class="segmented">'+[['auto','Avto'],['de-uz','DE → UZ'],['uz-de','UZ → DE']].map(([k,n])=>'<button class="'+(direction===k?'on':'')+'" data-dir="'+k+'">'+n+'</button>').join('')+'</div><label class="formlabel" for="trtext">Matn</label><textarea id="trtext" class="textarea" maxlength="2200" placeholder="Masalan, unterwegs sein">'+esc(translatorText)+'</textarea><div class="line examintro">'+['ä','ö','ü','ß'].map(c=>'<button class="btn soft" data-letter="'+c+'">'+c+'</button>').join('')+'</div><div class="spread">'+btn('translate',transBusy?'Tarjima qilinmoqda…':'Tarjima qilish','translate')+textBtn('clear-trans','Tozalash')+'</div></div>'+(d?d.error?'<div role="status" class="feedback">'+esc(d.error)+'</div>':'<div class="box"><div class="spread"><span class="overline">'+(d.local?'Lug‘atdan':'AI tarjimasi')+'</span>'+saveBtn(d)+'</div><h2 class="wordout">'+esc(d.out)+'</h2>'+(d.example?'<div class="reading" lang="de">'+esc(d.example)+'</div>':'')+(d.note?'<p class="muted">'+esc(d.note)+'</p>':'')+textBtn('trans-audio','Nemischasini tinglash','audio')+'</div>':''),'home');}
 let trRequest=0;
 async function translate(){const text=translatorText.trim();if(!text){toast('Tarjima qilish uchun matn kiriting.');return;}const found=resolveLocal(text,direction);if(found){translation={...found,local:true};render();return;}
  if(transBusy)return;const epoch=listenEpoch,request=++trRequest;transBusy=true;translation=null;render();
@@ -148,13 +400,143 @@ function migrate(){const old=legacyData();if(!old)return;const todayXp=old.lastD
  s.legacyTest=String(old.lastTestResult||'');s.legacyStreak={date:old.lastDate,count:Math.max(0,Number(old.streak)||0)};s.level=validLevel(old.level);s.theme=old.theme==='dark'?'dark':'light';s.legacyImported=true;save();try{localStorage.setItem('lernstudio.legacy-owner',String(tg?.initDataUnsafe?.user?.id||'guest'));}catch{}render();toast('Avvalgi profilingizdan natijalar olindi.');}
 function activeStreak(){let n=streak(s.days),old=s.legacyStreak;if(!old?.date)return n;const end=s.days[today()]?0:-1;for(let x=end;x>=end-n;x--){if(dayKey(dayOffset(x))===old.date)return Math.max(n,end-x+old.count);}return n;}
 function profileView(){const user=tg?.initDataUnsafe?.user,stats=s.counts,total=Object.values(s.days).reduce((a,b)=>a+b,0)+(s.legacyXp||0),previous=legacyData();
- return page('Profil',user?[user.first_name,user.last_name].filter(Boolean).map(esc).join(' '):'Shu qurilmadagi o‘quvchi profili','<div class="box"><div class="spread"><h2>Natijalarim</h2>'+chooseLevel()+'</div><div class="statgrid"><div><b>'+total+'</b><small>Jami XP</small></div><div><b>'+activeStreak()+'</b><small>Kunlik seriya</small></div><div><b>'+s.saved.length+'</b><small>Lug‘atdagi so‘z</small></div></div><p>Gapirish mashqlari · '+(stats.speak||0)+'<br>Yozma mashqlar · '+(stats.write||0)+'<br>Oxirgi daraja testi · '+(s.lastTest?s.lastTest.right+'/30 · '+scoreLevel(s.lastTest.right):esc(s.legacyTest||'Hali topshirilmagan'))+'</p><label class="formlabel" for="goal">Kunlik XP maqsadi</label><select id="goal" class="field">'+[25,50,75,100].map(v=>'<option '+(v===s.goal?'selected':'')+' value="'+v+'">'+v+' XP</option>').join('')+'</select></div>'+(previous?'<div class="box"><h2>Avvalgi profilingiz</h2><p>Bu qurilmada avvalgi studiyadan '+esc(previous.xp||0)+' XP topildi. Bu natijalar sizniki bo‘lsa, yangi profilingizga qo‘shing.</p><div class="space"></div>'+btn('migrate','Natijalarni ko‘chirish','layers')+'</div>':'')+'<section class="box"><div class="spread"><h2>Shaxsiy lug‘atim</h2>'+(s.saved.length?'<a href="#words/saved" class="textbtn">Takrorlash</a>':'')+'</div>'+(s.saved.length?s.saved.map((w,i)=>'<div class="spread savedrow"><div><b>'+esc(w.de)+'</b><p class="muted">'+esc(w.uz)+'</p></div><div class="line">'+ib('hear-'+i,'audio','Tinglash')+ib('remove-'+i,'close','So‘zni olib tashlash')+'</div></div>').join(''):'<p class="muted">So‘z yoki ibora yonidagi xatcho‘pni bossangiz, u shu yerda saqlanadi.</p>')+'</section><details><summary>Ilova haqida</summary><p class="note">Mashqlar mustaqil tayyorgarlik uchun. Berlin surati — <a href="https://unsplash.com/photos/THOwskUysZs" target="_blank" rel="noopener">Lukasz Czeladzinski / Unsplash</a>.</p></details>','home');}
-const views={home,practice,translate:translator,profile:profileView,words:wordsView,exam:examHome,write:writing,speak:speaking,grammar:quizView,placement:quizView,daily:quizView,examQuiz:quizView};
+ return page('Profil',user?[user.first_name,user.last_name].filter(Boolean).map(esc).join(' '):'Shu qurilmadagi o‘quvchi profili','<div class="box"><div class="spread"><h2>Natijalarim</h2>'+chooseLevel()+'</div><div class="statgrid"><div><b>'+total+'</b><small>Jami XP</small></div><div><b>'+activeStreak()+'</b><small>Kunlik seriya</small></div><div><b>'+s.saved.length+'</b><small>Lug‘atdagi so‘z</small></div></div>'+row('review','repeat','Takrorlash',dueCards(reviewCards()).length+' ta gap bugun takrorlanadi','lilac')+'<p>Gapirish mashqlari · '+(stats.speak||0)+'<br>Yozma mashqlar · '+(stats.write||0)+'<br>Oxirgi daraja testi · '+(s.lastTest?s.lastTest.right+'/30 · '+scoreLevel(s.lastTest.right):esc(s.legacyTest||'Hali topshirilmagan'))+'</p><label class="formlabel" for="goal">Kunlik XP maqsadi</label><select id="goal" class="field">'+[25,50,75,100].map(v=>'<option '+(v===s.goal?'selected':'')+' value="'+v+'">'+v+' XP</option>').join('')+'</select></div>'+(previous?'<div class="box"><h2>Avvalgi profilingiz</h2><p>Bu qurilmada avvalgi studiyadan '+esc(previous.xp||0)+' XP topildi. Bu natijalar sizniki bo‘lsa, yangi profilingizga qo‘shing.</p><div class="space"></div>'+btn('migrate','Natijalarni ko‘chirish','layers')+'</div>':'')+'<section class="box"><div class="spread"><h2>Shaxsiy lug‘atim</h2>'+(s.saved.length?'<a href="#words/saved" class="textbtn">Takrorlash</a>':'')+'</div>'+(s.saved.length?s.saved.map((w,i)=>'<div class="spread savedrow"><div><b>'+esc(w.de)+'</b><p class="muted">'+esc(w.uz)+'</p></div><div class="line">'+ib('hear-'+i,'audio','Tinglash')+ib('remove-'+i,'close','So‘zni olib tashlash')+'</div></div>').join(''):'<p class="muted">So‘z yoki ibora yonidagi xatcho‘pni bossangiz, u shu yerda saqlanadi.</p>')+'</section><details><summary>Ilova haqida</summary><p class="note">Mashqlar mustaqil tayyorgarlik uchun. Berlin surati — <a href="https://unsplash.com/photos/THOwskUysZs" target="_blank" rel="noopener">Lukasz Czeladzinski / Unsplash</a>.</p></details>','home');}
+const reviewCards = () => s.speechReview || [];
+let revealReview = false;
+function reviewId(text, german) { return JSON.stringify([norm(text), norm(german)]); }
+function hasCurrentReview(t) {
+  const r = t.result;
+  return reviewCards().some(card => card.id === reviewId(r.recognized_speech, r.corrected_de));
+}
+function saveCurrentReview() {
+  const r = getTalk().result;
+  if (!r?.corrected_de || !r.recognized_speech || hasCurrentReview(getTalk())) return;
+  const card = {
+    id: reviewId(r.recognized_speech, r.corrected_de), original: r.recognized_speech,
+    german: r.corrected_de, note: r.mistakes?.[0]?.explanation || '',
+    step: 0, due: reviewDay(),
+  };
+  s.speechReview = [...reviewCards(), card].slice(-150);
+  save();
+  render();
+  toast('Gap Takrorlash bo‘limiga saqlandi.');
+}
+function reviewView() {
+  const cards = reviewCards();
+  const due = dueCards(cards);
+  const card = due[0];
+  if (!card) return page('Takrorlash', 'Sprechen mashqida saqlangan gaplar', '<div class="box result"><span class="tileicon sage">' +
+    icon('repeat', 24) + '</span><h2>' + (cards.length ? 'Bugungi mashq tugadi' : 'Takrorlash uchun gap saqlang') +
+    '</h2><p>' + (cards.length ? 'Keyingi takrorlash: ' + esc(cards.map(item => item.due).sort()[0]) + '.'
+      : 'AI tuzatgan yoki nemischaga aylantirgan gap yonida «Takrorlashga qo‘shish» tugmasi bor.') +
+    '</p><a class="btn" href="#speak">Sprechen’ni ochish</a></div>', 'profile');
+  return page('Takrorlash', due.length + ' ta gap bugun takrorlanadi', '<section class="box"><h2>Bu gapni nemischada qanday aytasiz?</h2>' +
+    '<div class="reading">' + esc(card.original) + '</div>' +
+    (revealReview ? germanExample('Nemischa variant', card.german, 'review-listen') + (card.note ? '<p>' + esc(card.note) + '</p>' : '') +
+      '<div class="line speech-actions">' + btn('review-retry', 'Yana mashq qilaman', 'repeat', true) + btn('review-got', 'Esladim', 'check') + '</div>'
+      : btn('review-reveal', 'Variantni ko‘rish', 'book')) + '</section>', 'profile');
+}
+function reviewAnswer(remembered) {
+  const card = dueCards(reviewCards())[0];
+  if (!card || !revealReview) return;
+  s.speechReview = reviewCards().map(item => item.id === card.id ? gradeCard(item, remembered) : item);
+  revealReview = false;
+  if (remembered) award('review', 3);
+  else save();
+  render();
+}
+function videoView() {
+  const lessons = videoLessons.filter(item => typeof item?.url === 'string' && /^https:\/\/[^\s]+$/i.test(item.url)
+    && /\.(mp4|webm)(?:[?#]|$)/i.test(item.url));
+  if (lessons.length === 0) return page('Video darsliklar', '',
+    '<div class="box video-locked"><div class="video-cover"><span class="video-lock">' + icon('lock', 34) +
+    '</span></div><div class="video-note"><span class="pill">' + icon('lock', 14) + ' Qulflangan</span>' +
+    '<h2>Tez kunda ochiladi</h2><p>Video darslar tayyorlanmoqda. Bu bo‘limda nemis tili grammatikasi, gapirish va telc imtihoni uchun video tushuntirishlar joylanadi.</p>' +
+    '<a class="btn soft" href="#practice">Mashqlarni ochish</a></div></div>', 'home');
+  return page('Video darsliklar', '',
+    lessons.map(item => '<section class="box"><div class="spread"><h2>' + esc(item.title) + '</h2><span class="pill">' +
+      esc(item.level) + '</span></div><p>' + esc(item.summary) +
+      '</p><video controls playsinline preload="none" src="' + esc(item.url) + '"></video></section>').join(''), 'home');
+}
+
+let nounQuery = '';
+let nounResult = null;
+let nounLoading = false;
+let nounRequest = null;
+function nounCard(entry, i) {
+  const article = ['der', 'die', 'das'].includes(entry.article) ? entry.article : '';
+  return '<section class="box noun-result"><div class="spread"><div class="line"><span class="noun-article ' + article + '">' + esc(article) +
+    '</span><h2 lang="de">' + esc(entry.word) + '</h2></div>' + ib('noun-hear-' + i, 'audio', 'So‘zni tinglash') + '</div>' +
+    '<p class="noun-meaning">' + esc(entry.uz) + '</p>' +
+    (entry.plural ? '<p class="muted">Ko‘plik · <b lang="de">die ' + esc(entry.plural) + '</b></p>' : '') +
+    '<div class="reading"><b lang="de">' + esc(entry.deExample) + '</b><p>' + esc(entry.uzExample) + '</p></div>' +
+    btn('noun-save-' + i, saved(toSavedNoun(entry)) ? 'Lug‘atda saqlangan' : 'Lug‘atga saqlash', 'bookmark', true) + '</section>';
+}
+const toSavedNoun = entry => ({ de: entry.article + ' ' + entry.word, uz: entry.uz, example: entry.deExample });
+function artikelView() {
+  const sample = dailyNoun();
+  const hasResult = nounResult?.entries.length;
+  const examples = ['Buch', 'Bücher', 'Wohnung'];
+  return page('Artikel', nounCount + ' ta ot tezkor lug‘atda. Artikl, tarjima va misol gap.',
+    '<section class="box"><form id="noun-form"><label for="noun-query" class="formlabel">Nemischa ot</label><div class="noun-search">' +
+    '<input class="field" id="noun-query" maxlength="65" value="' + esc(nounQuery) +
+    '" placeholder="Masalan, buch" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
+    '<button class="btn" type="submit">' + icon('search', 17) + ' Qidirish</button></div></form>' +
+    '<div class="line noun-suggestions">' + examples.map(word => btn('noun-example-' + word, word, '', true)).join('') +
+    btn('noun-daily', 'Kun so‘zi', 'calendar', true) + '</div></section>' +
+    (nounLoading ? '<div class="box speech-status" role="status"><span><i class="spinner"></i> Kengaytirilgan lug‘atdan qidirilmoqda…</span>' +
+      textBtn('noun-cancel', 'Bekor qilish', 'close') + '</div>' : '') +
+    (hasResult ? '<div id="noun-results" aria-label="Artikel natijasi">' +
+      (nounResult.source === 'ai' ? '<p class="note">Manba · AI lug‘ati</p>' : '') +
+      nounResult.entries.map(nounCard).join('') + '</div>'
+      : nounResult ? '<div class="box" role="status"><p>' + (nounResult.source === 'unavailable'
+        ? 'Kengaytirilgan qidiruv hozir javob bermadi. Boshqa so‘zni sinang yoki qayta urinib ko‘ring.'
+        : 'Ot topilmadi. So‘zni birlik shaklida yozib ko‘ring.') + '</p></div>'
+      : '<div class="box noun-preview"><div class="spread"><div><span class="overline">Kun so‘zi</span><h2 lang="de">' +
+        esc(sample.article + ' ' + sample.word) + '</h2><p>' + esc(sample.uz) + '</p></div>' +
+        btn('noun-daily', 'Misolni ko‘rish', 'book', true) + '</div></div>'), 'home');
+}
+function cancelNoun() {
+  nounRequest?.abort();
+  nounRequest = null;
+  nounLoading = false;
+}
+async function queryNoun(value) {
+  cancelNoun();
+  nounQuery = String(value).trim();
+  const local = findNouns(nounQuery);
+  if (local.length || !isNounQuery(nounQuery)) {
+    nounResult = { entries: local, source: 'dictionary' };
+    render();
+    if (local.length) announce(local.map(entry => entry.article + ' ' + entry.word).join(', '));
+    return;
+  }
+  const controller = new AbortController();
+  nounRequest = controller;
+  nounLoading = true;
+  nounResult = null;
+  render();
+  const timer = setTimeout(() => controller.abort(), 7900);
+  try {
+    const response = await fetch(apiBase + '/api/artikel?word=' + encodeURIComponent(nounQuery), { signal: controller.signal });
+    const data = await response.json();
+    if (!response.ok || !Array.isArray(data.entries)) throw new Error();
+    if (nounRequest === controller) nounResult = data;
+  } catch {
+    if (nounRequest === controller) nounResult = { entries: [], source: 'unavailable' };
+  } finally {
+    clearTimeout(timer);
+    if (nounRequest === controller) { nounRequest = null; nounLoading = false; render(); }
+  }
+}
+const views={home,practice,translate:translator,profile:profileView,review:reviewView,artikel:artikelView,videos:videoView,words:wordsView,exam:examHome,write:writing,speak:speaking,grammar:quizView,placement:quizView,daily:quizView,examQuiz:quizView};
 function render(){s.level=validLevel(s.level);header();$('#main').innerHTML=(views[route]||home)();document.title=($('#main h1')?.textContent||'Studiya')+' · Deutsch mit Baxtiyor';}
-function resetRoute(){listenEpoch++;stopRecorder();mediaRecorder=null;discardAudio();stopSound();quiz=null;words=null;talk=null;writingFeedback='';transBusy=writeBusy=speakBusy=false;
+function resetRoute(){listenEpoch++;resetSpeaking();cancelNoun();revealReview=false;stopSound();quiz=null;words=null;writingFeedback='';transBusy=writeBusy=speakBusy=false;
  const fragment=location.hash.slice(1);
- const entry=new URLSearchParams(location.search).get('exam');
- parts=(!fragment||fragment.startsWith('tgWebApp'))&&['B1','B2'].includes(entry)?['exam',entry]:fragment.split('/');route=Object.hasOwn(views,parts[0])?parts[0]:'home';
+ const query=new URLSearchParams(location.search);
+ const entry=query.get('exam');
+ const initial=!fragment||fragment.startsWith('tgWebApp');
+ parts=initial&&query.get('open')==='videos'?['videos']:initial&&['B1','B2'].includes(entry)?['exam',entry]:fragment.split('/');route=Object.hasOwn(views,parts[0])?parts[0]:'home';
  if(route==='examQuiz'&&!['B1','B2'].includes(parts[1])){go('exam/B1');return;}
  if(route==='examQuiz'&&!examRun)examRun={level:levelHere(),score:0,written:false};
  if((route==='write'||route==='speak')&&parts[2]==='exam'&&!examRun){go('exam/'+levelHere());return;}
@@ -162,7 +544,14 @@ function resetRoute(){listenEpoch++;stopRecorder();mediaRecorder=null;discardAud
 function goBack(){const b=$('.backbtn');go(b?.dataset.go||'home');}
 function resetWordTab(tab){initWords();words.tab=tab;render();}
 function act(a){
- if(a.startsWith('reply-')){say(talk?.chat[Number(a.slice(6))]?.de);return;}
+ if(a.startsWith('noun-example-')){queryNoun(a.slice('noun-example-'.length));return;}
+ if(a.startsWith('noun-hear-')||a.startsWith('noun-save-')){
+  const entry=nounResult?.entries[Number(a.slice(a.lastIndexOf('-')+1))];
+  if(entry){if(a.startsWith('noun-hear-'))sayGerman(entry.article+' '+entry.word+'. '+entry.deExample);else toggleSave(toSavedNoun(entry));}
+  return;
+ }
+
+
  if(a.startsWith('hear-')){say(s.saved[Number(a.slice(5))]?.de);return;}if(a.startsWith('remove-')){toggleSave(s.saved[Number(a.slice(7))]);return;}
  switch(a){
  case 'daily':go('daily/'+s.level);break;
@@ -179,7 +568,25 @@ function act(a){
  case 'word-next':wordAdvance();break;case 'word-audio':say(words.list[words.index].de);break;
  case 'check-gap':{let input=$('#gap')?.value.trim();if(!input){toast('Javobingizni kiriting.');return;}if(words.response!==null)return;words.response=input;if(sentencePractice[words.index].a.map(norm).includes(norm(input)))words.correct++;render();break;}
  case 'write-review':checkWriting(false);break;case 'write-ai':checkWriting(true);break;
- case 'talk-listen':say(talk.topic[talk.turn+1]);break;case 'talk-send':sendTalk();break;case 'record':record();break;case 'speaking-again':go('speak/'+levelHere());break;
+ case 'talk-listen':sayGerman(currentPrompt(getTalk()).de);break;
+ case 'talk-hear-model':sayGerman(currentPrompt(getTalk()).model);break;
+ case 'talk-hear-corrected':sayGerman(talk?.result?.corrected_de);break;
+ case 'talk-hear-reply':sayGerman(talk?.result?.de_reply);break;
+ case 'talk-hear-sample':sayGerman(talk?.result?.sample_answer);break;
+ case 'talk-send':sendTalk();break;
+ case 'record':record();break;
+ case 'talk-cancel':cancelSpeech();break;
+ case 'talk-next':nextSpeech();break;
+ case 'talk-continue':$('#talktext')?.focus();break;
+ case 'talk-remove-audio':if(!speakBusy){releaseDraftAudio();render();}break;
+ case 'talk-new':if(talk?.examFlow)go('speak/'+levelHere()+'/training');else setTalkMode(talk?.mode||'chat');break;
+ case 'talk-save-review':saveCurrentReview();break;
+ case 'review-reveal':revealReview=true;render();break;
+ case 'review-listen':sayGerman(dueCards(reviewCards())[0]?.german);break;
+ case 'review-got':reviewAnswer(true);break;
+ case 'review-retry':reviewAnswer(false);break;
+ case 'noun-daily':{const word=dailyNoun();nounQuery=word.word;cancelNoun();nounResult={entries:[word],source:'dictionary'};render();break;}
+ case 'noun-cancel':cancelNoun();render();break;
  case 'translate':translate();break;case 'trans-audio':say(translation?.de);break;
  case 'clear-trans':trRequest++;transBusy=false;translatorText='';translation=null;render();$('#trtext').focus();break;
  case 'migrate':migrate();break;
@@ -193,13 +600,20 @@ document.addEventListener('click',e=>{
  if(d.wordOption!==undefined&&words.response===null){words.response=Number(d.wordOption);if(words.choices[words.response]===words.list[words.index].de)words.correct++;render();return;}
  if(d.dir){trRequest++;transBusy=false;direction=d.dir;translation=null;render();return;}
  if(d.letter){const f=$('#trtext');f.setRangeText(d.letter,f.selectionStart,f.selectionEnd,'end');translatorText=f.value;f.focus();return;}
- if(d.talkMode&&d.talkMode!==talk.mode){listenEpoch++;stopRecorder();mediaRecorder=null;discardAudio();speakBusy=false;talk=null;getTalk().mode=d.talkMode;render();}
+ if(d.talkMode&&d.talkMode!==getTalk().mode)setTalkMode(d.talkMode);
 });
-document.addEventListener('input',e=>{if(e.target.id==='trtext'){translatorText=e.target.value;if(transBusy){trRequest++;transBusy=false;const button=document.querySelector('[data-act="translate"]');if(button)button.textContent='Tarjima qilish';}}if(e.target.id==='talktext'&&talk)talk.draft=e.target.value;if(e.target.id==='writing'){s.drafts[writeKey]=e.target.value;const val=e.target.value.trim();$('#wordcount').textContent=(val?val.split(/\s+/).length:0)+' ta so‘z';save();}});
-document.addEventListener('change',e=>{if(e.target.id==='goal'){s.goal=Number(e.target.value);save();render();}if(e.target.id==='level'){s.level=validLevel(e.target.value);save();phraseIndex=0;render();}});
+document.addEventListener('submit',e=>{if(e.target.id==='noun-form'){e.preventDefault();queryNoun($('#noun-query').value);}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='noun-query'){nounQuery=e.target.value;if(nounLoading){cancelNoun();$('.speech-status')?.remove();}}if(e.target.id==='trtext'){translatorText=e.target.value;if(transBusy){trRequest++;transBusy=false;const button=document.querySelector('[data-act="translate"]');if(button)button.textContent='Tarjima qilish';}}if(e.target.id==='talktext'&&talk)talk.draft=e.target.value;if(e.target.id==='writing'){s.drafts[writeKey]=e.target.value;const val=e.target.value.trim();$('#wordcount').textContent=(val?val.split(/\s+/).length:0)+' ta so‘z';save();}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='speech-upload')selectSpeechUpload(e.target);
+ if(e.target.id==='speech-language'&&talk)talk.language=e.target.value;
+ if(e.target.id==='speech-topic'&&talk){setTalkMode('exam',Number(e.target.value));}if(e.target.id==='goal'){s.goal=Number(e.target.value);save();render();}if(e.target.id==='level'){s.level=validLevel(e.target.value);save();phraseIndex=0;render();}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gap')act('check-gap');});
+document.addEventListener('toggle',e=>{if(e.target.id==='speech-hint'&&talk)talk.tip=e.target.open;},true);
 window.addEventListener('hashchange',resetRoute);
-window.addEventListener('pagehide',()=>{listenEpoch++;stopRecorder();stopSound();});
+window.addEventListener('pagehide',()=>{listenEpoch++;resetSpeaking();stopSound();});
+window.addEventListener('pageshow', e => { if (e.persisted) resetRoute(); });
 function attachTelegram(){const app=window.Telegram?.WebApp;if(!app)return;tg=app;const newProfile=stateFor(tg.initDataUnsafe?.user?.id);profile=newProfile;s=profile.data;tg.ready();tg.expand();tg.BackButton?.onClick(goBack);render();}
 resetRoute();
 if(window.Telegram?.WebApp)attachTelegram();else if(/tgWebApp/.test(location.hash+location.search)||window.TelegramWebviewProxy||window.external?.notify){

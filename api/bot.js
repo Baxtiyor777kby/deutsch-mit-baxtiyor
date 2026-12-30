@@ -1,3 +1,6 @@
+import { dailyNoun, findNouns, isNounQuery } from '../studio/artikel.js';
+import { lookupArticle } from '../lib/artikel-service.js';
+
 const PLATFORM = "https://deutsch-mit-baxtiyor.vercel.app";
 const CHANNEL = "@telc_mit_baxtiyor";
 const CHANNEL_URL = "https://t.me/telc_mit_baxtiyor";
@@ -32,11 +35,12 @@ function openApp(text, path, privateChat) {
 
 function home(firstName, privateChat) {
   return {
-    text: `🇩🇪 <b>Deutsch mit Baxtiyor</b>\n\nSalom, ${escapeHtml(firstName)}! Bugun nimani mashq qilamiz?\n\nStudiyada gapirish, yozish va tinglashni mashq qiling. Tezkor testni shu chatning o‘zida yechishingiz mumkin.`,
+    text: `🇩🇪 <b>Deutsch mit Baxtiyor</b>\n\nSalom, ${escapeHtml(firstName)}! Bugun nimani mashq qilamiz?\n\nStudiyada gapirish, yozish va tinglashni mashq qiling. Artikl va tarjima uchun shu chatga <code>buch</code> kabi nemischa ot yuboring.`,
     rows: [
       [openApp("📚 Deutschstudio’ni ochish", "/", privateChat)],
       [openApp("telc B1", "/?exam=B1", privateChat), openApp("telc B2", "/?exam=B2", privateChat)],
-      [button("⚡ B1 tezkor mashq", "q:0")],
+      [button("🔎 Artikel", "artikel"), button("📖 Kun so‘zi", "daily_word")],
+      [button("⚡ B1 tezkor mashq", "q:0"), openApp("🔒 Video darsliklar", "/?open=videos", privateChat)],
       [button("❔ Yordam", "help"), { text: "📢 Kanal", url: CHANNEL_URL }],
     ],
   };
@@ -44,7 +48,7 @@ function home(firstName, privateChat) {
 
 function helpPage() {
   return {
-    text: "<b>Qayerdan boshlayman?</b>\n\n📘 <b>telc B1 / B2</b> — tanlangan daraja uchun imtihon mashqlari.\n⚡ <b>Tezkor mashq</b> — javobni bosing va o‘zbekcha izohni o‘qing.\n🚀 <b>Ilovani ochish</b> — darajangizni tanlang. Momente lug‘atlari, Sprechen va Schreiben mashqlari shu yerda.\n\n/menu — bosh menyu\n/mashq — tezkor mashq\n/help — yordam",
+    text: "<b>Qayerdan boshlayman?</b>\n\n📘 <b>telc B1 / B2</b> — tanlangan daraja uchun imtihon mashqlari.\n⚡ <b>Tezkor mashq</b> — javobni bosing va o‘zbekcha izohni o‘qing.\n🚀 <b>Ilovani ochish</b> — darajangizni tanlang. Momente lug‘atlari, Sprechen va Schreiben mashqlari shu yerda.\n\n/menu — bosh menyu\n/mashq — tezkor mashq\n/artikel Buch — artikl va tarjima\n/kun — kun so‘zi\n/help — yordam",
     rows: [[button("⚡ Mashqni boshlash", "q:0")], [menu]],
   };
 }
@@ -74,7 +78,39 @@ function gatedPage() {
   };
 }
 
+function articleCard(entries, ai = false) {
+  return entries.map(entry => [
+    `<b>${escapeHtml(entry.article)} ${escapeHtml(entry.word)}</b> — ${escapeHtml(entry.uz)}`,
+    entry.plural ? `Ko‘plik: <b>die ${escapeHtml(entry.plural)}</b>` : "",
+    `🇩🇪 ${escapeHtml(entry.deExample)}`,
+    `🇺🇿 ${escapeHtml(entry.uzExample)}`,
+  ].filter(Boolean).join("\n")).join("\n\n") + (ai ? "\n\nManba: AI lug‘ati" : "");
+}
+
+function articleHelp() {
+  return {
+    text: "<b>Artikel · der / die / das</b>\n\nChatga bitta nemischa ot yozing. Masalan: <code>buch</code>. Artikli, o‘zbekcha tarjimasi va misol gap keladi.\n\nIkki so‘zli ot uchun <code>/artikel öffentliche Verkehrsmittel</code> kabi buyruqdan foydalaning.",
+    rows: [[{ text: "Masalan: Buch", callback_data: "buch_demo" }], [menu]],
+  };
+}
+
+async function articleReply(query) {
+  const result = await lookupArticle(query);
+  if (result.entries.length) return articleCard(result.entries, result.source === "ai");
+  return result.source === "unavailable"
+    ? "Bu so‘z tezkor lug‘atda yo‘q. Kengaytirilgan qidiruvdan hozir javob kelmadi. Keyinroq qayta urinib ko‘ring."
+    : "Ot topilmadi. So‘zni birlikda yoki aniqroq shaklda yuboring. Misol: <code>buch</code>.";
+}
+
 function pageFor(action, name, privateChat) {
+  if (action === "artikel") return articleHelp();
+  if (action === "buch_demo" || action === "daily_word") {
+    const entry = action === "daily_word" ? dailyNoun(new Date(Date.now() + 5 * 3600_000)) : findNouns("buch")[0];
+    return {
+      text: (action === "daily_word" ? "<b>Kun so‘zi</b>\n\n" : "") + articleCard([entry]),
+      rows: [[button("Artikel qidirish", "artikel")], [menu]],
+    };
+  }
   if (action === "help") return helpPage();
   const match = /^(q|a):(\d{1,2})(?::([0-2]))?$/.exec(action);
   if (match && Number(match[2]) < practice.length && ((match[1] === "a") === (match[3] !== undefined))) {
@@ -110,21 +146,36 @@ async function membership(token, userId) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(200).send("Bot webhook ishlayapti");
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (secret && req.headers?.['x-telegram-bot-api-secret-token'] !== secret) {
+    return res.status(403).json({ ok: false });
+  }
   const token = process.env.BOT_TOKEN;
   if (!token) return res.status(500).json({ error: "BOT_TOKEN topilmadi" });
-  const body = req.body || {};
+  let body;
+  try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {}; }
+  catch { return res.status(400).json({ ok: false }); }
   const cb = body.callback_query;
   const message = cb ? cb.message : body.message;
   const from = cb ? cb.from : message?.from;
   if (!message?.chat || !from?.id) return res.status(200).json({ ok: true });
+  const privateChat = message.chat.type === "private";
+  const input = (message.text || "").trim();
+  const command = /^\/([a-z_]+)(?:@[a-z0-9_]+)?(?:\s+([\s\S]*))?$/i.exec(input);
+  const name = command?.[1].toLowerCase();
+  const query = command?.[2]?.trim();
   try {
+    if (!cb && ((name === "artikel" && query) || (privateChat && !command && isNounQuery(input) && (findNouns(input).length || !/\s/.test(input))))) {
+      const text = await articleReply(query || input);
+      // Telegram sends this reply directly from the webhook response.
+      return res.status(200).json({ method: "sendMessage", chat_id: message.chat.id, text, parse_mode: "HTML" });
+    }
     if (cb) {
       // A tap on an already-expired button can still be followed by a valid menu update.
       try { await telegram(token, "answerCallbackQuery", { callback_query_id: cb.id }); } catch { /* best effort */ }
     }
-    const command = (message.text || "").trim().split(/[\s@]/, 1)[0].toLowerCase();
-    const action = cb ? cb.data : ({ "/help": "help", "/mashq": "q:0" })[command];
-    const state = await membership(token, from.id);
+    const action = cb ? cb.data : ({ help: "help", mashq: "q:0", artikel: "artikel", kun: "daily_word" })[name];
+    const state = ["artikel", "buch_demo", "daily_word"].includes(action) ? "member" : await membership(token, from.id);
     const page = state === "guest" ? gatedPage()
       : pageFor(action || "home", from.first_name || "do‘stim", message.chat.type === "private");
     const payload = {
