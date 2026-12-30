@@ -58,10 +58,21 @@ test('Sprechen sends only the current mode context and handles multilingual audi
   assert.equal(exam.value.next_step, feedback.next_step);
   assert.equal(exam.value.useful_phrases.length, 1);
 
+  const mismatch = response();
+  await speaking({ method: 'POST', body: {
+    mode: 'exam', language: 'uz', taskPrompt: 'Was lesen Sie gern?', audioMime: 'audio/wav',
+    audioBase64: Buffer.alloc(200, 3).toString('base64'),
+  } }, mismatch);
+  assert.equal(mismatch.code, 200);
+  assert.equal(mismatch.value.verdict, 'unclear');
+  assert.equal(mismatch.value.recognized_speech, '');
+  assert.equal(mismatch.value.corrected_de, '');
+  assert.deepEqual(mismatch.value.useful_phrases, []);
+
   const invalid = response();
   await speaking({ method: 'POST', body: { audioBase64: 'A'.repeat(101) } }, invalid);
   assert.equal(invalid.code, 422);
-  assert.equal(sent.length, 2);
+  assert.equal(sent.length, 3);
 });
 
 test('Telegram routes direct commands, ignores group chatter and recovers stale menu messages', async t => {

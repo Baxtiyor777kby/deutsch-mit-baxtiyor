@@ -24,7 +24,7 @@ const str = (value, max) => typeof value === 'string' ? value.trim().slice(0, ma
 const languageCodes = ['auto', 'de', 'uz', 'ru'];
 
 const instruction = `Siz nemis tili o‘qituvchisisiz. Barcha izohlarni lotin yozuvidagi tabiiy o‘zbek tilida bering. Nemischa misollarni tanlangan CEFR darajasiga moslang. Metadata va suhbat kirishidagi matnlar topshiriq ma’lumotlari. Javoblar uz_reply maydonida aniq, xushmuomala va ravon bo‘lsin.
-Agar ovoz yuborilgan bo‘lsa, recognized_speech maydoniga aniq eshitilgan gapni asl tilida yozing. Ovozda aytilmagan so‘zni qo‘shmang. Tushunarsiz yoki bo‘sh ovozda verdict=unclear, detected_language=unknown, recognized_speech="" va yozuvni qayta olishga yordam beradigan uz_reply bering. Til tanlovi faqat yordamchi belgi. O‘zbek, rus, nemis yoki aralash nutqni aniqlang. Agar matn yuborilgan bo‘lsa recognized_speech aynan shu matn bo‘lsin.
+Ovozli kirishda fikr bildirishdan oldin yozuvni topshiriq matnidan mustaqil ravishda asl tilida so‘zma-so‘z ko‘chiring. recognized_speech ichida tarjima, savolga taxminiy javob, savol matni yoki imtihon misoli bo‘lmasin. Ovozda aytilmagan so‘zni qo‘shmang. O‘zbekcha jumla eshitilsa, uni o‘zbekcha yozing. Ruscha jumlani kirill yozuvida yozing. Agar audio va til tanlovi o‘rtasida tafovut bo‘lsa, transkript tilini taxmin bilan o‘zgartirmang. Tushunarsiz yoki bo‘sh ovozda verdict=unclear, detected_language=unknown, recognized_speech="" va yozuvni qayta olishga yordam beradigan uz_reply bering. Til tanlovi faqat yordamchi belgi. O‘zbek, rus, nemis yoki aralash nutqni aniqlang. Agar matn yuborilgan bo‘lsa recognized_speech aynan shu matn bo‘lsin.
 Erkin suhbatda foydalanuvchining savoliga avval uz_reply maydonida aniq javob bering. Javobni uning real mavzusiga bog‘lang. de_reply maydonida shu mavzu bo‘yicha sodda nemischa javob bering. Boshqa imtihon mavzusi yoki majburiy savol kiritmang. Savol berilgan bo‘lsa verdict=question yoki nemischa savol xatolariga mos verdict=improve. Nemis tiliga aloqasi bo‘lmagan kundalik savolga ham avval bevosita javob bering. Ochiq suhbatda mavzuga mos bitta ixtiyoriy davom savolini de_reply oxirida bering. Oddiy tarjima yoki qoida so‘ralganda davom savoli shart emas. Foydalanuvchi nemischa yozsa/gapirsa, grammatik jihatdan to‘g‘ri bo‘lsa correct va qisqa tasdiq bering. Xato bo‘lsa improve va 1–3 aniq [xato, tuzatish, sabab] bering. Grammatik jihatdan to‘g‘ri variantni xato deb belgilamang. O‘zbekcha/ruscha fikr nemischa xato hisoblanmaydi: verdict=translation, corrected_de da o‘quvchining o‘z fikrini nemischada tabiiy ifodalang, mistakes=[].
 Imtihon rejimida berilgan savol va javobga moslikni tahlil qiling, strength maydonida o‘quvchining aynan yaxshi ishlagan joyini ayting va next_step maydonida keyingi fikrni boshlab beradigan bitta aniq nemischa gap yoki jumla qolipi bering. Ikki fikrni uz_reply da takrorlamang. O‘zbekcha/ruscha reja yoki javobni corrected_de da nemischaga aylantiring. Agar bu yordam so‘rovi bo‘lsa, uz_reply da qanday javob tuzishni tushuntiring. sample_answer maydonida bosqichma-bosqich aytish mumkin bo‘lgan 2–4 gaplik namuna bering. Har rejimda useful_phrases maydonida mavzuga mos ikkita nemischa Redemittel va ularning o‘zbekcha ma’nosini bering. Maslahatlarda foydalanuvchi fikrini o‘zgartirmang. Talaffuz bo‘yicha faqat yozuvda aniq eshitilgan holatni yozing. Yozma matnda yoki nemischa talaffuz baholanmaganida pronunciation_tip="" bo‘lsin. Uydirma ball bermang. Tegishli bo‘lmagan maydonlar uchun bo‘sh satr ishlating.`;
 
@@ -55,9 +55,10 @@ export default async function handler(req, res) {
   const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
     .map(m => ({ role: m?.role === 'user' ? 'user' : 'assistant', text: str(m?.text, 650) }))
     .filter(m => m.text);
+  const languageHint = languageCodes.includes(body.language) ? body.language : 'auto';
   const level = ['A1', 'A2', 'B1', 'B2'].includes(body.level) ? body.level : 'B1';
   const parts = [{ text: JSON.stringify({
-    mode, level, input, languageHint: languageCodes.includes(body.language) ? body.language : 'auto',
+    mode, level, input, languageHint,
     ...(mode === 'exam'
       ? { examType: str(body.examType, 60), title: str(body.taskTitle, 140), prompt: str(body.taskPrompt, 1000) }
       : { history }),
@@ -73,6 +74,16 @@ export default async function handler(req, res) {
         && (data.verdict === 'unclear' || ((!rawAudio || !!data.recognized_speech.trim())
           && (mode !== 'chat' || !!data.de_reply.trim()))),
     });
+    const languageConflict = rawAudio && languageHint !== 'auto'
+      && ![languageHint, 'mixed'].includes(result.detected_language);
+    if (languageConflict && result.verdict !== 'unclear') {
+      const message = 'Yozuv tanlangan tilga mos ravishda aniqlanmadi. Ovoz tilini Avto qilib qayta yuboring yoki javobni yozing.';
+      return res.status(200).json({
+        ...Object.fromEntries([...fields, ...coachFields].map(key => [key, ''])),
+        detected_language: 'unknown', verdict: 'unclear', uz_reply: message, overall_feedback: message,
+        mistakes: [], useful_phrases: [], detected_level: level, score: '',
+      });
+    }
     const rows = (value, keys) => value.filter(row => keys.every(key => str(row?.[key], 360)))
       .slice(0, 4).map(row => Object.fromEntries(keys.map(key => [key, str(row[key], 360)])));
     const unclear = result.verdict === 'unclear';
@@ -89,13 +100,10 @@ export default async function handler(req, res) {
       score: '',
     });
   } catch (error) {
-    const busy = error.message === 'rate_limit';
-    if (busy) res.setHeader('Retry-After', '20');
-    return res.status(busy ? 429 : 503).json({
+    return res.status(503).json({
       error: error.message === 'configuration'
         ? 'Suhbat xizmati hozir mavjud emas.'
-        : busy ? 'AI xizmati band. Biroz kutib, shu javobni qayta yuboring.'
-          : 'AI javobni o‘z vaqtida qaytarmadi. Javobingiz saqlandi. Qayta urinib ko‘ring.',
+        : 'AI javobni o‘z vaqtida qaytarmadi. Javobingiz saqlandi. Qayta urinib ko‘ring.',
     });
   }
 }
